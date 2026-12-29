@@ -65,7 +65,7 @@ try {
             if ($hash -ne $line.Substring(0,64)) { throw "Contenuto alterato: $($entry.FullName)" }
         }
     } finally { $archive.Dispose() }
-    "$((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant())  $name" |
-        Set-Content -LiteralPath "$zip.sha256" -Encoding ascii
+    "$((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant())  $name`n" |
+        Set-Content -LiteralPath "$zip.sha256" -Encoding ascii -NoNewline
     Write-Output "Verificati $($manifest.Count) file in $name"
 } finally { Pop-Location }
