@@ -1,0 +1,61 @@
+name: Segnala un problema
+description: Qualcosa si blocca, manca o si comporta diversamente dal previsto.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Puoi scrivere in italiano o in inglese. La segnalazione è pubblica.
+        Usa il filmato di test o un'app dimostrativa. Evita registrazioni personali, token, indirizzi interni, file di sessione e log completi.
+  - type: input
+    id: version
+    attributes:
+      label: Versione di OrmaLoop e Windows
+      placeholder: "1.0.0-rc.4 · Windows 11 x64 · 150%"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Dove succede?
+      options:
+        - Avvio o menu Start
+        - Scelta della sorgente
+        - Registrazione o audio
+        - Annotazioni e revisione
+        - Integrazioni o tracce
+        - Sintesi AI ed esportazione
+        - Altro
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passaggi per riprodurlo
+      placeholder: |
+        1. Apro la guida con F1 e scelgo il video di prova.
+        2. Aggiungo un segno a 2 secondi.
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Risultato atteso
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Che cosa è successo? Quanto spesso?
+      description: Puoi trascrivere il solo messaggio di errore depurato.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Controllo prima della pubblicazione
+      options:
+        - label: Ho rimosso informazioni personali e segreti, anche dagli eventuali allegati.
+          required: true

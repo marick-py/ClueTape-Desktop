@@ -1,0 +1,29 @@
+name: Proponi un miglioramento
+description: Descrivi un caso concreto e il risultato che vorresti.
+title: "[Proposta] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Puoi scrivere in italiano o in inglese. La segnalazione è pubblica.
+        Usa il filmato di test o un'app dimostrativa. Evita registrazioni personali, token, indirizzi interni, file di sessione e log completi.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Che cosa stai cercando di fare?
+      description: Racconta il passaggio più difficile e come lo risolvi oggi.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Come potremmo capire se il problema è risolto?
+      placeholder: "Usando solo la tastiera riesco a scegliere una finestra e a tornare al pulsante di avvio."
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Vincoli o alternative
+      description: Per esempio accessibilità, carico sul PC, dati da tenere privati o limiti del modello.

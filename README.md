@@ -1,148 +1,92 @@
+<div align="center">
+
+<img src="docs/OrmaLoop.png" width="92" height="92" alt="">
+
 # OrmaLoop Desktop
 
-**V1 candidata 1.0.0-rc.4 · Windows x64 · interfaccia italiana**
+**Mostra. Spiega. Verifica.**
 
-**Mostra. Spiega. Verifica.** OrmaLoop è il nuovo nome di ReviewKit. Conserva le sessioni già registrate.
+Dal clic che non funziona a una segnalazione che si può riprodurre.<br>
+Registra su Windows, annota il problema e scegli cosa condividere con una persona o un assistente AI.
 
-Registra una finestra di Windows, un intero monitor o importa un MP4. Aggiungi commenti, frecce e riquadri nei punti da rivedere. Per ogni segnalazione OrmaLoop prepara una clip, un’immagine annotata e, su richiesta, gli eventi del mouse. Un indice aiuta chi riceve il pacchetto a riprodurre il problema.
+[![Verifiche Windows](https://github.com/marick-py/OrmaLoop-Desktop/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/marick-py/OrmaLoop-Desktop/actions/workflows/windows.yml)
+[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-7CE8CC?labelColor=242238)](LICENSE)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-B6A1FF?labelColor=242238)](https://github.com/marick-py/OrmaLoop-Desktop/releases)
 
-[Scarica la versione Windows x64](https://github.com/marick-py/OrmaLoop-Desktop/releases/tag/v1.0.0-rc.4) · [Guida al collaudo](docs/COLLAUDO.md) · [Web, terminale e Android](docs/INTEGRAZIONI.md)
+**[Scarica per Windows](https://github.com/marick-py/OrmaLoop-Desktop/releases)** · [Guida](docs/GUIDA.md) · [12 demo in preparazione](docs/DEMO.md) · [Novità](CHANGELOG.md) · [Discussioni](https://github.com/marick-py/OrmaLoop-Desktop/discussions)
 
-![Schermata iniziale di OrmaLoop](docs/home.png)
+<sub>Windows screen recorder for reproducible bug reports. Local processing, selective sharing and before/after comparisons. Italian UI.</sub>
 
-Per avviare senza compilare, scegli lo ZIP **OrmaLoop-Desktop-1.0.0-rc.4-win-x64.zip** fra gli allegati della release. Il download automatico dei sorgenti di GitHub contiene solo il progetto .NET 10. La cattura di finestre e l’esportazione sono state collaudate su Windows 11 con contenuti sintetici. Prima di una sessione importante fai una prova di 30 secondi e riascolta la voce. Il microfono parte spento. La qualità della voce e del mix sul tuo dispositivo resta da verificare. [Stato delle verifiche](docs/VERIFICHE.md) · [Funzioni e sviluppi](docs/ROADMAP.md) · [Passaggio di consegne](HANDOFF.md).
+</div>
 
-## Scelta rapida
+---
 
-Premi **F1** per aprire la guida e provare il video incluso senza registrare. Con **Ctrl + F** cerca la finestra per titolo. Nel selettore puoi riconoscerla dalla miniatura prima di fare clic. La scelta evidenziata viene ingrandita. Si registra una sola sorgente alla volta.
+## «Ho premuto Salva e non è successo niente»
 
-| Profilo | Quando usarlo | Video stimato per minuto |
-| --- | --- | ---: |
-| Leggero · 15 fps | Testo, documenti e problemi statici | 30 MB |
-| Bilanciato · 30 fps | Uso quotidiano, siti e app | 75 MB |
-| Fluido · 60 fps | Animazioni e transizioni | 135 MB |
-| Personalizzato | Da 4 a 30 Mbit/s, 15, 30 o 60 fps | Da 30 a 225 MB |
+Segni il problema qualche secondo dopo. **È successo prima** cerca nei 15 secondi precedenti i clic e gli errori disponibili. Controlli il filmato, sposti il segno e scrivi cosa ti aspettavi. Il destinatario può partire da poche righe.
 
-La stima esclude audio e file accessori. In **Altre impostazioni** puoi nascondere il cursore nel video e scegliere separatamente se salvare gli eventi del mouse. Le miniature si disattivano prima della cattura.
+> **R002 · Salvataggio** &nbsp; · &nbsp; Esempio illustrativo con tracce facoltative<br>
+> `00:02.200` &nbsp; Clic su Salva<br>
+> `00:02.450` &nbsp; Richiesta Save · HTTP 500 · 220 ms<br>
+> **Atteso** &nbsp; Il contatore aumenta e compare una conferma.<br>
+> **Osservato** &nbsp; Il contatore resta fermo. Nessun messaggio visibile.
 
-## Primo utilizzo
+L’errore è un indizio. Per verificare la causa puoi chiedere solo la clip di **R002**. Dopo la correzione, **Prima e dopo** confronta i passaggi in comune tra le due prove. Puoi copiare le sole differenze.
 
-1. Estrai la cartella integralmente. Apri **Verifica.cmd** per una prova del motore nativo sul filmato sintetico incluso. Il test enumera i dispositivi audio e crea due esportazioni temporanee. Non avvia il registratore. In caso di errore consulta [Collaudo](docs/COLLAUDO.md).
-2. Per trovarlo dal menu Start, apri **Aggiungi a Start.cmd** una volta dopo avere estratto la cartella nella sua posizione definitiva. Premi il tasto Windows, cerca **OrmaLoop** e premi Invio. Il collegamento personale avvia direttamente **portable/OrmaLoop.exe**. In alternativa usa **Avvia.cmd**. Il runtime .NET è già nella cartella. Mantieni i file insieme. Serve un sistema Windows x64 con Media Foundation, i componenti multimediali e [Microsoft Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe). Usa preferibilmente Windows 11 aggiornato. Il target minimo di compilazione è Windows 10 build 19041. La build è priva di firma digitale.
-3. In **Finestre** scegli un’app aperta e non minimizzata. In **Schermi** puoi scegliere un intero monitor. Aprendo questa scheda con **Miniature** attivo vedrai le immagini degli schermi, aggiornate circa ogni secondo quando l’app è in primo piano. Spegni **Miniature** prima di aprirla se sei in condivisione. Le immagini del selettore restano in memoria. **Aggiorna** rilegge l'elenco. Per le prime prove scegli una finestra. Su un intero monitor vengono catturate anche notifiche e altre applicazioni.
-4. Per parlare durante la prova, spunta **Registra il microfono** e scegli il dispositivo. Se sparisce dall’elenco, scegline un altro esplicitamente. L’audio del PC è disattivato inizialmente. Se lo abiliti, l'uscita predefinita viene miscelata con la voce. L'indicatore nel pannello mostra il livello del mix. Per verificare la voce, riascolta la prova.
-5. Parti da **30 fps con encoder hardware**. I 60 fps sono disponibili per transizioni rapide. La frequenza effettiva dipende dalla scena e dal carico. L'opzione hardware richiede accelerazione a Media Foundation. Il driver sceglie l'encoder. In caso di errore prova a disattivarla.
-6. Per un controllo rapido premi **Prova 5 s**. La registrazione si ferma dopo circa cinque secondi dal primo fotogramma e si apre nell’editor. La prova è salvata nell’archivio. A seconda della sorgente, Windows può includere anche circa un secondo iniziale di avvio. Per registrare senza arresto automatico premi **Inizia registrazione**. Attendi che il pannello mostri il tempo trascorso. Verifica che indichi la sorgente audio desiderata. Se la finestra rimane statica, il video può iniziare con un breve tratto nero. Riproduci l'azione prima di segnalarla e descrivi l'esito desiderato. Trascina il pannello dalla riga superiore se copre l'app.
-7. Termina con il pulsante **Stop**. Aspetta la chiusura del file MP4. La finestra di revisione si apre al termine.
+## Provalo in un minuto
 
-Per provare direttamente il montaggio seleziona **Importa MP4** e apri `samples/test-pattern.mp4`. L'app ne crea una copia nell'archivio. Il campione dura cinque secondi, contiene un contatore video e una traccia AAC silenziosa. Aggiungi un segno a 2 secondi, traccia una freccia e imposta 1 secondo prima e dopo.
+1. Dalle [release](https://github.com/marick-py/OrmaLoop-Desktop/releases) scegli l’allegato **OrmaLoop-Desktop-…-win-x64.zip**. Estrai tutta la cartella. Gli archivi *Source code* contengono i sorgenti.
+2. Esegui **Verifica.cmd**, controlla che termini con `PASS`, poi apri **Avvia.cmd**. Per ritrovarlo in Windows usa una volta **Aggiungi a Start.cmd**.
+3. Premi **F1** e apri il video di prova. A due secondi premi **M**, disegna una freccia e scrivi il risultato atteso. In **Anteprima AI** scegli **Ticket** e copia il testo.
 
-## Comandi durante la prova
+> [!NOTE]
+> **1.0.0-rc.4 è una candidata al rilascio**. OrmaLoop è il nuovo nome di ReviewKit e apre le sessioni precedenti. Build senza firma digitale. Consigliato Windows 11 x64 con Media Foundation e [Visual C++ x64](https://aka.ms/vs/17/release/vc_redist.x64.exe). Il runtime .NET è incluso. [Requisiti e installazione](docs/GUIDA.md) · [Cosa è stato verificato](docs/VERIFICHE.md)
 
-Le scorciatoie sono globali solo per la durata della registrazione. Se un'altra app ha occupato un comando, usa il pulsante corrispondente sul pannello.
+## Scegli quanto inviare
 
-| Tasti | Effetto |
+| Quando serve | Parti da | Aggiungi solo se utile |
+| --- | --- | --- |
+| Descrivere un bug o chiedere aiuto | **Sintesi AI · testo** con `REVIEW.md` | Un singolo ID, una checklist o un ticket da copiare |
+| Mostrare un dettaglio grafico | **Sintesi AI + PNG** | Il fotogramma annotato del segno interessato |
+| Spiegare un gesto, un ritardo o un suono | **Clip e dettagli** con indice | La clip pertinente e gli eventi selezionati |
+
+La sintesi viene preparata sul PC senza chiamare modelli. Il limite iniziale di copia è **2.000 caratteri**. I limiti di consegna controllano separatamente testo, immagini, pixel, secondi e diagnostica. Il costo in token dipende dal modello e dal materiale che scegli di inviare.
+
+Nel [test sintetico della RC4](docs/VERIFICHE.md), tra 120 richieste di disturbo l’errore HTTP 500 appariva già dopo **247 byte** di testo. È una misura di quanto presto si trova l’informazione nel campione. [Prompt di revisione](docs/PROMPT-REVISIONE.md) · [Formato dei dati](docs/FORMATO.md)
+
+## Cosa puoi fare nella RC4
+
+| Obiettivo | Percorso |
 | --- | --- |
-| Ctrl + Alt + 1 | Bug |
-| Ctrl + Alt + 2 | Modifica dell'interfaccia |
-| Ctrl + Alt + 3 | Prestazioni |
-| Ctrl + Alt + 4 | Promemoria vocale. Segna il punto nell'audio continuo |
-| Ctrl + Alt + A | Freccia. Trascina dalla coda verso il dettaglio |
-| Ctrl + Alt + R | Riquadro. Trascina fra due angoli |
-| Ctrl + Alt + N | Nota di testo. Ctrl + Invio salva |
-| Esc | Annulla disegno o nota aperta |
-| Ctrl + Alt + S | Arresta e passa alla revisione |
+| Evitare la schermata sbagliata | Schede **Finestre** e **Schermi**, ricerca e miniature disattivabili. Una sorgente alla volta. |
+| Controllare prima di una sessione lunga | **Prova 5 s**, riascolto nell’editor e controllo di qualità su richiesta. |
+| Capire cosa succede in un sito o in un’app | Affianca alla registrazione fino a sei [tracce web e terminale](docs/INTEGRAZIONI.md) raccolte esplicitamente. |
+| Chiedere aiuto senza esporre un passaggio | Con **Intervalli privati** l’export si limita ai segni esterni in formato testo. |
+| Verificare una correzione | Confronta un indice precedente e ripeti gli stessi passaggi con note univoche. |
 
-Durante il disegno **Stop** resta disponibile anche in alto a destra. Il disegno intercetta il trascinamento, così il gesto non viene inoltrato all'app. Ogni comando di disegno crea un nuovo segno di tipo Interfaccia. Il punto temporale coincide con l'attivazione dello strumento. L'interfaccia continua ad animarsi mentre disegni. Puoi correggere il tempo in revisione. Il tratto viene applicato al PNG. L'originale e le clip restano senza tratti incorporati. Windows può mostrare un bordo di cattura.
+> [!IMPORTANT]
+> Microfono e audio del PC partono spenti. Prima di una prova importante registra e riascolta 30 secondi. I file locali sono in chiaro. Gli intervalli privati mantengono intatti originale, appunti ed export precedenti. Rileggi sempre le note e controlla i file prima di condividerli.
 
-## Analisi e privacy
+## Galleria
 
-Dopo lo stop apri **Analisi e privacy** nell’editor. Le verifiche partono su richiesta e restano sul PC.
+| Registrazione | Diagnosi | Consegna |
+| :--- | :--- | :--- |
+| **01–04** · Dalla prima apertura alla freccia sul video | **05–08** · Clic, eventi web, terminale e qualità | **09–12** · Ticket, limiti, privacy e confronto |
+| Video e foto in preparazione | Video e foto in preparazione | Video e foto in preparazione |
 
-- **È successo prima** cerca l’ultimo clic sinistro, il clic web etichettato e l’ultimo errore nei 15 secondi precedenti la posizione attuale. Servono il registro del mouse o le tracce pertinenti. Scegli il momento, verifica il filmato e premi **Sposta segno qui** oppure **Segnala**. Tre clic ravvicinati in due secondi meritano un controllo. Da soli non dimostrano un blocco.
-- **Controllo qualità** mostra sorgente, eventi persi e spazio disponibile. Analizza tre piccoli campioni per segnalare fotogrammi quasi neri. Situazioni brevi possono sfuggire. Con un tema scuro verifica visivamente. Il livello audio del mix non garantisce di sentire la voce.
-- **Intervalli privati** conserva l’originale e impedisce l’export di tutti i media, degli eventi, del contesto e degli SRT. Restano esportabili solo i segni esterni in formato testo, con tempi, categorie, coordinate e note. Rileggi le note e condividi solo il nuovo export. Gli ZIP già creati, gli appunti e la cartella della sessione rimangono invariati. Nessun oscuramento automatico.
-- **Prima e dopo** apre un `index.json` di un precedente export **Clip e dettagli**. Riconosce i segni della stessa sessione anche se rinumerati. Fra prove diverse usa una nota univoca identica e la stessa categoria per ogni passo. Mostra scarti temporali rispetto al primo segno comune, variazioni di clic, errori e durata massima per richieste HTTP etichettate. Con **Copia differenze** puoi fornire solo le variazioni a chi conosce già la base.
+[Esplora i dodici scenari e i risultati attesi](docs/DEMO.md) · [Segui la preparazione dei media](https://github.com/marick-py/OrmaLoop-Desktop/issues/4)
 
-![Ricerca dell’ultimo clic e dell’errore precedente](docs/earlier.png)
+## Partecipa
 
-### Limiti di consegna
+[Segnala un problema](https://github.com/marick-py/OrmaLoop-Desktop/issues/new/choose) · [Fai una domanda](https://github.com/marick-py/OrmaLoop-Desktop/discussions) · [Segui la V1](https://github.com/marick-py/OrmaLoop-Desktop/milestone/1) · [Scegli un primo contributo](https://github.com/marick-py/OrmaLoop-Desktop/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
 
-Scegli il formato nell’editor, poi apri **Limiti di consegna** per valutare la selezione. Il profilo vale per questa revisione. Se superi un tetto, OrmaLoop ferma l’export e indica cosa ridurre. Il profilo Standard mantiene i normali controlli, compreso il massimo di 200 segni.
-
-| Profilo | Caratteri in REVIEW.md | Immagini | Pixel totali dei PNG | Durata clip richiesta | Eventi diagnostici |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Essenziale | 2.000 | 2 | 2,5 milioni | 15 s | 50 |
-| Intermedio | 6.000 | 6 | 12,5 milioni | 60 s | 300 |
-
-I limiti non misurano il costo in token, i byte dell’indice JSON o le dimensioni dello ZIP. Con Essenziale o Intermedio disattiva **Eventi** e il video integrale. I tempi delle clip sovrapposte si sommano. La sintesi conta gli eventi pertinenti prima del raggruppamento. Il limite per **Copia testo** si sceglie separatamente.
-
-![Stima con tre immagini selezionate e limite di due](docs/analysis.png)
-
-## Condividere meno dati con un modello AI
-
-Dopo lo stop, scrivi il problema e il risultato atteso. In **Anteprima AI** controlla il testo e premi **Copia testo**. Scegli tutte le segnalazioni o un solo ID. Nel terzo menu trovi **Revisione AI**, **Checklist**, **Ticket**, **Aiutami** e **Proposta di test**. Queste varianti adattano il testo da copiare, senza modificare lo ZIP. Il limite iniziale di 2.000 caratteri vale per la copia. Puoi aumentarlo a 6.000 o 12.000 oppure disattivarlo. La sintesi è prodotta localmente senza chiamare modelli. Il costo del servizio a cui invierai il materiale dipende dal modello e dalle modalità di elaborazione.
-
-![Sintesi con errore di rete ed eventi sincronizzati](docs/brief.png)
-
-| Formato di export | Cosa condividere |
-| --- | --- |
-| Sintesi AI · testo | Il solo `REVIEW.md`. Nessun video, audio, log grezzo o lettura del registro mouse. |
-| Sintesi AI + PNG | Aggiunge un’immagine annotata per segnalazione con lato maggiore fino a 1024 px. Invia solo quelle richieste. |
-| Clip e dettagli | Formato originale con filmati e indice. Per un gesto o un problema audio allega la clip dell’ID interessato. |
-
-Lo ZIP comprende tutti gli ID spuntati. I due formati sintetici limitano i dettagli per ID e segnalano i tagli. Il testo non trascrive la voce. Puoi aggiungere un SRT. In una registrazione desktop usa **Allega tracce** per scegliere insieme JSON web e JSONL del terminale. Apri l’elenco degli eventi per saltare al relativo istante. [Istruzioni ed esempi](docs/INTEGRAZIONI.md).
-
-## Rivedere e consegnare
-
-![Editor di OrmaLoop con tre segnalazioni di esempio](docs/editor.png)
-
-- Premi **M** o **Segnala** per aggiungere un punto. Usa la barra del tempo e i pulsanti ±50 ms per regolarlo, poi **Sposta segno qui**. L'avanzamento è temporale, senza garanzia di un singolo frame.
-- Seleziona una riga o il rombo sulla barra del tempo per raggiungere la segnalazione. Quando la riproduzione è ferma sul segno, trascina sul filmato per aggiungere frecce e riquadri. **Annulla tratto** rimuove l'ultimo. La categoria e il testo si possono modificare.
-- Togli **Includi questa segnalazione** per conservarla in locale. Sono esclusi la scheda e i suoi disegni. Le immagini e le parole presenti in intervalli sovrapposti possono restare visibili o udibili.
-- Aggiungi nel contesto progetto, build, commit e ambiente, se utili. Puoi allegare un SRT UTF-8 relativo alla registrazione completa e le [tracce diagnostiche](docs/INTEGRAZIONI.md). Queste opzioni valgono per la revisione corrente. Riaprendo la sessione devi riselezionarle. L'app non trascrive automaticamente.
-- Regola la finestra temporale fra 1 e 60 secondi per lato. I valori iniziali sono 8 prima e 12 dopo. Se il commento è lungo aumenta il secondo valore. Se due note sono vicine le clip si sovrappongono.
-- **Esporta clip e ZIP** genera la cartella `Export-…` nella sessione e la apre. Gli MP4 e i PNG sono presenti sia come file singoli sia all'interno di `review.zip`. Verifica il contenuto prima della condivisione. L'originale completo viene copiato solo selezionando l'opzione relativa e confermandola.
-- Per riprendere una revisione usa **Apri sessione** e seleziona `session.json`. Mantieni accanto ad esso `recording.mp4` e l'eventuale `events.jsonl`. Per un video esistente privo di sessione usa **Importa MP4**. Il lettore nativo non importa capitoli OBS.
-
-Con ChatGPT Work o Codex puoi allegare direttamente gli MP4 necessari con `REVIEW.md` e i PNG. Per un agente che lavora sulla repository indica una cartella di export già estratta. Parti dall'indice e consulta i log solo dove servono. Trovi un [prompt pronto](docs/PROMPT-REVISIONE.md).
-
-## Privacy e risorse
-
-Il programma funziona sul PC. Nessun account, servizio in background, server locale o invio automatico. I tasti digitati nelle altre applicazioni non vengono memorizzati. Restano visibili nel filmato se l'interfaccia li mostra. La casella del mouse riguarda il log di posizione ed eventi. Il cursore si controlla con un’opzione separata. L'audio del PC comprende l'uscita di altre app. SRT e dati web sono selezioni indipendenti dalle caselle Audio ed Eventi.
-
-Se esiste il precedente archivio `ReviewKit` nella stessa posizione, OrmaLoop continua a usarlo. La cartella predefinita per le nuove installazioni è `Video\OrmaLoop`, tramite la cartella di sistema Windows, con ripiego su `%LOCALAPPDATA%\OrmaLoop\Sessions`. La sincronizzazione cloud eventualmente configurata per quella cartella si applica ai file. I filmati sono in chiaro e restano sul disco fino alla tua cancellazione.
-
-A 18 Mbit/s video, dieci minuti sono circa 1,35 GB decimali prima di audio, log e copie. Mantieni spazio per la cartella di export e il relativo ZIP. Su una sessione breve la clip può contenere l'intero video. I file non sono oscurati automaticamente.
-
-## Collegamento a Start e aggiornamenti
-
-Chiudi l’editor precedente prima di aggiornare. Le sessioni normali rimangono in schema 1. La prima regola privata attiva lo schema 2 e impedisce l’apertura con le vecchie versioni. Rimuovendo l’ultima regola torni allo schema 1. I segni già esclusi restano deselezionati.
-
-La creazione del collegamento non richiede privilegi di amministratore e non imposta l’avvio automatico. Se sposti la cartella, elimina il vecchio collegamento **OrmaLoop** da `shell:Programs` e ripeti **Aggiungi a Start.cmd** dalla nuova posizione. Conserva le sessioni separatamente. Per rimuovere l’app basta eliminare collegamento e cartella del programma.
-
-## Ricompilare
-
-Serve l'SDK .NET 10 con accesso a NuGet per il primo ripristino. La dipendenza diretta ScreenRecorderLib è fissata alla versione 7.0.1. Da PowerShell nella cartella del progetto puoi usare questi comandi.
+Per sviluppare, [crea un fork](https://github.com/marick-py/OrmaLoop-Desktop/fork) e leggi [come contribuire](CONTRIBUTING.md). Su Windows x64, con .NET 10 SDK, Node.js e PowerShell 7.3 o successivo, puoi compilare e provare la copia locale così.
 
 ```powershell
-dotnet restore OrmaLoop.slnx --locked-mode
-dotnet build OrmaLoop.slnx -c Release --no-restore -warnaserror
-dotnet run --project tests/OrmaLoop.Tests -c Release
-dotnet publish src/OrmaLoop.Desktop -c Release --self-contained true -p:RestoreLockedMode=true -o artifacts/win-x64
+.\tools\Build.ps1 -Publish -Smoke
+.\artifacts\win-x64\OrmaLoop.exe
 ```
 
-Il comando `.\tools\Build.ps1 -Publish -Smoke` compila, esegue i test portabili, pubblica e controlla la build appena creata su Windows. Per includere gli otto controlli multimediali facoltativi aggiungi `-FFmpeg "C:\percorso\ffmpeg.exe"` con ffprobe nella stessa cartella. L'eseguibile avviato dalla radice resta la copia consegnata in `portable`. Dopo una modifica usa la nuova build in `artifacts\win-x64`.
+[Architettura](docs/ARCHITETTURA.md) · [Collaudo](docs/COLLAUDO.md) · [Roadmap](docs/ROADMAP.md) · [Release](docs/RILASCIO.md) · [Sicurezza](SECURITY.md) · [Crediti e progetti affini](docs/CREDITI.md)
 
-## Mappa del progetto
-
-| Percorso | Contenuto |
-| --- | --- |
-| `OrmaLoop.slnx` | Soluzione per IDE compatibili con .NET 10 |
-| `src/OrmaLoop.Core` | Formato, log, tempi, sottotitoli, diagnostica web, export e renderer alternativo |
-| `src/OrmaLoop.Desktop` | Finestre WPF, cattura nativa, Win32, annotazione e montaggio |
-| `tests/OrmaLoop.Tests` | Controlli ripetibili da terminale, senza framework di test esterni |
-| `tests/OrmaLoop.WindowsTests` | Prove WPF e cattura di finestre sintetiche senza audio. Vedi [Collaudo](docs/COLLAUDO.md) |
-| `tools`, `samples`, `integrations` | Build, supporto scrcpy, campione e integrazione web |
-| `docs` | [Architettura](docs/ARCHITETTURA.md) · [Dati](docs/FORMATO.md) · [Verifiche](docs/VERIFICHE.md) · [Collaudo](docs/COLLAUDO.md) |
-| `licenses` | Avvisi delle dipendenze distribuite |
+Il codice originale di OrmaLoop è distribuito con [licenza MIT](LICENSE). Le dipendenze conservano le [rispettive licenze](licenses/README.md).

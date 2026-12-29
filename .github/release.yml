@@ -1,0 +1,14 @@
+changelog:
+  exclude:
+    labels: [duplicate, invalid, wontfix]
+  categories:
+    - title: Correzioni
+      labels: [bug]
+    - title: Accessibilità e prestazioni
+      labels: [accessibility, performance]
+    - title: Funzioni e integrazioni
+      labels: [enhancement, ai-export, windows]
+    - title: Documentazione ed esempi
+      labels: [documentation, demo]
+    - title: Manutenzione
+      labels: ['*']
