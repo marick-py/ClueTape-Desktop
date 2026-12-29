@@ -3,6 +3,7 @@ namespace ReviewKit.Desktop;
 
 public partial class App : Application
 {
+    internal Func<List<Target>> ListSources { get; init; } = Native.Sources;
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -19,12 +20,14 @@ public partial class App : Application
                 Shutdown(2);
                 return;
             }
-            MainWindow = new MainWindow();
+            MainWindow = new MainWindow(null, ListSources);
             MainWindow.Show();
         }
         catch (Exception ex)
         {
-            if (!e.Args.Contains("--check"))
+            if (ShutdownMode == ShutdownMode.OnExplicitShutdown)
+                Console.Error.WriteLine(ex);
+            else if (!e.Args.Contains("--check"))
                 MessageBox.Show(ex.GetBaseException().Message, "ReviewKit · Avvio non riuscito");
             Shutdown(1);
         }

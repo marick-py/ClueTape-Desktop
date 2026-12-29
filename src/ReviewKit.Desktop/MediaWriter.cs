@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 
 namespace ReviewKit.Desktop;
 
-internal sealed class MediaWriter(string path) : IMediaWriter
+internal sealed class MediaWriter(string path) : IMediaWriter, IFrameWriter
 {
     internal static async Task<bool> Inspect(string path, Session session)
     {
@@ -21,7 +21,12 @@ internal sealed class MediaWriter(string path) : IMediaWriter
             throw new InvalidDataException("Questo file non contiene un video leggibile.");
         return video.EmbeddedAudioTracks.Count != 0;
     }
-    public async Task WriteAsync(Segment segment, string movie, string image, bool audio, CancellationToken token)
+    public Task WriteFrameAsync(Segment segment, string image, CancellationToken token)
+        => Render(segment, null, image, false, token);
+    public Task WriteAsync(Segment segment, string movie, string image, bool audio, CancellationToken token)
+        => Render(segment, movie, image, audio, token);
+
+    private async Task Render(Segment segment, string? movie, string image, bool audio, CancellationToken token)
     {
         var input = await StorageFile.GetFileFromPathAsync(path);
         var clip = await MediaClip.CreateFromFileAsync(input);
@@ -36,6 +41,12 @@ internal sealed class MediaWriter(string path) : IMediaWriter
         token.ThrowIfCancellationRequested();
         var sample = TimeSpan.FromMilliseconds(Math.Clamp(segment.Position, 0, Math.Max(0, segment.Length - 1)));
         int w = (int)source.Width, h = (int)source.Height;
+        if (movie == null && Math.Max(w, h) > 1024)
+        {
+            double ratio = 1024d / Math.Max(w, h);
+            w = Math.Max(1, (int)Math.Round(w * ratio));
+            h = Math.Max(1, (int)Math.Round(h * ratio));
+        }
         using (var picture = await composition.GetThumbnailAsync(sample, w, h, VideoFramePrecision.NearestFrame))
         using (var stream = picture.AsStreamForRead())
         {
@@ -43,6 +54,7 @@ internal sealed class MediaWriter(string path) : IMediaWriter
             Save(frame, image, segment.Marker.Shapes);
         }
         token.ThrowIfCancellationRequested();
+        if (movie == null) return;
         var dir = await StorageFolder.GetFolderFromPathAsync(Path.GetDirectoryName(movie)!);
         var target = await dir.CreateFileAsync(Path.GetFileName(movie), CreationCollisionOption.FailIfExists);
         var profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);

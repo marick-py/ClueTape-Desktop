@@ -63,14 +63,14 @@ internal sealed class CaptureJob : IAsyncDisposable
             throw new InvalidOperationException("La sorgente non è più visibile.");
         var o = RecorderOptions.Default;
         RecordingSourceBase src = Target.IsDisplay
-            ? new DisplayRecordingSource(Target.Device) { RecorderApi = RecorderApi.WindowsGraphicsCapture, IsCursorCaptureEnabled = true, IsBorderRequired = true }
-            : new WindowRecordingSource(Target.Hwnd) { IsCursorCaptureEnabled = true, IsBorderRequired = true };
+            ? new DisplayRecordingSource(Target.Device) { RecorderApi = RecorderApi.WindowsGraphicsCapture, IsCursorCaptureEnabled = !Info.HideCursor, IsBorderRequired = true }
+            : new WindowRecordingSource(Target.Hwnd) { IsCursorCaptureEnabled = !Info.HideCursor, IsBorderRequired = true };
         o.SourceOptions.RecordingSources = [src];
         o.OutputOptions.RecorderMode = RecorderMode.Video;
         o.VideoEncoderOptions = new VideoEncoderOptions
         {
             Framerate = Info.TargetFps,
-            Bitrate = Info.TargetFps == 60 ? 18_000_000 : 10_000_000,
+            Bitrate = (Info.VideoMbps == 0 ? (Info.TargetFps == 60 ? 18 : 10) : Info.VideoMbps) * 1_000_000,
             IsFixedFramerate = true,
             IsHardwareEncodingEnabled = Info.HardwareRequested,
             IsFragmentedMp4Enabled = false,

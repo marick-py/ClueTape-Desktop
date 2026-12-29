@@ -67,6 +67,10 @@ public sealed class Session
     }
     public string Source { get; set; } = "window";
     public int TargetFps { get; set; } = 60;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int VideoMbps { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HideCursor { get; set; }
     public bool Microphone
     {
         get; set;
@@ -115,7 +119,7 @@ public sealed class Session
 
     public void Validate()
     {
-        if (Schema != 1 || DurationMs < 0 || EventOffsetMs < 0 || EventOffsetMs > DurationMs || Markers is null || Source is not ("window" or "monitor" or "import"))
+        if (Schema != 1 || VideoMbps is not (0 or 4 or 10 or 18 or 30) || DurationMs < 0 || EventOffsetMs < 0 || EventOffsetMs > DurationMs || Markers is null || Source is not ("window" or "monitor" or "import"))
             throw new InvalidDataException("Sessione non supportata.");
         foreach (var m in Markers)
         {

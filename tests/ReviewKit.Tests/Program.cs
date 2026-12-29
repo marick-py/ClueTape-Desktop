@@ -99,6 +99,63 @@ try
         Check(File.ReadAllText(Path.Combine(dir, "REVIEW.md")).Contains("È più a destra"), "note italiane leggibili");
     }
     await Reject<InvalidOperationException>(() => Exporter.RunAsync(folder, s, new SampleWriter(), new(CopyFullVideo: true)), "master vietato con note escluse");
+    var terminalPath = Path.Combine(root, "traccia.jsonl");
+    File.WriteAllLines(terminalPath, ["""{"format":"reviewkit-terminal/1"}""",
+        JsonSerializer.Serialize(new { utcMs = origin + 450, kind = "terminalError", text = "SENSIBILE" }),
+        JsonSerializer.Serialize(new { utcMs = origin + 20000, kind = "terminalLine" })]);
+    var webPath = Path.Combine(root, "traccia.json");
+    File.WriteAllText(webPath, JsonSerializer.Serialize(new {format = "reviewkit-web/1", dropped = 9, events = new[] {
+        new {utcMs=origin+200,kind="consoleWarn",label="SENSIBILE",status=401},
+        new {utcMs=origin+210,kind="consoleWarn",label="SENSIBILE",status=401},
+        new {utcMs=origin+300,kind="fetch",label="SENSIBILE",status=502},
+        new {utcMs=origin+310,kind="xhr",label="SENSIBILE",status=200}}}));
+    var joined = WebTrace.ReadFiles([terminalPath, webPath],s, out var lost);
+    Check(lost == 9, "conteggio degli eventi web non acquisiti");
+    Check(joined.Length == 5 && joined.Last().Ms == 450 && joined.Count(e => e.Problem) == 4 &&
+        joined[0].Status == null && joined[2].Status == 502 && joined.All(e => e.Label == null), "console, HTTP e terminale sincronizzati senza testo libero");
+    await Reject<InvalidOperationException>(() => Task.FromResult(WebTrace.ReadFiles([terminalPath], new Session { Source = "import" })), "no orologio implicito per MP4");
+    await Reject<InvalidDataException>(() => Task.FromResult(WebTrace.ReadFiles([Path.Combine(folder,Disk.Log)],s)), "rifiuto log grezzo");
+    var lite = new ExportOptions(2, 3, Captions: captions, Web: joined, Context: new string('A', 700), Package: Package.Text);
+    var shortDir = await Exporter.RunAsync(folder,s,new SampleWriter(true),lite);
+    var summary = File.ReadAllText(Path.Combine(shortDir, "REVIEW.md"));
+    using (var z = ZipFile.OpenRead(Path.Combine(shortDir, "review.zip")))
+        Check(z.Entries is [{ FullName: "REVIEW.md" }] && !summary.Contains("SENSIBILE") && !summary.Contains(".mp4") &&
+            summary.Contains("×2") && summary.Contains("HTTP 502") && summary.Contains("Terminale") &&
+            summary.Contains("[estratto]") && summary.Contains("Freccia"), "sintesi testuale senza transcodifica, con coordinate, gruppi e limiti");
+    await Reject<InvalidOperationException>(() => Exporter.RunAsync(folder,s,new SampleWriter(),lite with {CopyFullVideo=true}), "sintesi incompatibile con originale");
+    var overlap = new Session { DurationMs = 5000 };
+    overlap.Add(100, Category.Note);
+    overlap.Add(400, Category.Note);
+    var compact = Brief.Build(overlap, Timeline.Plan(overlap, 1, 1), lite with { Captions = [new Cue(50, 900, "ESEMPIO")] });
+    Check(compact.Split("ESEMPIO").Length == 2 && compact.Split("Terminale").Length == 2 &&
+        compact.IndexOf("Terminale") > compact.IndexOf("R002"), "sottotitoli ed eventi unici nelle finestre sovrapposte");
+    var sharedWords = new Session { DurationMs = 35000, EventsLost = 11 };
+    sharedWords.Add(10000, Category.Bug, new string('A', 1900));
+    sharedWords.Add(18000, Category.Bug, "Ritardo");
+    sharedWords.Add(14000, Category.Note, "SENSIBILE").Include = false;
+    var parts = Timeline.Plan(sharedWords, 8, 12);
+    var words = lite with { Captions = [new Cue(8000, 11000, new string('Z',505)), new Cue(17500,18500,"salvataggio fallito")] };
+    var prose = Brief.Build(sharedWords, parts, words);
+    Check(prose.Contains("salvataggio fallito") && prose.IndexOf("salvataggio fallito") > prose.IndexOf("## R002") &&
+        !prose.Contains("SENSIBILE") && prose.Contains("[estratto]"), "frase vicina al secondo segno anche con SRT lungo nel primo");
+    var tie = words with { Captions = [new Cue(13000,15000,"parità"), new Cue(17100,17200,new string('X',491)),
+        new Cue(17400,17600,"precedente"), new Cue(17990,18100,"successiva")] };
+    var firstOnly = Brief.Build(sharedWords, parts, tie, "R001");
+    var secondOnly = Brief.Build(sharedWords, parts, tie, "R002");
+    Check(firstOnly.Contains("parità") && !secondOnly.Contains("parità") && !secondOnly.Contains("R001") &&
+        secondOnly.IndexOf("precedente") < secondOnly.IndexOf("successiva") && secondOnly.Contains("Frasi omesse: 1"),
+        "parità risolta sul primo segno incluso, vicinanza e ordine temporale dei sottotitoli");
+    var noise = Enumerable.Range(1, 120).Select(i => new WebEvent(17500 + i, "http", "Call" + i, 80, 200))
+        .Append(new(17950,"fetch",null,301,500)).ToArray();
+    var noisy = words with { DiagnosticsLost = lost, Web = noise };
+    var capped = Brief.Build(sharedWords, parts, noisy, budget: 2000);
+    int bytes = Encoding.UTF8.GetByteCount(capped[..capped.IndexOf("HTTP 500",StringComparison.Ordinal)]);
+    Console.WriteLine($"Prima evidenza HTTP 500 a {bytes} byte UTF-8 · copia {capped.Length} caratteri");
+    Check(bytes < 2048 && capped.Length <= 2000 && capped.Contains("R002 ~00:00:17.950") &&
+        capped.Contains("Limite raggiunto") && capped.Contains("sessione 11, tracce allegate 9") &&
+        Brief.Build(sharedWords, parts, noisy, "R002").Contains("Altri gruppi omessi: 115"), "budget e priorità errore HTTP fra gruppi ripetuti");
+    using (File.Open(Path.Combine(folder,Disk.Log), FileMode.Open, FileAccess.Read, FileShare.None))
+        Check(Directory.Exists(await Exporter.RunAsync(folder,s,new SampleWriter(true),lite)), "sintesi senza lettura del log mouse");
     hidden.Include = true;
     await Reject<InvalidOperationException>(() => Exporter.RunAsync(folder, s, new SampleWriter(), new(WithSound: false, CopyFullVideo: true)), "master vietato con audio escluso");
     var full = await Exporter.RunAsync(folder, s, new SampleWriter(), new(WithEvents: false, CopyFullVideo: true));

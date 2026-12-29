@@ -1,16 +1,21 @@
 <Window x:Class="ReviewKit.Desktop.Editor" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ReviewKit.Desktop"
  Style="{StaticResource Shell}" Title="ReviewKit  ·  Rivedi ed esporta" Width="1230" Height="820" MinWidth="760" MinHeight="450" WindowStartupLocation="CenterScreen">
  <ScrollViewer Background="{StaticResource Ground}" Name="Viewport" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
- <Grid MinWidth="940" MinHeight="620" Width="{Binding ViewportWidth,ElementName=Viewport}" Height="{Binding ViewportHeight,ElementName=Viewport}">
+ <Grid MinWidth="960" MinHeight="650" Width="{Binding ViewportWidth,ElementName=Viewport}" Height="{Binding ViewportHeight,ElementName=Viewport}">
  <Grid Margin="24,18">
   <Grid.RowDefinitions>
     <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
   </Grid.RowDefinitions>
   <DockPanel Margin="0,0,0,16">
     <Button Style="{StaticResource IconButton}" Tag="&#xE838;" DockPanel.Dock="Right" Content="Cartella sessione" Click="FolderClick"/>
+    <Button Name="Web" DockPanel.Dock="Right" Content="Allega tracce" Margin="0,0,9,0" Click="WebClick" ToolTip="Scegli insieme tracce web JSON e terminale JSONL dello stesso PC. Solo per questa revisione."/>
+    <ComboBox Name="Signals" AutomationProperties.Name="Vai a un evento diagnostico" DockPanel.Dock="Right" Visibility="Collapsed" Width="305" Margin="5,0,8,0" Tag="Vai a un evento" SelectionChanged="SignalChanged">
+     <ComboBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ComboBox.ItemsPanel>
+     <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
+    </ComboBox>
     <TextBlock Style="{StaticResource Glyph}" Text="&#xE714;" Margin="0,0,10,0" FontSize="21"/>
     <TextBlock Text="Revisione" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center"/>
-    <TextBlock Name="Info" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="15,0"/>
+    <TextBlock Name="Info" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="15,0"/>
   </DockPanel>
   <Grid Name="Work" Grid.Row="1">
    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
@@ -78,7 +83,7 @@
        <TextBlock Text="Nessuna segnalazione" HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="16" Margin="0,12,0,6"/>
        <TextBlock Text="Vai al punto che vuoi rivedere e premi M oppure Segnala." TextAlignment="Center" Style="{StaticResource Hint}"/>
      </StackPanel>
-     <ListBox Name="List" Grid.Row="1" Background="#15191D" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="Selection">
+     <ListBox Name="List" AutomationProperties.Name="Segnalazioni" Grid.Row="1" Background="#15191D" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="Selection">
       <ListBox.ItemTemplate>
        <DataTemplate>
         <StackPanel>
@@ -97,7 +102,7 @@
        <ComboBox Name="Kind" SelectionChanged="KindChanged" AutomationProperties.Name="Categoria"/>
       </DockPanel>
       <TextBlock Text="Cosa è successo e cosa ti aspettavi?" Style="{StaticResource Label}"/>
-      <TextBox Name="NoteBox" Height="85" TextWrapping="Wrap" AcceptsReturn="True" MaxLength="5000" VerticalScrollBarVisibility="Auto" TextChanged="NoteChanged"/>
+      <TextBox Name="NoteBox" AutomationProperties.Name="Nota e risultato atteso" Height="85" TextWrapping="Wrap" AcceptsReturn="True" MaxLength="5000" VerticalScrollBarVisibility="Auto" TextChanged="NoteChanged"/>
       <CheckBox Name="Include" Content="Includi questa segnalazione" Click="IncludeClick" Margin="0,10,0,0"/>
      </StackPanel>
     </Grid>
@@ -106,23 +111,30 @@
   <StackPanel Grid.Row="2" Name="Options" Margin="0,13,0,0">
    <Border Height="1" Background="{StaticResource Rule}" Margin="0,0,0,12"/>
    <WrapPanel>
+     <ComboBox Name="Delivery" AutomationProperties.Name="Formato di consegna" Width="184" Margin="0,0,14,0" SelectedIndex="0" SelectionChanged="DeliveryChanged">
+      <ComboBoxItem>Clip e dettagli</ComboBoxItem>
+      <ComboBoxItem>Sintesi AI · testo</ComboBoxItem>
+      <ComboBoxItem>Sintesi AI + PNG</ComboBoxItem>
+     </ComboBox>
      <TextBlock Text="Secondi prima" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
      <TextBox Name="Pre" Text="8" Width="50" Margin="8,0,16,0" AutomationProperties.Name="Secondi prima"/>
      <TextBlock Text="Dopo" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
      <TextBox Name="Post" Text="12" Width="50" Margin="8,0,16,0" AutomationProperties.Name="Secondi dopo"/>
+     <StackPanel Name="ClipOptions" Orientation="Horizontal">
      <CheckBox Name="Events" Content="Eventi" IsChecked="True" VerticalAlignment="Center" Margin="0,0,15,0"/>
      <CheckBox Name="Sound" Content="Audio" IsChecked="True" VerticalAlignment="Center" Margin="0,0,15,0"/>
      <CheckBox Name="Full" Content="Anche video integrale" VerticalAlignment="Center" Margin="0,0,15,0"/>
      <CheckBox Name="External" Content="FFmpeg" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Backend facoltativo. Imposta REVIEWKIT_FFMPEG sul percorso completo di ffmpeg.exe prima dell'avvio."/>
-     <Button Name="Web" Content="Traccia web" Padding="10,6" Margin="0,0,8,0" Click="WebClick"/>
+     </StackPanel>
      <Button Name="Sub" Content="Allega SRT" Padding="10,6" Click="SubClick"/>
    </WrapPanel>
-   <TextBlock Style="{StaticResource Hint}" Margin="0,9,0,0" Text="Controlla le clip prima di condividerle. Una nota esclusa può restare visibile o udibile nei video. Gli SRT includono frasi intere."/>
+   <TextBlock Name="DeliveryHint" Style="{StaticResource Hint}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
   </StackPanel>
   <DockPanel Grid.Row="3" Margin="0,14,0,0">
     <Button x:Name="Export" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="Esporta clip e ZIP" Padding="20,11" Click="ExportClick"/>
+    <Button Name="BriefButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Tag="&#xE8C8;" Content="Anteprima AI" Margin="0,0,9,0" Click="BriefClick" ToolTip="Controlla e copia una sintesi testuale, senza caricare file"/>
     <Button Name="Cancel" DockPanel.Dock="Right" Visibility="Collapsed" Content="Annulla" Margin="0,0,8,0" Click="CancelClick"/>
-    <TextBlock Name="Status" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource Lime}"/>
+    <TextBlock Name="Status" AutomationProperties.LiveSetting="Polite" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource Lime}"/>
   </DockPanel>
  </Grid>
  </Grid>

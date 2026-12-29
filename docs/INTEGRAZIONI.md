@@ -9,7 +9,7 @@ Esempio per una build di sviluppo Vite. Rendi disponibile l'oggetto solo quando 
 ```js
 if (import.meta.env.DEV) {
   const { startReview } = await import('./reviewkit.mjs')
-  window.reviewkit = startReview()
+  window.reviewkit = startReview({ consoleLevels: true, network: true })
 }
 ```
 
@@ -36,11 +36,38 @@ window.reviewkit?.mark('ConversationRendered')
 1. Avvia la sessione desktop sulla finestra corretta. Usa il browser sullo stesso PC.
 2. Riproduci il problema e segna il punto in ReviewKit.
 3. Prima di uscire dalla pagina, esegui `window.reviewkit.download()` dalla console. Il metodo ferma l'ascolto e salva `reviewkit-web.json`. Per una prova nuova crea una nuova istanza. Con `stop()` puoi ottenere l'oggetto senza scaricarlo.
-4. Nell'editor usa **Traccia web**. Il programma seleziona gli eventi coincidenti con la sessione e ne include solo la porzione pertinente per ogni clip. Se riapri la sessione, allega nuovamente la traccia.
+4. Nell'editor usa **Allega tracce**. Il programma seleziona gli eventi coincidenti con la sessione e ne include solo la porzione pertinente per ogni clip. Se riapri la sessione, allega nuovamente la traccia.
 
-Il modulo osserva click su elementi etichettati, errori e promise rejection senza messaggi, e [Long Animation Frames](https://developer.chrome.com/docs/web-platform/long-animation-frames) dove supportato. Le operazioni HTTP sono misurate solo nei punti in cui chiami `request`, senza intercettare fetch. Non raccoglie il contenuto del DOM, URL, header, payload o testo della console. Le etichette accettano una lettera iniziale e fino a 63 ulteriori caratteri alfanumerici ASCII, punto, trattino o underscore. Un identificatore personale potrebbe comunque rispettare il formato, quindi evita nomi dinamici.
+Il modulo osserva click su elementi etichettati, errori e promise rejection senza messaggi, e [Long Animation Frames](https://developer.chrome.com/docs/web-platform/long-animation-frames) dove supportato. Con `startReview()` l’HTTP resta manuale tramite `request`. I due interruttori dell’esempio sono indipendenti.
+
+- `consoleLevels` registra istante e livello delle chiamate a console.error, warn, log, info e debug. Gli ultimi tre sono raggruppati. I metodi originali continuano a ricevere gli argomenti, senza inserirli nella traccia. Chiama `stop()` per rimuovere gli osservatori e ripristinare i metodi. Non intercetta la cronologia, altri tab o messaggi interni del browser.
+- `network` osserva le richieste fetch e XHR completate tramite [Resource Timing](https://www.w3.org/TR/resource-timing/). Riporta tipo, inizio, durata e stato HTTP se esposto dal browser. Richieste bloccate o opache possono mancare o non avere stato. Un evento manuale e uno automatico possono descrivere la stessa richiesta. Usa etichette statiche solo se ti servono.
+
+Il modulo funziona nella pagina su cui lo attivi. Non raccoglie il contenuto del DOM, URL, header, payload o testo della console. Le etichette accettano una lettera iniziale e fino a 63 ulteriori caratteri alfanumerici ASCII, punto, trattino o underscore. Un identificatore personale potrebbe comunque rispettare il formato, quindi evita nomi dinamici.
 
 Il limite è di 20.000 eventi. Il JSON originale riporta `dropped` per gli eventi oltre la soglia. Un refresh della pagina perde i dati non ancora salvati. Il browser usa `performance.timeOrigin + performance.now()`. Il desktop usa il riferimento UTC alla prima callback, anticipato dell’eventuale intervallo iniziale stimato durante la finalizzazione. Il collegamento è approssimativo e può risentire di cambio orologio, sospensione e latenza di acquisizione. Il rilevamento dei frame lunghi non copre tutti i salti di una singola immagine a 60 Hz.
+
+## Terminale locale
+
+In PowerShell 7.3 o successivo, avvia un comando che espone un flusso di righe di testo. Adatta il percorso dello script alla tua cartella.
+
+```powershell
+node server.js 2>&1 | & 'D:\ReviewKit-Desktop\tools\Traccia-Terminale.ps1'
+```
+
+Per una prova dalla cartella di ReviewKit esegui il seguente comando mentre registri la finestra di prova.
+
+```powershell
+'info test', 'warning test', 'error test' | .\tools\Traccia-Terminale.ps1
+```
+
+Il programma rimanda l’output al terminale. Crea un nuovo `reviewkit-terminal-*.jsonl` nella cartella corrente, oppure usa `-Path` con un nuovo nome. Conserva solo l’ora di ricezione e una classe approssimativa per riga. Riconosce parole come error, failed, fatal e warning. Una riga di errore può non essere riconosciuta e una frase normale può contenere queste parole. Il buffering del processo può ritardare la comparsa. La traccia si ferma a 20.000 eventi e riporta il conteggio oltre soglia alla chiusura. Non usare la pipeline per dati binari o programmi interattivi che richiedono un terminale diretto.
+
+Una finestra grafica non espone necessariamente uno standard output. ReviewKit non si aggancia ad altri processi e non legge la cronologia di terminali già aperti. Se l’app scrive su file, puoi seguire un log di prova scelto da te con `Get-Content -LiteralPath .\app.log -Tail 0 -Wait | .\tools\Traccia-Terminale.ps1`. Ferma la pipeline con Ctrl + C prima di allegare il file. Evita di registrare lo schermo contenente il testo privato del terminale.
+
+## Collegare le tracce
+
+Registra sullo stesso PC durante l’attività. Seleziona in un’unica volta **Allega tracce** e i file desiderati con Ctrl + clic, fino a 6 file da 8 MB ciascuno e 20.000 eventi coincidenti in totale. Puoi raccoglierli in una cartella prima della selezione. Ogni file deve sovrapporsi alla registrazione. Un MP4 importato non ha l’origine temporale necessaria. Gli orari sono approssimativi e non dimostrano un rapporto causale. Controlla l’elenco e salta a un evento prima di esportare. Con **Rimuovi tracce** escludi tutte le tracce dalla consegna.
 
 ## Android tramite scrcpy
 

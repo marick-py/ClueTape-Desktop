@@ -1,14 +1,27 @@
 <Window x:Class="ReviewKit.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="ReviewKit  ·  Nuova sessione" Width="1000" Height="754" MinWidth="780" MinHeight="460" WindowStartupLocation="CenterScreen" Style="{StaticResource Shell}">
+    Title="ReviewKit  ·  Nuova sessione" Width="1110" Height="873" MinWidth="780" MinHeight="460" WindowStartupLocation="CenterScreen" Style="{StaticResource Shell}">
  <Window.Resources>
-   <Style x:Key="Keycap" TargetType="Border">
-     <Setter Property="Background" Value="#2C333D"/>
-     <Setter Property="BorderBrush" Value="#48515E"/>
-     <Setter Property="BorderThickness" Value="1,1,1,3"/>
-     <Setter Property="CornerRadius" Value="6"/>
-     <Setter Property="Padding" Value="9,3"/>
-     <Setter Property="MinWidth" Value="34"/>
-     <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+   <Style x:Key="Tab" TargetType="RadioButton">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Foreground" Value="{StaticResource Soft}"/>
+    <Setter Property="Template">
+     <Setter.Value><ControlTemplate TargetType="RadioButton">
+       <Border Name="Surface" BorderThickness="1" BorderBrush="Transparent" Background="Transparent" CornerRadius="7" Padding="6,8">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+         <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="{TemplateBinding Tag}" Margin="0,1,9,0" VerticalAlignment="Center"/>
+         <ContentPresenter VerticalAlignment="Center"/>
+        </StackPanel>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#2C3339"/></Trigger>
+        <Trigger Property="IsChecked" Value="True">
+         <Setter TargetName="Surface" Property="Background" Value="#294038"/><Setter TargetName="Surface" Property="BorderBrush" Value="#537B58"/>
+         <Setter Property="Foreground" Value="{StaticResource Lime}"/><Setter Property="FontWeight" Value="SemiBold"/>
+        </Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="White"/></Trigger>
+       </ControlTemplate.Triggers>
+     </ControlTemplate></Setter.Value>
+    </Setter>
    </Style>
  </Window.Resources>
  <DockPanel Background="{StaticResource Ground}">
@@ -39,87 +52,143 @@
    <DockPanel>
     <Button x:Name="Start" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="●   Inizia registrazione" FontSize="15" MinWidth="218" Padding="23,12" Click="StartClick" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="Seleziona una sorgente video per iniziare"/>
     <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" Margin="0,0,12,0"/>
-    <TextBlock Style="{StaticResource Hint}" x:Name="Status" VerticalAlignment="Center" Margin="0,0,18,0"/>
+    <TextBlock Style="{StaticResource Hint}" x:Name="Status" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" Margin="0,0,18,0"/>
    </DockPanel>
   </Border>
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
-   <Grid Margin="28,18,28,20">
-    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <StackPanel Margin="0,0,0,18">
-      <TextBlock FontWeight="SemiBold" FontSize="27" Text="Nuova registrazione"/>
-      <TextBlock Style="{StaticResource Hint}" FontSize="14" Text="Scegli cosa registrare. Durante la prova puoi aggiungere note, frecce e segnalazioni." Margin="0,3,0,0"/>
-    </StackPanel>
-    <Grid Grid.Row="1">
-     <Grid.ColumnDefinitions><ColumnDefinition Width="1.7*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-     <Border Style="{StaticResource Card}" Padding="22,18">
-       <StackPanel>
-        <DockPanel>
-          <TextBlock Style="{StaticResource Glyph}" Text="&#xE7F4;" Margin="0,0,10,0" FontSize="19"/>
-          <TextBlock Text="Video" FontWeight="SemiBold" FontSize="18"/>
-        </DockPanel>
-        <DockPanel Margin="0,12,0,6">
-         <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Tag="&#xE72C;" Content="Aggiorna" Click="RefreshClick" Margin="9,0,0,0" ToolTip="Rileggi finestre, monitor e microfoni"/>
-         <ComboBox x:Name="SourceList" AutomationProperties.Name="Finestra o monitor" Tag="Scegli una finestra o un monitor" MaxDropDownHeight="390" SelectionChanged="SourceChanged" ToolTip="{Binding SelectedItem,RelativeSource={RelativeSource Self}}">
-           <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
-         </ComboBox>
-        </DockPanel>
-        <TextBlock x:Name="Privacy" Style="{StaticResource Hint}" MinHeight="21" Text="Per limitare la cattura a una sola app, scegli una finestra."/>
-        <DockPanel Margin="0,12,0,4">
-          <ComboBox DockPanel.Dock="Right" Name="Fps" SelectedIndex="1" Width="111" AutomationProperties.Name="Fotogrammi al secondo">
-            <ComboBoxItem>60 fps</ComboBoxItem><ComboBoxItem>30 fps</ComboBoxItem>
-          </ComboBox>
-          <TextBlock VerticalAlignment="Center" Text="Fotogrammi al secondo"/>
-        </DockPanel>
-        <CheckBox Style="{StaticResource Switch}" x:Name="Hardware" IsChecked="True" Content="Encoder hardware" ToolTip="Usa la GPU se disponibile. Disattiva in caso di problemi con il video."/>
-        <CheckBox Style="{StaticResource Switch}" x:Name="Pointer" IsChecked="True" Content="Salva movimenti, clic e scroll" ToolTip="Aggiungi alla sessione un registro separato degli eventi del mouse"/>
-        <Border Margin="0,12,0,14" Height="1" Background="{StaticResource Rule}"/>
-        <DockPanel Margin="0,0,0,6">
-          <TextBlock Style="{StaticResource Glyph}" Text="&#xE720;" Margin="0,0,10,0" FontSize="19"/>
-          <TextBlock Text="Audio" FontWeight="SemiBold" FontSize="18"/>
-        </DockPanel>
-        <CheckBox Style="{StaticResource Switch}" x:Name="Mic" IsChecked="False" Content="Registra il microfono"/>
-        <ComboBox Name="Mics" Tag="Scegli un microfono" Margin="0,3,0,5" IsEnabled="{Binding IsChecked,ElementName=Mic}" AutomationProperties.Name="Microfono">
-          <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
-        </ComboBox>
-        <CheckBox Style="{StaticResource Switch}" Name="Loopback" Content="Includi tutto l’audio del PC"/>
-        <TextBlock Style="{StaticResource Hint}" Margin="0,1,0,0" Text="Include suoni e notifiche anche dalle altre app."/>
-       </StackPanel>
-     </Border>
-     <Border Style="{StaticResource Card}" Grid.Column="2" Padding="20,18">
-       <DockPanel>
-        <StackPanel DockPanel.Dock="Top">
-         <DockPanel>
-           <TextBlock Style="{StaticResource Glyph}" Text="&#xE765;" Margin="0,0,10,0" FontSize="19"/>
-           <TextBlock Text="Scorciatoie" FontWeight="SemiBold" FontSize="18"/>
-         </DockPanel>
-         <TextBlock Margin="0,8,0,10" Style="{StaticResource Hint}" Text="Durante la registrazione premi insieme"/>
-         <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
-           <Border Style="{StaticResource Keycap}"><TextBlock Text="Ctrl"/></Border>
-           <TextBlock Text="+" Style="{StaticResource Hint}" Margin="7,4"/>
-           <Border Style="{StaticResource Keycap}"><TextBlock Text="Alt"/></Border>
-           <TextBlock Text="+" Style="{StaticResource Hint}" Margin="7,4"/>
-           <Border Style="{StaticResource Keycap}" Background="#2B4035" BorderBrush="#43604A"><TextBlock Text="tasto" Foreground="{StaticResource Lime}"/></Border>
-         </StackPanel>
-        </StackPanel>
-        <ItemsControl x:Name="KeyList">
-         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-         <ItemsControl.ItemTemplate>
+  <ScrollViewer Name="Viewport" VerticalScrollBarVisibility="Auto" ScrollChanged="ScrollChanged">
+   <StackPanel Margin="26,16,26,18">
+    <DockPanel Margin="0,0,0,13">
+     <Button Style="{StaticResource IconButton}" DockPanel.Dock="Right" Tag="&#xE765;" Content="Guida e tasti" ToolTip="Guida, scorciatoie ed esempio · F1" Click="KeysClick" Margin="9,0,0,0"/>
+     <Button Style="{StaticResource IconButton}" DockPanel.Dock="Right" Tag="&#xE72C;" Content="Aggiorna" Click="RefreshClick" ToolTip="Rileggi finestre, monitor e microfoni"/>
+     <CheckBox DockPanel.Dock="Right" Margin="8,0,18,0" VerticalAlignment="Center" Name="Miniatures" Content="Miniature" IsChecked="True" Style="{StaticResource Switch}" Click="ToggleMiniatures" ToolTip="Mostra le finestre in diretta o gli schermi aggiornati ogni secondo"/>
+     <TextBlock FontWeight="SemiBold" FontSize="25" VerticalAlignment="Center" Text="Cosa vuoi registrare?"/>
+    </DockPanel>
+    <Grid Height="377">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="1.18*"/></Grid.ColumnDefinitions>
+     <Border Style="{StaticResource Card}" Padding="14">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+       <Border Background="#101419" CornerRadius="9" Padding="3">
+        <UniformGrid Columns="2">
+         <RadioButton Name="WindowsTab" Content="Finestre" Tag="&#xE737;" Style="{StaticResource Tab}" IsChecked="True" Checked="GroupChanged"/>
+         <RadioButton ToolTip="Mostra le anteprime degli schermi, incluse altre app e notifiche" Name="DisplaysTab" Content="Schermi" Tag="&#xE7F4;" Style="{StaticResource Tab}" Checked="GroupChanged"/>
+        </UniformGrid>
+       </Border>
+       <Grid Grid.Row="1" Margin="0,10">
+        <TextBox Name="Search" ToolTip="Cerca per titolo · Ctrl + F" AutomationProperties.Name="Cerca sorgente" TextChanged="SearchChanged" Padding="32,8,10,8" MaxLength="160"/>
+        <TextBlock Style="{StaticResource Glyph}" Foreground="{StaticResource Soft}" Text="&#xE721;" Margin="11,0" IsHitTestVisible="False"/>
+        <TextBlock Name="SearchHint" Text="Cerca per titolo" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="34,0,0,0" IsHitTestVisible="False"/>
+       </Grid>
+       <Grid Grid.Row="2" MinHeight="232" MaxHeight="250">
+        <ListBox Name="SourceList" Tag="{Binding IsChecked,ElementName=Miniatures}" AutomationProperties.Name="Sorgenti disponibili" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SourceChanged">
+         <ListBox.ItemTemplate>
           <DataTemplate>
-           <Border BorderThickness="0,1,0,0" BorderBrush="{StaticResource Rule}" Padding="0,5">
-            <DockPanel>
-             <Border DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Keycap}" Padding="7,1" Margin="6,0,0,0">
-              <TextBlock HorizontalAlignment="Center" Foreground="{StaticResource Lime}" FontFamily="Consolas" Text="{Binding Key}"/>
-             </Border>
-             <TextBlock VerticalAlignment="Center" Text="{Binding Value}" TextWrapping="Wrap"/>
-            </DockPanel>
-           </Border>
+           <DockPanel ToolTip="{Binding Label}">
+            <Border Name="Tile" Width="112" Height="62" Background="#0C1117" CornerRadius="5" Margin="0,0,13,0">
+             <Grid>
+              <TextBlock Style="{StaticResource Glyph}" Text="{Binding Symbol}" HorizontalAlignment="Center" Foreground="#A1D4F4"/>
+              <Image Loaded="TileLoaded" Unloaded="TileUnloaded" DataContextChanged="TileChanged" Stretch="Uniform" AutomationProperties.Name="{Binding Label}"/>
+             </Grid>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+             <TextBlock FontWeight="SemiBold" Text="{Binding Label}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="39"/>
+             <TextBlock Text="{Binding Dimensions}" FontSize="12" Foreground="{StaticResource Soft}" Margin="0,3,0,0"/>
+            </StackPanel>
+           </DockPanel>
+           <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBox}}" Value="False">
+             <Setter TargetName="Tile" Property="Width" Value="32"/><Setter TargetName="Tile" Property="Height" Value="32"/>
+            </DataTrigger>
+           </DataTemplate.Triggers>
           </DataTemplate>
-         </ItemsControl.ItemTemplate>
-        </ItemsControl>
+         </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Name="NoSources" Style="{StaticResource Hint}" Text="Nessun risultato. Controlla la ricerca o ripristina la finestra e premi Aggiorna." TextAlignment="Center" Margin="20" VerticalAlignment="Center" Visibility="Collapsed"/>
+       </Grid>
+      </Grid>
+     </Border>
+     <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
+      <DockPanel>
+       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,11">
+        <Button Name="PreviewButton" DockPanel.Dock="Right" Padding="10,5" Content="Nascondi" Visibility="Collapsed" Click="PreviewClick" Margin="8,0,0,0"/>
+        <TextBlock Style="{StaticResource Glyph}" Text="&#xE890;" Margin="0,0,10,0"/>
+        <TextBlock Name="PreviewTitle" Text="Anteprima" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
        </DockPanel>
+       <TextBlock DockPanel.Dock="Bottom" x:Name="Privacy" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite" Margin="0,10,0,0" Text="L’anteprima rimane sul PC."/>
+       <Border CornerRadius="9" BorderThickness="1" BorderBrush="#303E4B" Padding="6" MinHeight="215">
+        <Border.Background>
+         <RadialGradientBrush RadiusX=".8" RadiusY=".9" Center=".5,.37" GradientOrigin=".5,.37">
+          <GradientStop Color="#1C3437" Offset="0"/><GradientStop Color="#0D1219" Offset=".85"/>
+         </RadialGradientBrush>
+        </Border.Background>
+        <Grid Name="PreviewBox" SizeChanged="PreviewResized">
+         <StackPanel Name="Placeholder" VerticalAlignment="Center" Margin="8">
+          <Viewbox Width="136" Height="88">
+           <Canvas Width="156" Height="100">
+            <Rectangle Canvas.Left="34" Canvas.Top="6" Width="110" Height="70" RadiusX="8" RadiusY="8" Fill="#233B4B" Stroke="#6097A9" StrokeThickness="1.5"/>
+            <Rectangle Canvas.Left="13" Canvas.Top="19" Width="110" Height="70" RadiusX="8" RadiusY="8" Fill="#172329" Stroke="#A1DEC3" StrokeThickness="1.8"/>
+            <Path Stroke="#526B76" StrokeThickness="1.5" Data="M14,36 H122"/>
+            <Path Stroke="#BAEECE" StrokeThickness="3.5" StrokeDashArray="1 1" Data="M23,28 H42"/>
+            <Rectangle RadiusX="3" RadiusY="3" Canvas.Left="25" Canvas.Top="46" Width="33" Height="31" Fill="#30554B"/>
+            <Path Fill="#B8F998" Data="M38,54 L49,61 L38,69 Z"/>
+            <Path Stroke="#85A8B1" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M70,50 H100 M70,61 H91 M70,72 H83"/>
+            <Path Fill="#BBF89F" Stroke="#142126" StrokeThickness="2" Data="M103,59 L141,77 L126,80 L136,94 L127,99 L117,84 L109,94 Z"/>
+           </Canvas>
+          </Viewbox>
+          <TextBlock x:Name="Prompt" FontSize="16" FontWeight="SemiBold" Text="Seleziona una sorgente" Margin="0,13,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
+         </StackPanel>
+         <Image Name="MonitorShot" Stretch="Uniform" AutomationProperties.Name="Immagine temporanea dello schermo"/>
+        </Grid>
+       </Border>
+      </DockPanel>
      </Border>
     </Grid>
-   </Grid>
+    <Grid Margin="0,16,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="1.18*"/></Grid.ColumnDefinitions>
+     <Border Style="{StaticResource Card}" Padding="18,14">
+      <StackPanel>
+       <DockPanel>
+        <TextBlock Style="{StaticResource Glyph}" Text="&#xE714;" Margin="0,0,10,0"/>
+        <TextBlock Text="Qualità video" FontWeight="SemiBold" FontSize="17"/>
+       </DockPanel>
+       <ComboBox Name="Preset" AutomationProperties.Name="Profilo video" SelectedIndex="1" SelectionChanged="PresetChanged" Margin="0,10,0,6">
+        <ComboBoxItem>Leggero  ·  15 fps</ComboBoxItem><ComboBoxItem>Bilanciato  ·  30 fps</ComboBoxItem>
+        <ComboBoxItem>Fluido  ·  60 fps</ComboBoxItem><ComboBoxItem>Personalizzato</ComboBoxItem>
+       </ComboBox>
+       <TextBlock Name="Estimate" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6"/>
+       <CheckBox Style="{StaticResource Switch}" Name="Hardware" IsChecked="True" Content="Encoder hardware" ToolTip="Usa la GPU se disponibile. Disattiva in caso di problemi con il video."/>
+       <Button Name="AdvancedButton" Style="{StaticResource IconButton}" Tag="&#xE713;" Content="Altre impostazioni" Click="AdvancedClick" Padding="10,6" HorizontalAlignment="Left" Margin="0,7,0,0"/>
+       <StackPanel Name="Advanced" Visibility="Collapsed" Margin="0,10,0,0">
+        <UniformGrid Columns="2">
+         <ComboBox Name="Fps" SelectedIndex="1" Margin="0,0,6,0" AutomationProperties.Name="Fotogrammi al secondo" SelectionChanged="QualityChanged">
+          <ComboBoxItem Tag="60">60 fps</ComboBoxItem><ComboBoxItem Tag="30">30 fps</ComboBoxItem><ComboBoxItem Tag="15">15 fps</ComboBoxItem>
+         </ComboBox>
+         <ComboBox Name="Rate" SelectedIndex="1" AutomationProperties.Name="Bitrate video" SelectionChanged="QualityChanged">
+          <ComboBoxItem Tag="4">4 Mbit/s</ComboBoxItem><ComboBoxItem Tag="10">10 Mbit/s</ComboBoxItem>
+          <ComboBoxItem Tag="18">18 Mbit/s</ComboBoxItem><ComboBoxItem Tag="30">30 Mbit/s</ComboBoxItem>
+         </ComboBox>
+        </UniformGrid>
+        <CheckBox Style="{StaticResource Switch}" Name="ShowCursor" Content="Mostra cursore nel video" IsChecked="True"/>
+        <CheckBox Style="{StaticResource Switch}" Name="Pointer" IsChecked="True" Content="Salva movimenti, clic e scroll" ToolTip="Aggiungi alla sessione un registro separato degli eventi del mouse"/>
+       </StackPanel>
+      </StackPanel>
+     </Border>
+     <Border Grid.Column="2" Style="{StaticResource Card}" Padding="18,14">
+      <StackPanel>
+       <DockPanel Margin="0,0,0,6">
+        <TextBlock Style="{StaticResource Glyph}" Text="&#xE720;" Margin="0,0,10,0"/>
+        <TextBlock Text="Audio" FontWeight="SemiBold" FontSize="17"/>
+       </DockPanel>
+       <CheckBox Style="{StaticResource Switch}" x:Name="Mic" IsChecked="False" Content="Registra il microfono"/>
+       <ComboBox Name="Mics" Tag="Scegli un microfono" Margin="0,4,0,6" IsEnabled="{Binding IsChecked,ElementName=Mic}" AutomationProperties.Name="Microfono">
+        <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/></DataTemplate></ComboBox.ItemTemplate>
+       </ComboBox>
+       <CheckBox Style="{StaticResource Switch}" Name="Loopback" Content="Includi tutto l’audio del PC"/>
+       <TextBlock Style="{StaticResource Hint}" Margin="0,3,0,0" Text="Include suoni e notifiche anche dalle altre app."/>
+      </StackPanel>
+     </Border>
+    </Grid>
+   </StackPanel>
   </ScrollViewer>
  </DockPanel>
 </Window>

@@ -12,6 +12,7 @@ public partial class Editor : Window
     private readonly DispatcherTimer autosave = new() { Interval = TimeSpan.FromMilliseconds(350) };
     private Marker? active;
     private WebEvent[]? web;
+    private long diagnosticsLost;
     private IReadOnlyList<Cue>? captions;
     private CancellationTokenSource? export;
     private bool syncing, playing, ready;
@@ -31,6 +32,7 @@ public partial class Editor : Window
         Web.Visibility = Web.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         Events.IsChecked = Events.IsEnabled = File.Exists(Path.Combine(folder, Disk.Log));
         Events.Visibility = Events.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+        UpdateDelivery();
         Seek.Maximum = data.DurationMs - 1;
         Layer.Drawn += a => { if (active != null && AtMarker()) { active.Shapes.Add(a); Layer.InvalidateVisual(); Changed(); } };
         timer.Tick += (_, _) => { if (playing) Position((long)Player.Position.TotalMilliseconds); };
@@ -177,7 +179,7 @@ public partial class Editor : Window
     {
         int n = data.Markers.Count(m => m.Include);
         Total.Text = $"Segnalazioni   {n} / {data.Markers.Count}";
-        Export.IsEnabled = n > 0 && export == null;
+        BriefButton.IsEnabled = Export.IsEnabled = n > 0 && export == null;
     }
     private void SelectItem(Marker? m)
     {
@@ -285,25 +287,80 @@ public partial class Editor : Window
         Changed();
     }
     private void FolderClick(object sender, RoutedEventArgs e) => App.OpenFolder(folder);
+    private void SignalChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (Signals.SelectedItem is not WebEvent signal) return;
+        Go(signal.Ms);
+        Status.Text = signal.ToString() + " · allineamento approssimativo";
+        Signals.SelectedIndex = -1;
+    }
+    internal void Attach(string[] paths)
+    {
+        web = WebTrace.ReadFiles(paths, data, out diagnosticsLost);
+        Signals.ItemsSource = web;
+        Signals.Tag = $"{web.Length} eventi · {web.Count(e => e.Problem)} anomalie · Vai a…";
+        Signals.Visibility = Visibility.Visible;
+        Web.Content = "Rimuovi tracce";
+        Status.Text = diagnosticsLost > 0 ? $"Tracce incomplete · {diagnosticsLost} eventi omessi." : "Seleziona un evento per rivederlo. Tempi approssimativi.";
+    }
     private void WebClick(object sender, RoutedEventArgs e)
     {
         if (web != null)
         {
             web = null;
-            Web.Content = "Traccia web";
-            Status.Text = "Eventi web rimossi.";
+            diagnosticsLost = 0;
+            Signals.ItemsSource = null;
+            Signals.Visibility = Visibility.Collapsed;
+            Web.Content = "Allega tracce";
+            Status.Text = "Tracce rimosse.";
             return;
         }
-        var picker = new OpenFileDialog { Filter = "ReviewKit Web|*.json" };
-        if (picker.ShowDialog(this) != true)
-            return;
+        var picker = new OpenFileDialog
+        {
+            Filter = "Tracce ReviewKit · web e terminale|*.json;*.jsonl",
+            Title = "Seleziona insieme le tracce web e terminale della registrazione", Multiselect = true
+        };
+        if (picker.ShowDialog(this) != true) return;
+        try { Attach(picker.FileNames); }
+        catch (Exception ex) { Status.Text = "Traccia non caricata. " + ex.Message; }
+    }
+
+    private void DeliveryChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded) UpdateDelivery();
+    }
+    private void UpdateDelivery()
+    {
+        var mode = (Package)Delivery.SelectedIndex;
+        ClipOptions.Visibility = mode == Package.Clips ? Visibility.Visible : Visibility.Collapsed;
+        if (mode != Package.Clips) Full.IsChecked = false;
+        Export.Content = mode == Package.Clips ? "Esporta clip e ZIP" : "Esporta sintesi";
+        DeliveryHint.Text = mode switch
+        {
+            Package.Text => "Solo testo. Include note, coordinate ed estratti di tracce e SRT, se allegati. Niente video, audio o log grezzi.",
+            Package.Images => "Testo e un PNG annotato per segnalazione, lato massimo 1024 px. Controlla i dati visibili nelle immagini.",
+            _ => "Clip, PNG e indice. Le clip e gli SRT sovrapposti possono includere dati privati. Per risparmiare inizia da Anteprima AI."
+        };
+    }
+    private ExportOptions? Settings(Package mode)
+    {
+        if (!int.TryParse(Pre.Text, out var before) || !int.TryParse(Post.Text, out var after) ||
+            before is < 1 or > 60 || after is < 1 or > 60)
+        {
+            Status.Text = "Usa valori interi da 1 a 60 secondi.";
+            return null;
+        }
+        bool clips = mode == Package.Clips;
+        return new(before, after, clips && Events.IsChecked == true, clips && Sound.IsChecked == true,
+            clips && Full.IsChecked == true, captions, ContextBox.Text.Trim(), web, mode, diagnosticsLost);
+    }
+    private void BriefClick(object sender, RoutedEventArgs e)
+    {
+        if (export != null || Settings(Package.Text) is not { } settings) return;
         try
         {
-            if (new FileInfo(picker.FileName).Length > 8 * 1024 * 1024)
-                throw new InvalidDataException("File web troppo grande.");
-            web = WebTrace.Parse(File.ReadAllText(picker.FileName), data);
-            Web.Content = "Rimuovi web";
-            Status.Text = $"Traccia web · {web.Length} eventi nella sessione. Allineamento approssimativo.";
+            Go(position);
+            new BriefWindow(data, settings) { Owner = this }.ShowDialog();
         }
         catch (Exception ex) { Status.Text = ex.Message; }
     }
@@ -321,6 +378,8 @@ public partial class Editor : Window
             return;
         try
         {
+            if (new FileInfo(picker.FileName).Length > 8 * 1024 * 1024)
+                throw new InvalidDataException("Limite di 8 MB per i sottotitoli.");
             captions = Captions.Read(File.ReadAllText(picker.FileName));
             Sub.Content = "Rimuovi SRT";
             Status.Text = $"SRT attivo · {captions.Count} frasi incluse se sovrapposte alle clip.";
@@ -336,25 +395,19 @@ public partial class Editor : Window
     {
         if (export != null || !Save())
             return;
-        if (!int.TryParse(Pre.Text, out var before) || !int.TryParse(Post.Text, out var after) ||
-            before is < 1 or > 60 || after is < 1 or > 60)
-        {
-            Status.Text = "Usa valori interi da 1 a 60 secondi.";
-            return;
-        }
-        if (Full.IsChecked == true && MessageBox.Show(this, "Includere l’intero filmato originale, compresi audio e intervalli senza segni?", "Controlla i contenuti", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+        if (Settings((Package)Delivery.SelectedIndex) is not { } settings) return;
+        if (settings.CopyFullVideo && MessageBox.Show(this, "Includere l’intero filmato originale, compresi audio e intervalli senza segni?", "Controlla i contenuti", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
             return;
         Go(position);
-        var settings = new ExportOptions(before, after, Events.IsChecked == true, Sound.IsChecked == true, Full.IsChecked == true, captions, ContextBox.Text.Trim(), web);
         export = new();
-        Work.IsEnabled = Options.IsEnabled = Export.IsEnabled = false;
+        Work.IsEnabled = Options.IsEnabled = Export.IsEnabled = BriefButton.IsEnabled = Signals.IsEnabled = Web.IsEnabled = false;
         Cancel.Visibility = Visibility.Visible;
         var operation = export;
         try
         {
             var progress = new Progress<string>(s => { if (export == operation) Status.Text = s; });
             var path = Path.Combine(folder, Disk.Video);
-            IMediaWriter renderer = External.IsChecked == true ?
+            IMediaWriter renderer = settings.Package == Package.Clips && External.IsChecked == true ?
                 new FfmpegWriter(Environment.GetEnvironmentVariable("REVIEWKIT_FFMPEG") ?? "", path, MediaWriter.Annotate) :
                 new MediaWriter(path);
             var dest = await Exporter.RunAsync(folder, data, renderer, settings, progress, export.Token);
@@ -367,7 +420,8 @@ public partial class Editor : Window
         {
             export.Dispose();
             export = null;
-            Work.IsEnabled = Options.IsEnabled = true;
+            Work.IsEnabled = Options.IsEnabled = Signals.IsEnabled = true;
+            Web.IsEnabled = data.Source != "import";
             Cancel.Visibility = Visibility.Collapsed;
             Count();
         }

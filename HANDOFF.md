@@ -1,4 +1,8 @@
-# Handoff operativo · ReviewKit Desktop 1.0.0-rc.2
+# Handoff operativo · ReviewKit Desktop 1.0.0-rc.3
+
+## RC3
+
+Il selettore mostra miniature effimere delle righe visibili. Prima di aprire Schermi spegni le miniature se il desktop contiene materiale riservato. In revisione si possono allegare metadati del browser e del terminale. Gli export brevi sono locali e non richiedono un LLM. Confronta la [guida ai formati](docs/FORMATO.md) e i test aggiunti alla [procedura di collaudo](docs/COLLAUDO.md). Verifica su monitor reali la qualità dell’anteprima GDI con DPI misti. Il collaudo automatico fornisce immagini sintetiche per gli schermi.
 
 ## Ripresa dopo il collaudo Windows del 29 dicembre 2026
 

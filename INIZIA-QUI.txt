@@ -1,4 +1,4 @@
-REVIEWKIT   /   V1 candidata 1.0.0-rc.2   /   Windows x64
+REVIEWKIT   /   V1 candidata 1.0.0-rc.3   /   Windows x64
 
 1. Estrai tutta la cartella in un percorso locale corto, ad esempio D:\Dev\ReviewKit.
 2. Avvia Verifica.cmd. Verifica le librerie e prova l'export con il filmato di test.
@@ -6,12 +6,16 @@ REVIEWKIT   /   V1 candidata 1.0.0-rc.2   /   Windows x64
 3. Per ritrovarla in Start, apri "Aggiungi a Start.cmd" una volta.
    Poi premi il tasto Windows, scrivi ReviewKit e premi Invio.
    Puoi anche usare Avvia.cmd oppure portable\ReviewKit.exe.
-4. Scegli una finestra di prova e lascia 30 fps con encoder hardware.
+4. Premi F1 per provare il video di esempio o scegli la miniatura in Finestre.
+   Ctrl + F cerca per titolo. In Schermi si vedono anche le altre applicazioni.
+   Parti da Bilanciato a 30 fps con encoder hardware.
    Per parlare spunta "Registra il microfono" e scegli il dispositivo.
    Avvia la registrazione, controlla il pannello e aspetta il contatore.
 5. Con Ctrl+Alt+1 segnala un bug. Con Ctrl+Alt+A trascina una freccia.
    Parla mentre usi l'app. Termina con Ctrl+Alt+S o con Stop nel pannello.
-6. Rivedi le note, scegli i secondi intorno a ogni segno ed esporta.
+6. Per una risposta AI inizia con Anteprima AI e copia solo gli ID necessari.
+   Per siti e terminale vedi docs\INTEGRAZIONI.md e usa Allega tracce.
+7. Scegli tra Sintesi AI, Sintesi AI + PNG o Clip e dettagli ed esporta.
    Nella cartella aperta trovi review.zip e i file singoli. Verificali prima di inviarli.
 
 Runtime .NET incluso. Su Windows serve il runtime Microsoft Visual C++ x64.

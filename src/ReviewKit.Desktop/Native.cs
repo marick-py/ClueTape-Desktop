@@ -7,6 +7,8 @@ namespace ReviewKit.Desktop;
 
 internal sealed record Target(string Label, nint Hwnd, string? Device, Bounds Display, uint Pid)
 {
+    public string Symbol => IsDisplay ? "\uE7F4" : "\uE737";
+    public string Dimensions => Area is { Valid: true } b ? $"{b.Width} × {b.Height}" : "";
     internal bool IsDisplay => Hwnd == 0;
     internal Bounds Area => IsDisplay ? Display : Native.WindowBounds(Hwnd);
     internal bool Alive => IsDisplay ? Native.Displays().Any(t => t.Device == Device && t.Display == Display) : Native.SameWindow(Hwnd, Pid);
@@ -114,7 +116,7 @@ internal static class Native
             if (GetMonitorInfo(h, ref info))
             {
                 var b = info.Full.Bounds;
-                items.Add(new($"Monitor {++n}   ·   {b.Width} × {b.Height}   ·   Schermo intero", 0, info.Name, b, 0));
+                items.Add(new($"Schermo {++n}" + ((info.Flags & 1) != 0 ? "  ·  Principale" : ""), 0, info.Name, b, 0));
             }
             return true;
         }, 0);

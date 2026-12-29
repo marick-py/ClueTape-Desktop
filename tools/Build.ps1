@@ -23,7 +23,7 @@ try {
     }
     if ($Publish -or $Smoke) {
         $out = Join-Path $root 'artifacts\win-x64'
-        Invoke-DotnetStep -Arguments @('publish','src/ReviewKit.Desktop','-c','Release','--self-contained','true','-o',$out,'-p:RestoreLockedMode=true')
+        Invoke-DotnetStep -Arguments @('publish','src/ReviewKit.Desktop','-c','Release','--self-contained','true','-o',$out,'-p:RestoreLockedMode=true','-p:ContinuousIntegrationBuild=true','-p:DebugType=none','-p:DebugSymbols=false')
         Copy-Item -Recurse -Path (Join-Path $root 'licenses') -Destination $out -Force
         if ($Smoke) {
             $check = Join-Path $root ('artifacts\check-' + [guid]::NewGuid().ToString('N'))

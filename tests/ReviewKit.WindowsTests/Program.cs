@@ -12,7 +12,7 @@ internal static partial class Program
     [STAThread]
     static int Main(string[] args)
     {
-        Application app = args is ["--editor" or "--workflow" or "--preview"] ? new App() : new Application();
+        Application app = args is ["--editor" or "--workflow" or "--preview"] ? new App { ListSources = () => [] } : new Application();
         if (app is App desktop) desktop.InitializeComponent();
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         app.Dispatcher.InvokeAsync(async () =>
@@ -33,6 +33,9 @@ internal static partial class Program
                     case ["--editor"]:
                         await EditorTest(root);
                         break;
+                    case ["--light"]:
+                        await Capture(root, 15, true, 6);
+                        break;
                     case ["--probe"]:
                         await Capture(root, 30, false, 5);
                         await Capture(root, 60, true, 5);
@@ -51,7 +54,7 @@ internal static partial class Program
                             foreach (var hardware in new[] { false, true })
                                 await Capture(root, fps, hardware, 60, true);
                         break;
-                    default: throw new ArgumentException("--editor | --preview | --workflow | --probe | --capture | --long | --matrix");
+                    default: throw new ArgumentException("--editor | --preview | --workflow | --light | --probe | --capture | --long | --matrix");
                 }
                 Console.WriteLine("PASS");
                 app.Shutdown(0);
@@ -147,7 +150,7 @@ internal static partial class Program
         if (target.IsDisplay || !target.Alive) throw new InvalidOperationException("Target di prova assente.");
         if (large && (target.Area.Width != 2560 || target.Area.Height != 1440))
             throw new InvalidOperationException($"Dimensioni di prova non disponibili: {target.Area}");
-        var data = new Session { TargetFps = fps, HardwareRequested = hardware };
+        var data = new Session { TargetFps = fps, HardwareRequested = hardware, VideoMbps = fps == 15 ? 4 : 0, HideCursor = fps == 15 };
         var job = new CaptureJob(root, target, data);
         using var proc = Process.GetCurrentProcess();
         Console.WriteLine($"{Path.GetFileName(job.Folder)} {target.Area} {fps} fps HW={hardware} {seconds}s dpi={VisualTreeHelper.GetDpi(window).PixelsPerInchX}");

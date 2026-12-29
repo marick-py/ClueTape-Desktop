@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace ReviewKit.Core;
 
 public sealed record ExportOptions(int Before = 8, int After = 12, bool WithEvents = true,
-    bool WithSound = true, bool CopyFullVideo = false, IReadOnlyList<Cue>? Captions = null, string Context = "", IReadOnlyList<WebEvent>? Web = null);
+    bool WithSound = true, bool CopyFullVideo = false, IReadOnlyList<Cue>? Captions = null, string Context = "", IReadOnlyList<WebEvent>? Web = null, Package Package = Package.Clips, long DiagnosticsLost = 0);
 public interface IMediaWriter
 {
     Task WriteAsync(Segment segment, string movie, string image, bool audio, CancellationToken token);
@@ -15,7 +15,7 @@ public record Evidence(string Id, Category Kind, string Note, long SourceMs, lon
     long FromMs, long UntilMs, string Movie, string Image, string? Events,
     List<Annotation> Shapes, Cue[] Captions, Stats? Observations, WebEvent[] Web);
 public record IndexFile(int Schema, string Context, string Source, int TargetFps, int Width, int Height,
-    long EventsLost, bool AudioRequested, bool IncludesFullVideo, List<Evidence> Items);
+    long EventsLost, bool AudioRequested, bool IncludesFullVideo, List<Evidence> Items, long DiagnosticsLost = 0);
 
 public static class Exporter
 {
@@ -26,6 +26,8 @@ public static class Exporter
         var segments = Timeline.Plan(session, options.Before, options.After);
         if (segments.Length > 200)
             throw new InvalidOperationException("Esporta al massimo 200 segni alla volta.");
+        if (!Enum.IsDefined(options.Package) || (options.Package != Package.Clips && options.CopyFullVideo))
+            throw new InvalidOperationException("Il video integrale è disponibile solo con le clip.");
         if (options.CopyFullVideo && (!options.WithSound || session.Markers.Exists(m => !m.Include)))
             throw new InvalidOperationException("L'originale completo richiede audio attivo e tutti i segni inclusi.");
         var label = $"Export-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}";
@@ -34,30 +36,53 @@ public static class Exporter
         Directory.CreateDirectory(stage);
         try
         {
-            var log = Path.Combine(folder, Disk.Log);
-            var events = options.WithEvents && File.Exists(log);
-            progress?.Report("Allineamento degli eventi");
-            var stats = events ? await Task.Run(() => Slice(log, segments, stage, session.EventOffsetMs, token), token) : null;
-            var index = new IndexFile(1, options.Context, session.Source, session.TargetFps, session.VideoWidth,
-                session.VideoHeight, session.EventsLost, options.WithSound, options.CopyFullVideo, []);
-            foreach (var clip in segments)
+            if (options.Package != Package.Clips)
             {
-                token.ThrowIfCancellationRequested();
-                progress?.Report($"Clip {index.Items.Count + 1} di {segments.Length}   ·   {clip.Id}");
-                var movie = clip.Id + ".mp4";
-                var image = clip.Id + ".png";
-                await renderer.WriteAsync(clip, Path.Combine(stage, movie), Path.Combine(stage, image), options.WithSound, token);
-                foreach (var name in new[] { movie, image })
-                    if (new FileInfo(Path.Combine(stage, name)).Length == 0)
-                        throw new IOException("Esportazione multimediale vuota per " + clip.Id);
-                var m = clip.Marker;
-                index.Items.Add(new(clip.Id, m.Kind, m.Note, clip.From + clip.Position, clip.Position, clip.From, clip.Until,
-                    movie, image, events ? clip.Id + ".jsonl" : null, m.Shapes,
-                    Captions.Within(options.Captions ?? [], clip).ToArray(), stats?[clip.Id],
-                    (options.Web ?? []).Where(x => clip.Contains(x.Ms)).Select(x => x with { Ms = x.Ms - clip.From }).ToArray()));
+                if (options.Package == Package.Images)
+                {
+                    if (renderer is not IFrameWriter frames) throw new InvalidOperationException("Usa il motore nativo per le immagini.");
+                    foreach (var clip in segments)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        progress?.Report($"Fotogramma {clip.Id} · {segments.Length} in totale");
+                        var image = Path.Combine(stage, clip.Id + ".png");
+                        await frames.WriteFrameAsync(clip, image, token);
+                        if (new FileInfo(image).Length == 0) throw new IOException("Immagine vuota.");
+                    }
+                }
+                var brief = Brief.Build(session, segments, options);
+                await File.WriteAllTextAsync(Path.Combine(stage, "REVIEW.md"), brief, token);
             }
-            await File.WriteAllTextAsync(Path.Combine(stage, "index.json"), JsonSerializer.Serialize(index, Disk.Pretty), token);
-            await File.WriteAllTextAsync(Path.Combine(stage, "REVIEW.md"), Markdown(index), token);
+            else
+                await WriteClips();
+
+            async Task WriteClips()
+            {
+                var log = Path.Combine(folder, Disk.Log);
+                var events = options.WithEvents && File.Exists(log);
+                progress?.Report("Allineamento degli eventi");
+                var stats = events ? await Task.Run(() => Slice(log, segments, stage, session.EventOffsetMs, token), token) : null;
+                var index = new IndexFile(1, options.Context, session.Source, session.TargetFps, session.VideoWidth,
+                    session.VideoHeight, session.EventsLost, options.WithSound, options.CopyFullVideo, [], options.DiagnosticsLost);
+                foreach (var clip in segments)
+                {
+                    token.ThrowIfCancellationRequested();
+                    progress?.Report($"Clip {index.Items.Count + 1} di {segments.Length}   ·   {clip.Id}");
+                    var movie = clip.Id + ".mp4";
+                    var image = clip.Id + ".png";
+                    await renderer.WriteAsync(clip, Path.Combine(stage, movie), Path.Combine(stage, image), options.WithSound, token);
+                    foreach (var name in new[] { movie, image })
+                        if (new FileInfo(Path.Combine(stage, name)).Length == 0)
+                            throw new IOException("Esportazione multimediale vuota per " + clip.Id);
+                    var m = clip.Marker;
+                    index.Items.Add(new(clip.Id, m.Kind, m.Note, clip.From + clip.Position, clip.Position, clip.From, clip.Until,
+                        movie, image, events ? clip.Id + ".jsonl" : null, m.Shapes,
+                        Captions.Within(options.Captions ?? [], clip).ToArray(), stats?[clip.Id],
+                        (options.Web ?? []).Where(x => clip.Contains(x.Ms)).Select(x => x with { Ms = x.Ms - clip.From }).ToArray()));
+                }
+                await File.WriteAllTextAsync(Path.Combine(stage, "index.json"), JsonSerializer.Serialize(index, Disk.Pretty), token);
+                await File.WriteAllTextAsync(Path.Combine(stage, "REVIEW.md"), Markdown(index), token);
+            }
             progress?.Report("Creazione di review.zip");
             await Task.Run(async () =>
             {
@@ -171,6 +196,8 @@ public static class Exporter
         Line("Gli intervalli fra callback descrivono il registratore. Per attribuire uno scatto all'app verifica una traccia di rendering indipendente.");
         if (index.EventsLost > 0)
             Line($"Attenzione, {index.EventsLost} eventi persi nella sessione.");
+        if (index.DiagnosticsLost > 0)
+            Line($"Attenzione, {index.DiagnosticsLost} eventi omessi dalle tracce allegate.");
         if (index.IncludesFullVideo)
             Line("L'archivio include la registrazione integrale in full.mp4.");
         Line();
@@ -192,10 +219,10 @@ public static class Exporter
                 Quote(item.Note);
             if (item.Web.Length > 0)
             {
-                Line("### Eventi web · orologio del PC, allineamento approssimativo");
+                Line("### Diagnostica · orologio del PC, allineamento approssimativo");
                 Line();
                 foreach (var e in item.Web.Take(25))
-                    Line($"- {TimeText.Format(e.Ms)} · {e.Kind} {e.Label} · {e.DurationMs} ms {e.Status}");
+                    Line($"- {TimeText.Format(e.Ms)} · {e.Description}");
                 if (item.Web.Length > 25)
                     Line("Altri eventi in index.json.");
                 Line();

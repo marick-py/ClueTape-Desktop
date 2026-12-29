@@ -1,16 +1,24 @@
 # ReviewKit Desktop · Collaudo Windows della V1
 
-**29 dicembre 2026 · 1.0.0-rc.2 · Windows x64**
+**29 dicembre 2026 · 1.0.0-rc.3 · Windows x64**
 
 La candidata è utilizzabile per acquisire una finestra, annotare, riaprire la sessione ed esportare clip e immagini. Per iniziare usa **Avvia.cmd**, scegli una finestra e lascia **30 fps con encoder hardware**. Microfono e audio del PC partono spenti. Prima di affidarle un commento importante, attiva il microfono scelto, registra 30 secondi e riascolta sia l’originale sia la clip. La prova vocale resta il principale controllo aperto per dichiarare stabile la V1.
 
 L’ambiente di prova comprende Windows 11 x64 build 26200, scala 100%, RTX 4070 SUPER con driver 621.47, SDK .NET 10.0.405, runtime .NET e Windows Desktop 10.0.16, ScreenRecorderLib 7.0.1 e FFmpeg/ffprobe 9.0.1. Solo contenuti sintetici locali. Nessuna sessione personale aperta, nessuna acquisizione del microfono, dell’uscita audio del PC o dell’intero monitor.
 
-## Novità della seconda candidata
+## Terza candidata
+
+- Compilazione Release e pubblicazione Windows x64. La suite contiene 49 controlli portabili e 8 multimediali. Restano separati i test WPF, JavaScript e PowerShell.
+- Verificata visivamente la presenza di tre miniature DWM contemporanee nel video della sola finestra di test. Scorrimento di 17 righe, ricerca, disattivazione, cambio scheda e rilascio delle miniature. Per gli schermi sono state sostituite immagini sintetiche nel test del selettore. Il prelievo dal desktop fisico via GDI e la resa su più monitor restano da verificare.
+- Prova a 15 fps con encoder hardware richiesto, 4 Mbit/s e cursore disattivato. 92 callback, 0 eventi rifiutati. Prova di 30 s a 30 fps software con 899 callback, 930 fotogrammi, scarti di +42 e +21 ms, 0 eventi rifiutati. Confermati quattro angoli e annullamento senza perdita della sessione. Superate le quattro catture consecutive e lo stop immediato.
+- Chrome con profilo isolato su pagina locale e terminale Node in parallelo alla scena sintetica. Sette eventi coincidenti, fra cui fetch 503 e XHR 204. L’errore 503 e l’errore terminale sono comparsi su R002. Nessun testo di prova libero o URL nei dati automatici. In un test separato 20.006 righe hanno prodotto 20.000 eventi e 6 omissioni segnalate. Verificata la chiusura anticipata. Gli orari di ricezione restano approssimativi.
+- Esportazione di tre segni con un secondo per lato. Sul campione, ZIP testuale di 572 byte prodotto in 31 ms contro 126.817 byte in 387 ms per le clip FFmpeg. Sono osservazioni singole, non stime di token o crediti. Con 120 richieste di rumore il primo HTTP 500 compare dopo 248 byte UTF-8. Controllati il limite di 2.000 caratteri, la scelta per ID, il caso SRT lungo con sovrapposizione, l’esclusione di dati privati e la generazione del PNG ridotto.
+
+## Storico della seconda candidata
 
 L’app ora ha un’icona integrata e un collegamento personale facoltativo per Start. I controlli Video e Audio sono separati, il pulsante di avvio rimane visibile, la barra del tempo ha segni selezionabili e il pannello offre comandi testuali. Le prove lunghe e le misure 1440p sono state eseguite durante lo sviluppo della prima candidata. Il percorso di acquisizione, l’encoder e l’allineamento sono invariati nella seconda. I controlli di compilazione, interfaccia e acquisizione breve sono specifici della nuova versione.
 
-## Risultati
+## Risultati precedenti fino alla RC2
 
 | Prova | Esito ed evidenza |
 | --- | --- |

@@ -199,8 +199,9 @@
       <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="Template"><Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
-          <Border Name="Surface" Background="Transparent" Padding="10,9" CornerRadius="6"><ContentPresenter/></Border>
+          <Border Name="Surface" BorderBrush="Transparent" BorderThickness="1" Background="Transparent" Padding="9,8" CornerRadius="6"><ContentPresenter/></Border>
           <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="White"/></Trigger>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#2C3339"/></Trigger>
             <Trigger Property="IsSelected" Value="True"><Setter TargetName="Surface" Property="Background" Value="#364832"/></Trigger>
           </ControlTemplate.Triggers>

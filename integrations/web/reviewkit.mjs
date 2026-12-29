@@ -1,7 +1,10 @@
 // Import this module in a local development build only. No listener runs until startReview() is called.
-export function startReview() {
+let consoleActive = false;
+export function startReview({ consoleLevels = false, network = false } = {}) {
+  if (consoleLevels && consoleActive) throw new Error('Ferma la traccia console precedente.');
+  const restore = [];
   const events = [];
-  let dropped = 0, closed = false, observer;
+  let dropped = 0, closed = false, observer, resources;
   const tag = value => typeof value === 'string' && /^[A-Za-z][A-Za-z0-9._-]{0,63}$/.test(value) ? value : undefined;
   function add(kind, label, durationMs = 0, status, now = performance.now()) {
     if (closed) return;
@@ -25,9 +28,42 @@ export function startReview() {
     });
     observer.observe({type:'long-animation-frame', buffered:false});
   }
+  if (network && globalThis.PerformanceObserver?.supportedEntryTypes?.includes('resource')) {
+    resources = new PerformanceObserver(list => {
+      for (const e of list.getEntries()) {
+        if (e.initiatorType === 'fetch' || e.initiatorType === 'xmlhttprequest')
+          add(e.initiatorType === 'fetch' ? 'fetch' : 'xhr', undefined, e.duration, e.responseStatus, e.startTime);
+      }
+    });
+    resources.observe({type:'resource', buffered:false});
+  }
+  if (consoleLevels) {
+    consoleActive = true;
+    try {
+      for (const name of ['error','warn','info','log','debug']) {
+        const original = console[name];
+        if (typeof original !== 'function') continue;
+        const kind = name === 'error' ? 'consoleError' : name === 'warn' ? 'consoleWarn' : 'consoleLog';
+        const wrapper = (...args) => {
+          add(kind);
+          return Reflect.apply(original, console, args);
+        };
+        console[name] = wrapper;
+        restore.push(() => { if (console[name] === wrapper) console[name] = original; });
+      }
+    } catch (error) {
+      stop();
+      throw error;
+    }
+  }
   function stop() {
     if (!closed) {
       observer?.disconnect();
+      resources?.disconnect();
+      if (consoleLevels) {
+        consoleActive = false;
+        for (const undo of restore) undo();
+      }
       window.removeEventListener('click', click, true);
       window.removeEventListener('error', error);
       window.removeEventListener('unhandledrejection', rejection);

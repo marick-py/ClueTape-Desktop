@@ -1,0 +1,26 @@
+<Window x:Class="ReviewKit.Desktop.BriefWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Style="{StaticResource Shell}" Title="ReviewKit  ·  Sintesi AI" Width="760" Height="580" MinWidth="490" MinHeight="395" WindowStartupLocation="CenterOwner">
+ <Border Background="{StaticResource Ground}" Padding="24">
+ <DockPanel>
+  <StackPanel DockPanel.Dock="Top">
+   <TextBlock Text="Sintesi da condividere" FontWeight="SemiBold" FontSize="23"/>
+   <WrapPanel Margin="0,12,0,4">
+    <ComboBox Name="Scope" Width="205" AutomationProperties.Name="Segnalazioni da copiare" SelectionChanged="Refresh" Margin="0,0,9,0"/>
+    <ComboBox Name="Budget" Width="210" SelectedIndex="0" AutomationProperties.Name="Limite per la copia" SelectionChanged="Refresh">
+     <ComboBoxItem>Breve · 2.000 caratteri</ComboBoxItem>
+     <ComboBoxItem>Media · 6.000 caratteri</ComboBoxItem>
+     <ComboBoxItem>Estesa · 12.000 caratteri</ComboBoxItem>
+     <ComboBoxItem>Senza limite globale</ComboBoxItem>
+    </ComboBox>
+   </WrapPanel>
+   <TextBlock Name="Summary" Style="{StaticResource Hint}" Margin="0,6,0,12"/>
+  </StackPanel>
+  <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+   <Button DockPanel.Dock="Right" Style="{StaticResource Action}" Content="Copia testo" Click="CopyClick"/>
+   <Button DockPanel.Dock="Right" IsCancel="True" Margin="8,0" Content="Chiudi"/>
+   <TextBlock Name="Feedback" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" Text="Controlla note ed estratti prima di condividerli."/>
+  </DockPanel>
+  <TextBox Name="Body" AutomationProperties.Name="Testo per la revisione" IsReadOnly="True" TextWrapping="Wrap" FontFamily="Consolas" VerticalScrollBarVisibility="Auto" Padding="16"/>
+ </DockPanel>
+ </Border>
+</Window>

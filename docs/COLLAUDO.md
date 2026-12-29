@@ -43,6 +43,13 @@ dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --long
 
 Dopo `--capture`, `--probe`, `--matrix` o `--long`, passa a `.\tools\CheckTiming.ps1 -Folder` la cartella `artifacts\windows-…` stampata all’inizio della prova. Serve FFmpeg sul PATH. Lo script decodifica il filmato, cerca i due cambi di colore e confronta i tempi di presentazione relativi al primo fotogramma con i segni salvati. Lo scarto deve restare entro 150 ms in entrambi i punti. Un PASS del registratore da solo non comprende questo confronto. Usa solo cartelle create da queste prove.
 
+## Controlli RC3
+
+- `dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --light` registra una scena di test a 15 fps senza audio e con cursore nascosto. Il test di anteprima usa tre finestre sintetiche e una lista di 17 voci. Registra solo il selettore di prova, con immagini sintetiche per lo schermo.
+- `pwsh -File tests/Terminal.ps1` prova il limite di righe, la chiusura anticipata e la protezione del file esistente. Richiede PowerShell 7.3 o successivo.
+- `node tests/Browser.mjs "C:\Program Files\Google\Chrome\Application\chrome.exe"` usa una pagina temporanea su loopback e un profilo di test separato in artifacts. Verifica console, fetch 503, XHR 204 e assenza di testo libero e URL. A fine prova il server termina.
+- Manualmente controllare le miniature su più monitor con scale diverse, lo scorrimento e il ritorno dallo stato ridotto. Evitare contenuti riservati. Confrontare in revisione il risultato testuale, il pacchetto visivo e quello completo con un ID escluso.
+
 ## 2. Editor senza acquisizione
 
 1. Avvia la build oggetto della prova. Importa `samples/test-pattern.mp4` e raggiungi 2 secondi. Il contatore dovrebbe mostrare circa il fotogramma 60.

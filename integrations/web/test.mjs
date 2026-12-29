@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 globalThis.window = new EventTarget();
 let observer;
 globalThis.PerformanceObserver = class {
-  static supportedEntryTypes = ['long-animation-frame'];
+  static supportedEntryTypes = ['long-animation-frame','resource'];
   constructor(fn) { this.fn = fn; observer = this; }
   observe() {}
   disconnect(){ this.stopped = true; }
@@ -27,4 +27,28 @@ assert.equal(JSON.stringify(log).includes('PRIVATE'),false);
 session.mark('afterStop');
 assert.equal(session.stop().events.length,6);
 assert.ok(observer.stopped);
+const warn = console.warn;
+let seen;
+console.warn = arg => { seen = arg; return 123; };
+const stub = console.warn;
+try {
+  const full = startReview({ consoleLevels:true, network:true });
+  assert.throws(() => startReview({consoleLevels:true}));
+  assert.equal(console.warn('PRIVATE'),123);
+  assert.equal(seen,'PRIVATE');
+  observer.fn({getEntries:()=>[
+    {initiatorType:'fetch',name:'https://test/PRIVATE',duration:2.9,responseStatus:503,startTime:8},
+    {initiatorType:'xmlhttprequest',name:'PRIVATE',duration:9,responseStatus:0,startTime:10},
+    {initiatorType:'img',name:'PRIVATE'}
+  ]});
+  const data = full.stop();
+  assert.equal(console.warn,stub);
+  assert.ok(observer.stopped);
+  assert.deepEqual(data.events.map(e=>e.kind),['consoleWarn','fetch','xhr']);
+  assert.equal(data.events[1].status,503);
+  assert.equal(data.events[2].status,undefined);
+  assert.equal(JSON.stringify(data).includes('PRIVATE'),false);
+  full.stop();
+} finally { console.warn = warn; }
+console.log('PASS · livelli console, rete, disattivazione e riservatezza');
 console.log('PASS · etichette, durata, stato HTTP, rimozione listener e assenza di testo libero');

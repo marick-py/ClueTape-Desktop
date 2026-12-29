@@ -131,12 +131,37 @@ internal static partial class Program
         await Task.Delay(250);
         Check(again.Viewport.ScrollableHeight > 0 && again.Viewport.ScrollableWidth > 0 &&
             again.Stage.ActualHeight > 70 && again.List.ActualHeight > 30, "Area logica ridotta con scorrimento");
+        again.Full.IsChecked = true;
+        again.Delivery.SelectedIndex = 1;
+        Check(!again.ClipOptions.IsVisible && again.Full.IsChecked == false && again.BriefButton.IsEnabled,
+            "Sintesi senza video completo");
+        again.Delivery.SelectedIndex = 2;
+        Check(again.DeliveryHint.Text.Contains("1024"), "Profilo visivo");
+        again.Delivery.SelectedIndex = 0;
+        Check(again.ClipOptions.IsVisible && again.Full.IsChecked == false, "Ripristino clip senza riattivare il video completo");
         again.Close();
+        var example = new Session { DurationMs = 5000, VideoWidth = 640, VideoHeight = 360 };
+        var diagnostics = new Editor(folder, example);
+        diagnostics.Show();
+        var trace = Path.Combine(root, "terminal.jsonl");
+        File.WriteAllLines(trace, ["""{"format":"reviewkit-terminal/1"}""",
+            JsonSerializer.Serialize(new { utcMs = example.StartUtc.ToUnixTimeMilliseconds() + 1440, kind = "terminalWarning" })]);
+        diagnostics.Attach([trace]);
+        diagnostics.Signals.SelectedIndex = 0;
+        Check(diagnostics.Seek.Value == 1440 && diagnostics.Signals.IsVisible, "Salto al tempo dell’avviso del terminale");
+        Click(diagnostics, "Rimuovi tracce");
+        Check(!diagnostics.Signals.IsVisible, "Rimozione tracce");
+        diagnostics.Close();
+        Disk.Save(folder, loaded);
         main.Close();
         var captions = Captions.Read(File.ReadAllText("samples/test-pattern.srt"));
         loaded.Add(2400, Category.Note, "PRIVATO", new(Ink.Box, new(.3, .4), new(.8, .9))).Include = false;
         loaded.Add(loaded.DurationMs - 1, Category.Bug, "Fine");
         var writer = new MediaWriter(video);
+        var stills = await Exporter.RunAsync(folder, loaded, writer, new(Package: Package.Images));
+        using (var zip = ZipFile.OpenRead(Path.Combine(stills, "review.zip")))
+            Check(zip.Entries.Count == 3 && zip.GetEntry("R001.png")?.Length > 0 && zip.GetEntry("R002.png")?.Length > 0 &&
+                zip.GetEntry("REVIEW.md") != null && !File.ReadAllText(Path.Combine(stills, "REVIEW.md")).Contains("PRIVATO"), "ZIP visivo senza MP4 o segni esclusi");
         foreach (bool sound in new[] { true, false })
         {
             var output = await Exporter.RunAsync(folder, loaded, writer, new(1, 1, false, sound, Captions: captions, Context: "Prova"));

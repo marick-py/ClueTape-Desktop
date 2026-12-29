@@ -47,7 +47,7 @@ internal static partial class Program
     static async Task Workflow(string root)
     {
         Application.Current.MainWindow.Hide();
-        var main = new MainWindow(root);
+        var main = new MainWindow(root, () => []);
         main.Show();
         var hwnd = new WindowInteropHelper(main).Handle;
         // Deliver only WM_HOTKEY to our own test window, never inject system keystrokes.
