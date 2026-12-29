@@ -1,4 +1,4 @@
-# ReviewKit Desktop
+# OrmaLoop Desktop
 
 @AGENTS.md
 

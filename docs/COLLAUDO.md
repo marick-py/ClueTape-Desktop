@@ -4,13 +4,13 @@ Il controllo automatico e la prova interattiva verificano parti diverse. Ripeti 
 
 ## 1. Controllo automatico senza registrazione
 
-Apri `Verifica.cmd` nella cartella estratta. Se stai testando una nuova compilazione, usa `.\tools\Build.ps1 -Publish -Smoke`. Il controllo esegue `ReviewKit.exe --check <mp4> <cartella-risultati>`, attende la fine del processo e legge `check.txt`. Per automatizzarlo da PowerShell puoi usare il seguente esempio.
+Apri `Verifica.cmd` nella cartella estratta. Se stai testando una nuova compilazione, usa `.\tools\Build.ps1 -Publish -Smoke`. Il controllo esegue `OrmaLoop.exe --check <mp4> <cartella-risultati>`, attende la fine del processo e legge `check.txt`. Per automatizzarlo da PowerShell puoi usare il seguente esempio.
 
 ```powershell
 $sample = (Resolve-Path .\samples\test-pattern.mp4).Path
 $out = Join-Path $env:TEMP ('RK-' + [guid]::NewGuid().ToString('N'))
 $argsRK = '--check "' + $sample + '" "' + $out + '"'
-$proc = Start-Process .\portable\ReviewKit.exe -ArgumentList $argsRK -Wait -PassThru
+$proc = Start-Process .\portable\OrmaLoop.exe -ArgumentList $argsRK -Wait -PassThru
 Get-Content (Join-Path $out 'check.txt') -Encoding UTF8
 $proc.ExitCode
 ```
@@ -22,13 +22,13 @@ $proc.ExitCode
 Dalla radice del progetto, con .NET SDK 10 e desktop Windows attivo, scegli la singola prova. I test scrivono in sottocartelle univoche di `artifacts` e mostrano il percorso a terminale. Nessuna prova apre un flusso microfono o audio del PC. Le opzioni di cattura creano e registrano solo una finestra di test. Lascia libero il desktop durante le prove. Il percorso `--workflow` registra temporaneamente le scorciatoie globali dell’app.
 
 ```powershell
-dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --editor
-dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --preview
-dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --workflow
-dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --capture
-dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --probe
-dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --matrix
-dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --long
+dotnet run --project tests/OrmaLoop.WindowsTests -c Release -- --editor
+dotnet run --project tests/OrmaLoop.WindowsTests -c Release -- --preview
+dotnet run --project tests/OrmaLoop.WindowsTests -c Release -- --workflow
+dotnet run --project tests/OrmaLoop.WindowsTests -c Release -- --capture
+dotnet run --project tests/OrmaLoop.WindowsTests -c Release -- --probe
+dotnet run --project tests/OrmaLoop.WindowsTests -c Release -- --matrix
+dotnet run --project tests/OrmaLoop.WindowsTests -c Release -- --long
 ```
 
 | Opzione | Che cosa verifica |
@@ -43,9 +43,16 @@ dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --long
 
 Dopo `--capture`, `--probe`, `--matrix` o `--long`, passa a `.\tools\CheckTiming.ps1 -Folder` la cartella `artifacts\windows-…` stampata all’inizio della prova. Serve FFmpeg sul PATH. Lo script decodifica il filmato, cerca i due cambi di colore e confronta i tempi di presentazione relativi al primo fotogramma con i segni salvati. Lo scarto deve restare entro 150 ms in entrambi i punti. Un PASS del registratore da solo non comprende questo confronto. Usa solo cartelle create da queste prove.
 
+## Controlli RC4
+
+- Ripeti `--workflow` per l’arresto automatico dopo cinque secondi dal primo fotogramma. L’MP4 può includere il tempo di avvio WGC. Il test usa una sorgente sintetica senza audio.
+- `--editor` verifica l’analisi su tre fotogrammi e il blocco dei media alla riapertura di una sessione protetta. Se disponibile, per la verifica di migrazione metti solo la copia del filmato e del manifesto del test RC3 da 31.000 ms con offset 988 ms in `artifacts/legacy-rc3`. Non usare registrazioni personali. L’editor salva il manifesto.
+- `--preview` verifica anche il limite di due immagini, la ricerca di un errore e la checklist di un solo ID. I test portabili verificano direttamente il contenuto dello ZIP protetto, la sovrapposizione di clip e SRT, i criteri delle soglie e il confronto con segni rinumerati o ambigui.
+- Prima della consegna controlla il nome in Start, il percorso dell’eseguibile e la conservazione del vecchio archivio. Estrai lo ZIP in una cartella separata e verifica i file con SHA256SUMS.txt.
+
 ## Controlli RC3
 
-- `dotnet run --project tests/ReviewKit.WindowsTests -c Release -- --light` registra una scena di test a 15 fps senza audio e con cursore nascosto. Il test di anteprima usa tre finestre sintetiche e una lista di 17 voci. Registra solo il selettore di prova, con immagini sintetiche per lo schermo.
+- `dotnet run --project tests/OrmaLoop.WindowsTests -c Release -- --light` registra una scena di test a 15 fps senza audio e con cursore nascosto. Il test di anteprima usa tre finestre sintetiche e una lista di 17 voci. Registra solo il selettore di prova, con immagini sintetiche per lo schermo.
 - `pwsh -File tests/Terminal.ps1` prova il limite di righe, la chiusura anticipata e la protezione del file esistente. Richiede PowerShell 7.3 o successivo.
 - `node tests/Browser.mjs "C:\Program Files\Google\Chrome\Application\chrome.exe"` usa una pagina temporanea su loopback e un profilo di test separato in artifacts. Verifica console, fetch 503, XHR 204 e assenza di testo libero e URL. A fine prova il server termina.
 - Manualmente controllare le miniature su più monitor con scale diverse, lo scorrimento e il ritorno dallo stato ridotto. Evitare contenuti riservati. Confrontare in revisione il risultato testuale, il pacchetto visivo e quello completo con un ID escluso.

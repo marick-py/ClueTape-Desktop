@@ -4,7 +4,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>14</LangVersion>
     <Deterministic>true</Deterministic>
-    <Version>1.0.0-rc.3</Version>
+    <Product>OrmaLoop Desktop</Product>
+    <Authors>OrmaLoop</Authors>
+    <Description>Mostra. Spiega. Verifica.</Description>
+    <Version>1.0.0-rc.4</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 </Project>

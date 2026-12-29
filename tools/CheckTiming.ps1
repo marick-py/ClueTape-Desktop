@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Folder)
 $ErrorActionPreference = 'Stop'
-# Solo cartelle prodotte da ReviewKit.WindowsTests con i due cambi di colore.
+# Solo cartelle prodotte da OrmaLoop.WindowsTests con i due cambi di colore.
 $dirs = @(Get-ChildItem -LiteralPath $Folder -Directory -Filter 'RK-*')
 if (!$dirs.Count) { throw 'Nessuna registrazione sintetica.' }
 foreach ($dir in $dirs) {

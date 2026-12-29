@@ -1,22 +1,29 @@
-REVIEWKIT   /   V1 candidata 1.0.0-rc.3   /   Windows x64
+OrmaLoop   /   V1 candidata 1.0.0-rc.4   /   Windows x64
 
-1. Estrai tutta la cartella in un percorso locale corto, ad esempio D:\Dev\ReviewKit.
+1. Estrai tutta la cartella in un percorso locale corto, ad esempio D:\Dev\OrmaLoop.
 2. Avvia Verifica.cmd. Verifica le librerie e prova l'export con il filmato di test.
    Non registra né schermo né voce. Il risultato atteso è PASS.
 3. Per ritrovarla in Start, apri "Aggiungi a Start.cmd" una volta.
-   Poi premi il tasto Windows, scrivi ReviewKit e premi Invio.
-   Puoi anche usare Avvia.cmd oppure portable\ReviewKit.exe.
+   Poi premi il tasto Windows, scrivi OrmaLoop e premi Invio.
+   Puoi anche usare Avvia.cmd oppure portable\OrmaLoop.exe.
 4. Premi F1 per provare il video di esempio o scegli la miniatura in Finestre.
    Ctrl + F cerca per titolo. In Schermi si vedono anche le altre applicazioni.
    Parti da Bilanciato a 30 fps con encoder hardware.
    Per parlare spunta "Registra il microfono" e scegli il dispositivo.
+   Con Prova 5 s registri un campione locale e lo rivedi automaticamente.
    Avvia la registrazione, controlla il pannello e aspetta il contatore.
 5. Con Ctrl+Alt+1 segnala un bug. Con Ctrl+Alt+A trascina una freccia.
    Parla mentre usi l'app. Termina con Ctrl+Alt+S o con Stop nel pannello.
 6. Per una risposta AI inizia con Anteprima AI e copia solo gli ID necessari.
+   Usa Analisi e privacy per trovare il clic, impostare limiti, confrontare
+   due prove o bloccare i media proteggendo un intervallo.
+   Con intervalli privati esporti solo il testo dei segni esterni.
    Per siti e terminale vedi docs\INTEGRAZIONI.md e usa Allega tracce.
 7. Scegli tra Sintesi AI, Sintesi AI + PNG o Clip e dettagli ed esporta.
    Nella cartella aperta trovi review.zip e i file singoli. Verificali prima di inviarli.
+
+Se aggiorni da ReviewKit, chiudi prima il vecchio editor. OrmaLoop riusa il
+precedente archivio. I video rimangono sul PC. Condividi solo gli export scelti.
 
 Runtime .NET incluso. Su Windows serve il runtime Microsoft Visual C++ x64.
 Il programma non è firmato. Puoi compilarlo dai sorgenti con .NET 10.

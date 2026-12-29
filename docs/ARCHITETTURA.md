@@ -4,8 +4,8 @@
 
 | Componente | Responsabilità | Test principale |
 | --- | --- | --- |
-| ReviewKit.Core | Dominio, selezione, finestre temporali, eventi, SRT, web e archivio | Console su .NET 10 |
-| ReviewKit.Desktop | Ciclo di vita WPF, P/Invoke, sorgenti Windows, annotazioni e transcodifica | Compilazione win-x64 e controllo nativo |
+| OrmaLoop.Core | Dominio, selezione, finestre temporali, eventi, SRT, web e archivio | Console su .NET 10 |
+| OrmaLoop.Desktop | Ciclo di vita WPF, P/Invoke, sorgenti Windows, annotazioni e transcodifica | Compilazione win-x64 e controllo nativo |
 | integrations/web | Eventi diagnostici volontari da una pagina in sviluppo | Node e controllo browser |
 | tools/Android.ps1 | Avvio di scrcpy con titolo distinguibile | PC e telefono collegati |
 
@@ -44,6 +44,12 @@ La registrazione a frame rate fisso può ripetere una superficie statica. Il pic
 - `FfmpegWriter` è facoltativo. Attivalo impostando `REVIEWKIT_FFMPEG` sul percorso assoluto dell'eseguibile prima dell'avvio. Il file selezionato viene eseguito in locale tramite ArgumentList. L'editor passa al renderer un delegato WPF per le forme. La preview e l'ispezione del file usano ancora i componenti multimediali Windows. Il test Linux verifica i tagli FFmpeg e i PNG senza disegno WPF.
 
 Il file ZIP viene chiuso prima di rinominare la cartella temporanea. In caso di errore o annullamento si tenta di eliminare solamente quella cartella. Una terminazione forzata può lasciare file `.partial` o un originale privo dell'indice MP4. I JSON già finalizzati possono essere recuperabili. Prevedere un formato resistente ai crash come attività futura.
+
+## Analisi locale dopo lo stop
+
+`Disk.BeginReview` usa un file esclusivo a durata limitata per impedire che due editor OrmaLoop salvino versioni diverse della stessa sessione. Le versioni precedenti vanno chiuse prima dell’aggiornamento. `Session.Shared` applica inclusione e intervalli privati prima della pianificazione. `Brief` e `Exporter` controllano anche il formato e gli allegati.
+
+`ReviewTools.Earlier` scorre una sola volta il log su richiesta, fuori dal thread grafico, conservando i clic pertinenti. `ReviewTools.Compare` usa il modello dell’indice e non rilegge il video. `Delivery` misura gli elementi pianificati prima del rendering. Il profilo Standard evita il calcolo preventivo se la sessione è ordinaria. Il controllo della luminosità decodifica tre campioni da 96×54 nel lettore Windows. Nessuna di queste operazioni viene eseguita nel callback di cattura.
 
 ## Fonti tecniche
 

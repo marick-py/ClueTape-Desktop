@@ -1,6 +1,10 @@
 # Formato della sessione e della consegna
 
-I JSON usano UTF-8, nomi camelCase e numeri in millisecondi interi. Per i tipi canonici consulta Model.cs, Timeline.cs, Export.cs e WebTrace.cs. La versione corrente dello schema è 1.
+I JSON usano UTF-8, nomi camelCase e numeri in millisecondi interi. Per i tipi canonici consulta Model.cs, Timeline.cs, Export.cs e WebTrace.cs. L’indice usa lo schema 1. La sessione usa lo schema 1 finché non vengono applicati intervalli privati.
+
+## Protezione della sessione
+
+La presenza di almeno un intervallo in `privateRanges` richiede lo schema 2, che i lettori precedenti rifiutano. Ogni intervallo deve rispettare `0 <= from < until <= durationMs`. L’inizio è incluso e la fine esclusa. Le sovrapposizioni contano come unione. La regola prevale su `include`. Si possono esportare solo note, tempi, categorie e coordinate dei segni esterni nel file REVIEW.md. Contesto, SRT, diagnostica, log, indice, immagini, audio e video sono bloccati per tutta la sessione. Il file originale resta integro. Le copie già diffuse non cambiano. Rimuovere l’ultima regola ripristina lo schema 1 senza reincludere i segni in automatico. Chiudere prima eventuali editor precedenti.
 
 ## Cartella privata RK-data-ora-id
 
@@ -52,7 +56,7 @@ Gli eventi nelle sovrapposizioni sono assegnati al segno incluso più vicino. Pe
 | `R001.jsonl` | Eventi relativi alla clip, solo quando richiesti e disponibili |
 | `full.mp4` | Originale integrale facoltativo, previa conferma |
 
-Gli ID sono riassegnati cronologicamente a ogni esportazione. Per un elemento con `sourceMs=14320`, `fromMs=6320` e `untilMs=26320`, il segno è a `clipMs=8000`. Il primo istante è incluso, l'ultimo è escluso. Per riportare un evento al video originale aggiungi `fromMs` al suo `ms`. Le finestre sovrapposte possono contenere copie dello stesso evento. I tempi delle frasi SRT sono limitati alla clip. Il testo di ogni battuta sovrapposta resta intero.
+I codici R001, R002 e successivi sono riassegnati cronologicamente a ogni esportazione. Dalla RC4 l’indice delle clip include anche i GUID facoltativi `sessionId` e `items[].markerId`. Sono stabili fra revisioni e possono collegare due consegne della stessa sessione. Le sintesi non li includono. Per un elemento con `sourceMs=14320`, `fromMs=6320` e `untilMs=26320`, il segno è a `clipMs=8000`. Il primo istante è incluso, l'ultimo è escluso. Per riportare un evento al video originale aggiungi `fromMs` al suo `ms`. Le finestre sovrapposte possono contenere copie dello stesso evento. I tempi delle frasi SRT sono limitati alla clip. Il testo di ogni battuta sovrapposta resta intero.
 
 `observations` contiene il numero di callback, il massimo intervallo in millisecondi e il numero di input mouse esportati. `diagnosticsLost` indica le perdite dichiarate dalle tracce allegate. `web` contiene per compatibilità anche i tipi consoleLog, consoleWarn, consoleError, fetch, xhr, terminalLine, terminalError e terminalWarning. Include gli eventi con istante di inizio compreso nella clip. La durata originale dell'evento viene conservata. Le frasi e i nomi delle funzioni web sono dati da trattare con la stessa attenzione delle immagini.
 

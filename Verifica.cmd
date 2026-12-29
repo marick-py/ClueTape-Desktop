@@ -1,13 +1,13 @@
 @echo off
 setlocal
-set "OUT=%TEMP%\ReviewKit-Check-%RANDOM%-%RANDOM%"
+set "OUT=%TEMP%\OrmaLoop-Check-%RANDOM%-%RANDOM%"
 echo Test locale con un video sintetico. Nessuna registrazione.
-if not exist "%~dp0portable\ReviewKit.exe" (
+if not exist "%~dp0portable\OrmaLoop.exe" (
   echo Estrai tutto lo ZIP, inclusa la cartella portable.
   pause
   exit /b 1
 )
-start "" /wait "%~dp0portable\ReviewKit.exe" --check "%~dp0samples\test-pattern.mp4" "%OUT%"
+start "" /wait "%~dp0portable\OrmaLoop.exe" --check "%~dp0samples\test-pattern.mp4" "%OUT%"
 set "CODE=%ERRORLEVEL%"
 if exist "%OUT%\check.txt" (
   for /f "tokens=2 delims=:" %%C in ('chcp') do set "OLDCP=%%C"

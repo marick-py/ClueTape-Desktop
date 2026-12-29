@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OrmaLoop.Core/OrmaLoop.Core.csproj" />
+    <Project Path="src/OrmaLoop.Desktop/OrmaLoop.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OrmaLoop.Tests/OrmaLoop.Tests.csproj" />
+    <Project Path="tests/OrmaLoop.WindowsTests/OrmaLoop.WindowsTests.csproj" />
+  </Folder>
+</Solution>

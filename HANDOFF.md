@@ -1,4 +1,10 @@
-# Handoff operativo · ReviewKit Desktop 1.0.0-rc.3
+# Handoff operativo · OrmaLoop Desktop 1.0.0-rc.4
+
+## RC4 · da ReviewKit a OrmaLoop
+
+Il prodotto usa OrmaLoop in Start, nell’eseguibile e nei progetti. Mantieni compatibili l’archivio ReviewKit già presente, le cartelle RK-, gli input web e terminale e la variabile preesistente del renderer. Per i prossimi interventi consulta [funzioni e sviluppi](docs/ROADMAP.md). La prova automatica da cinque secondi usa esattamente le sorgenti scelte. Il materiale di prova resta locale.
+
+Tutti i controlli aggiuntivi lavorano dopo lo stop. Le regole private bloccano i formati multimediali anche in presenza di sovrapposizioni. La prova di regressione deve esaminare direttamente lo ZIP. Conserva la separazione fra limiti della copia e limiti dell’export.
 
 ## RC3
 
@@ -6,7 +12,7 @@ Il selettore mostra miniature effimere delle righe visibili. Prima di aprire Sch
 
 ## Ripresa dopo il collaudo Windows del 29 dicembre 2026
 
-Nella release Windows la cartella `portable` contiene la candidata V1. Avvia con `Avvia.cmd` o crea il collegamento personale tramite `Aggiungi a Start.cmd`. Il repository contiene soltanto i sorgenti, le prove e i materiali di esempio. Sono stati verificati il controllo nativo, l’editor, la cattura di finestre sintetiche senza audio, la matrice 1440p e la sincronizzazione su dieci minuti. Consulta [VERIFICHE](docs/VERIFICHE.md) per condizioni e limiti. I test automatizzati sono in [COLLAUDO](docs/COLLAUDO.md). Il formato resta schema 1 con [offset facoltativo](docs/FORMATO.md). Evita correzioni temporali fisse.
+Nella release Windows la cartella `portable` contiene la candidata V1. Avvia con `Avvia.cmd` o crea il collegamento personale tramite `Aggiungi a Start.cmd`. Il repository contiene soltanto i sorgenti, le prove e i materiali di esempio. Sono stati verificati il controllo nativo, l’editor, la cattura di finestre sintetiche senza audio, la matrice 1440p e la sincronizzazione su dieci minuti. Consulta [VERIFICHE](docs/VERIFICHE.md) per condizioni e limiti. I test automatizzati sono in [COLLAUDO](docs/COLLAUDO.md). Le sessioni sono in schema 1, oppure 2 se protette, con [offset facoltativo](docs/FORMATO.md). Evita correzioni temporali fisse.
 
 **Prima attività ancora aperta**. Concordare con chi usa il programma una breve sessione interattiva su contenuto di test. Servono permesso esplicito per registrare il microfono, scelta del dispositivo, verifica del livello, ascolto e confronto tra originale e clip. Provare il mix del PC solo se richiesto. Verificare anche i gesti fisici e il passaggio a un monitor al 150%. Il telefono resta facoltativo. Conservare ogni registrazione in locale. Non usare sessioni personali per il collaudo.
 
@@ -18,7 +24,7 @@ Rivedere siti, applicazioni desktop e dispositivi Android via scrcpy parlando me
 
 ## Da incollare in Codex o Claude Code
 
-> Sei nella radice di ReviewKit Desktop. Leggi HANDOFF.md, README.md, docs/VERIFICHE.md e docs/COLLAUDO.md. Continua dai sorgenti esistenti. Fai il controllo nativo con il campione, identifica eventuali errori, correggili e verifica la nuova build. Sviluppa sulla base dei problemi riprodotti. Dai priorità a cattura, allineamento, microfono e pacchetto per gli agenti. Non accedere alle sessioni personali. Per la prova interattiva concorda con me una finestra di test e l'eventuale registrazione del microfono. Mantieni locale tutto il materiale. Documenta ogni verifica come eseguita, fallita o ancora da fare. Riconsegna una cartella avviabile e uno ZIP con codice e documentazione aggiornati.
+> Sei nella radice di OrmaLoop Desktop. Leggi HANDOFF.md, README.md, docs/VERIFICHE.md e docs/COLLAUDO.md. Continua dai sorgenti esistenti. Fai il controllo nativo con il campione, identifica eventuali errori, correggili e verifica la nuova build. Sviluppa sulla base dei problemi riprodotti. Dai priorità a cattura, allineamento, microfono e pacchetto per gli agenti. Non accedere alle sessioni personali. Per la prova interattiva concorda con me una finestra di test e l'eventuale registrazione del microfono. Mantieni locale tutto il materiale. Documenta ogni verifica come eseguita, fallita o ancora da fare. Riconsegna una cartella avviabile e uno ZIP con codice e documentazione aggiornati.
 
 ## Da dove partire
 
@@ -26,9 +32,9 @@ La precedente 0.1.0 resta la baseline di confronto. Modifica i sorgenti in `src`
 
 ```powershell
 dotnet --list-sdks
-dotnet restore src/ReviewKit.Desktop --locked-mode
-dotnet build ReviewKit.slnx -c Release -warnaserror
-dotnet run --project tests/ReviewKit.Tests -c Release
+dotnet restore src/OrmaLoop.Desktop --locked-mode
+dotnet build OrmaLoop.slnx -c Release -warnaserror
+dotnet run --project tests/OrmaLoop.Tests -c Release
 .\tools\Build.ps1 -Publish -Smoke
 ```
 

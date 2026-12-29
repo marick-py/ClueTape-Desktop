@@ -1,10 +1,29 @@
-# ReviewKit Desktop · Collaudo Windows della V1
+# OrmaLoop Desktop · Collaudo Windows della V1
 
-**29 dicembre 2026 · 1.0.0-rc.3 · Windows x64**
+**29 dicembre 2026 · 1.0.0-rc.4 · Windows x64**
 
 La candidata è utilizzabile per acquisire una finestra, annotare, riaprire la sessione ed esportare clip e immagini. Per iniziare usa **Avvia.cmd**, scegli una finestra e lascia **30 fps con encoder hardware**. Microfono e audio del PC partono spenti. Prima di affidarle un commento importante, attiva il microfono scelto, registra 30 secondi e riascolta sia l’originale sia la clip. La prova vocale resta il principale controllo aperto per dichiarare stabile la V1.
 
 L’ambiente di prova comprende Windows 11 x64 build 26200, scala 100%, RTX 4070 SUPER con driver 621.47, SDK .NET 10.0.405, runtime .NET e Windows Desktop 10.0.16, ScreenRecorderLib 7.0.1 e FFmpeg/ffprobe 9.0.1. Solo contenuti sintetici locali. Nessuna sessione personale aperta, nessuna acquisizione del microfono, dell’uscita audio del PC o dell’intero monitor.
+
+## Quarta candidata · OrmaLoop
+
+- Build Release senza avvisi. 71 verifiche portabili e 8 su MP4 e PNG con FFmpeg. Test JavaScript, Chrome isolato con fetch 503 e XHR 204, pipeline PowerShell con 20.006 righe in 280 ms, 6 oltre soglia segnalate e interruzione anticipata.
+- Nuova elaborazione della prova congiunta della RC3. Sette eventi, errore HTTP 503 e terminale su R002, nessun URL o testo grezzo automatico. ZIP testuale di 574 byte in 29 ms e tre clip FFmpeg per 126.987 byte in 451 ms. Nella prova precedente il tempo per le clip era 387 ms. Sono misure singole che includono l’avvio dei processi esterni. Nessun vantaggio di velocità deducibile per il video. Confermata la lettura del campione 0.1.0.
+
+- Apertura nell’editor di una copia della prova sintetica della RC3. Due segni, durata 31.000 ms e offset 988 ms conservati. Test dello schema 2, del rifiuto del secondo editor, di intervalli sovrapposti, della deselezione e dell’esclusione di dati sensibili direttamente nello ZIP.
+- Quattro registrazioni consecutive, stop immediato e prova automatica da cinque secondi. Il filmato della prova dura 6.100 ms circa incluso l’avvio WGC. Verificati la riapertura protetta, la riduzione del PNG, i tre campioni di luminosità sul filmato a barre, il salto a clic ed errore e i limiti di consegna.
+- Sul campione offline con 120 richieste di disturbo l’errore HTTP 500 per R002 a 17,950 s compare dopo 247 byte UTF-8. La copia si ferma a 2.000 caratteri e segnala le omissioni. Testato l’export testuale con log mouse bloccato e renderer che fallirebbe se chiamato.
+- Confronto di due indici dopo la rinumerazione degli ID e fra prove con note univoche o ambigue. La verifica della ripetizione dei clic copre correzione temporale, scarto di eventi futuri e perdite.
+
+| Scena sintetica a 640×360 | CPU processo sul totale | RAM a 5 s | Callback | Eventi persi | Scarto inizio / fine |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| RC3 · 15 fps, hardware richiesto | 2,67% | 198 MiB | 92 | 0 | non confrontato |
+| RC4 · 15 fps, hardware richiesto | 2,53% | 196 MiB | 91 | 0 | +32 / +29 ms |
+| RC3 · 30 fps, software | 1,39% | 255 MiB | 899 | 0 | +42 / +21 ms |
+| RC4 · 30 fps, software | 1,45% | 255 MiB | 899 | 0 | −17 / +27 ms |
+
+Singole esecuzioni su questo PC, rispettivamente di 6 e 30 secondi. Il processo comprende anche la scena sintetica. Decodificati 104 e 930 fotogrammi nella RC4. Nessuna attribuzione del carico GPU al singolo encoder. I test lunghi a 1440p e di dieci minuti sono risultati delle versioni precedenti.
 
 ## Terza candidata
 
