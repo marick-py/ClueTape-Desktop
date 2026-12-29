@@ -6,7 +6,7 @@ $root = Split-Path -Parent $PSScriptRoot
 function Invoke-DotnetStep {
     param([string[]]$Arguments)
     & dotnet @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "dotnet $($Arguments -join ' ') ha restituito $LASTEXITCODE" }
+    if ($LASTEXITCODE -ne 0) { throw "dotnet $($Arguments -join ' ') returned $LASTEXITCODE" }
 }
 Push-Location $root
 try {
@@ -19,7 +19,7 @@ try {
     Invoke-DotnetStep -Arguments $test
     if (Get-Command node -ErrorAction SilentlyContinue) {
         & node integrations/web/test.mjs
-        if ($LASTEXITCODE -ne 0) { throw 'Test web fallito.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Web test failed.' }
     }
     if ($Publish -or $Smoke) {
         $out = Join-Path $root 'artifacts\win-x64'
@@ -32,7 +32,7 @@ try {
             $result = Start-Process -FilePath (Join-Path $out 'OrmaLoop.exe') -ArgumentList $arguments -WindowStyle Hidden -PassThru -Wait
             $log = Join-Path $check 'check.txt'
             if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Encoding UTF8 }
-            if ($result.ExitCode -ne 0 -or !(Test-Path -LiteralPath $log) -or (Get-Content -LiteralPath $log -Tail 1) -ne 'PASS') { throw "Controllo Windows fallito. Vedi $check" }
+            if ($result.ExitCode -ne 0 -or !(Test-Path -LiteralPath $log) -or (Get-Content -LiteralPath $log -Tail 1) -ne 'PASS') { throw "Windows check failed. See $check" }
         }
     }
 } finally { Pop-Location }

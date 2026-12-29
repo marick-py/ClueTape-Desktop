@@ -1,36 +1,36 @@
-# Dodici modi per provare OrmaLoop
+# Twelve ways to try OrmaLoop
 
-[Home](../README.md) · [Guida](GUIDA.md) · [Stato delle riprese](https://github.com/marick-py/OrmaLoop-Desktop/issues/4)
+[Home](../README.md) · [Guide](GUIDE.md) · [Media tracker](https://github.com/marick-py/OrmaLoop-Desktop/issues/4)
 
-**Le registrazioni e le immagini arriveranno dopo il completamento dell’interfaccia.** Intanto puoi provare gli scenari con il campione incluso, una finestra di test e dati di fantasia. Le durate sono obiettivi per i futuri video.
+**Video and screenshot slots are reserved for the finished interface.** Until then, try these scenarios with the bundled sample, a test window and fictional data. Durations are targets for the planned videos.
 
-## Registrazione
+## Capture
 
-| Scena | Cosa fare | Cosa verificare | Video | Foto |
+| Scene | Try this | Check the result | Video | Screenshot |
 | --- | --- | --- | --- | --- |
-| 01 · Primo avvio | Verifica.cmd → Avvia.cmd → F1 | Si apre il campione senza registrare il desktop | 20 s · da registrare | Da aggiungere |
-| 02 · Sorgente giusta | Cerca con Ctrl+F e alterna Finestre e Schermi su un desktop di prova | L’anteprima segue la selezione. Spegni le miniature e controlla che spariscano | 25 s · da registrare | Da aggiungere |
-| 03 · Prova breve | Scegli una finestra sintetica e premi Prova 5 s | Lo stop è automatico e l’editor apre il risultato. L’avvio può aggiungere tempo | 15 s · da registrare | Da aggiungere |
-| 04 · Una freccia | Sul campione fermo aggiungi un segno a 2 s e indica il contatore | Il PNG contiene la freccia, l’originale resta integro | 25 s · da registrare | Da aggiungere |
+| 01 · First launch | Start OrmaLoop, press F1 and choose the sample | The video opens without recording your desktop | 20 s · planned | Pending |
+| 02 · Right source | Search with Ctrl+F, then switch between windows and displays on a test desktop | The preview follows your selection. Turn off thumbnails and verify they disappear | 25 s · planned | Pending |
+| 03 · Quick test | Choose a synthetic window and start the five-second test | Recording stops automatically and opens in the editor. Startup can add time | 15 s · planned | Pending |
+| 04 · Point it out | Pause the sample at two seconds, add a marker and draw an arrow at the counter | The PNG shows the arrow. The source video stays intact | 25 s · planned | Pending |
 
-## Diagnosi
+## Investigate
 
-| Scena | Cosa fare | Cosa verificare | Video | Foto |
+| Scene | Try this | Check the result | Video | Screenshot |
 | --- | --- | --- | --- | --- |
-| 05 · Segno in ritardo | In una registrazione di test con eventi mouse, attendi due secondi dopo il clic. Apri È successo prima | Raggiungi il clic, controlla il video e sposta il segno | 30 s · da registrare | Da aggiungere |
-| 06 · Il pulsante Salva | Collega una traccia web di sviluppo con un clic etichettato e una risposta 500 | Individua stato e durata della richiesta senza trasmetterne il contenuto | 40 s · da registrare | Da aggiungere |
-| 07 · Terminale accanto al video | Invia tre righe fittizie al comando PowerShell, poi allega il JSONL alla registrazione desktop | Trova l’avviso e l’errore in linea temporale, senza il testo delle righe | 35 s · da registrare | Da aggiungere |
-| 08 · Qualità | Apri Controllo qualità su due finestre di esempio, una molto scura | Leggi il numero di eventi persi e verifica personalmente un eventuale avviso di fotogramma scuro | 25 s · da registrare | Da aggiungere |
+| 05 · Late marker | Enable mouse events for a test recording. Mark the problem two seconds after clicking | Find the earlier click, inspect the video and move the marker | 30 s · planned | Pending |
+| 06 · Save failed | Attach a development trace with a labeled click and an HTTP 500 response | Find the request status and duration without sharing its content | 40 s · planned | Pending |
+| 07 · Terminal and video | Pipe three fictional lines into the PowerShell trace tool. Attach the JSONL file | Find the warning and error on the timeline without their raw text | 35 s · planned | Pending |
+| 08 · Quality checks | Compare two test recordings, including a dark scene | Read the lost-event count and inspect any dark-frame warning visually | 25 s · planned | Pending |
 
-## Consegna e verifica
+## Share and verify
 
-| Scena | Cosa fare | Cosa verificare | Video | Foto |
+| Scene | Try this | Check the result | Video | Screenshot |
 | --- | --- | --- | --- | --- |
-| 09 · Un solo ticket | Seleziona un ID in Anteprima AI e scegli Ticket, poi Checklist | Cambia il testo copiato. Gli ID spuntati per lo ZIP restano gli stessi | 25 s · da registrare | Da aggiungere |
-| 10 · Tre immagini, due posti | Seleziona tre segni con PNG e scegli il limite Essenziale | L’export si ferma e indica il limite. Scegli due segni e riprova | 30 s · da registrare | Da aggiungere |
-| 11 · Un momento privato | Crea una copia di prova, lascia un segno esterno e proteggi un intervallo | Verifica il nuovo ZIP testuale. Nessun media, traccia o sottotitolo incluso | 35 s · da registrare | Da aggiungere |
-| 12 · Prima e dopo | Esporta Clip e dettagli, ripeti il percorso con le stesse note univoche e categorie, poi apri l’indice precedente | Copia le differenze e verifica sul video se il difetto è davvero risolto | 45 s · da registrare | Da aggiungere |
+| 09 · A single ticket | Select one ID in the AI preview. Switch from a ticket to a checklist | The copied text changes. The ZIP selection stays the same | 25 s · planned | Pending |
+| 10 · Three images, two slots | Choose three markers with PNGs and apply the two-image limit | Export stops and identifies the limit. Select two markers and try again | 30 s · planned | Pending |
+| 11 · A private moment | In a test copy, protect an interval and keep one marker outside it | Inspect the new text-only ZIP. Media, traces and captions are absent | 35 s · planned | Pending |
+| 12 · Before and after | Export clips and details. Repeat the path with the same unique notes and categories. Load the earlier index | Copy the differences and verify the outcome on video | 45 s · planned | Pending |
 
-Le scene 05–07 richiedono dati raccolti durante la registrazione. Un MP4 importato da solo non fornisce l’orario di cattura necessario per sincronizzare le tracce. [Configura le integrazioni](INTEGRAZIONI.md).
+Scenes 05–07 require events collected during a test. An imported MP4 alone lacks the capture clock needed for automatic trace alignment. [Configure integrations](INTEGRATIONS.md).
 
-Per i futuri contributi servono un esempio fittizio, testo alternativo, trascrizione breve e versione provata. Evita notifiche, nomi utente e percorsi privati anche nelle anteprime del desktop.
+Future media contributions should include a fictional example, descriptive alt text, a short transcript and the tested version. Check previews and exported files for notifications, usernames and local paths.

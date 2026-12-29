@@ -1,9 +1,9 @@
 @echo off
 setlocal
 set "OUT=%TEMP%\OrmaLoop-Check-%RANDOM%-%RANDOM%"
-echo Test locale con un video sintetico. Nessuna registrazione.
+echo Checking the bundled sample locally. No recording will start.
 if not exist "%~dp0portable\OrmaLoop.exe" (
-  echo Estrai tutto lo ZIP, inclusa la cartella portable.
+  echo Extract the entire ZIP, including the portable folder.
   pause
   exit /b 1
 )
@@ -15,10 +15,10 @@ if exist "%OUT%\check.txt" (
   type "%OUT%\check.txt"
   call chcp %%OLDCP%% >nul
 ) else (
-  echo Avvio fallito. Consulta docs\COLLAUDO.md.
+  echo Launch failed. See docs\TESTING.md.
   set "CODE=1"
 )
 echo.
-echo Risultati in "%OUT%"
+echo Results in "%OUT%"
 pause
 exit /b %CODE%

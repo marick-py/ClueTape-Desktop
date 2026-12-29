@@ -1,50 +1,50 @@
-name: Segnala un rallentamento o un export troppo grande
-description: Aiutaci a ripetere una misura con uno scenario sintetico.
-title: "[Prestazioni] "
+name: Report a slowdown or an oversized export
+description: Help us reproduce a measurement using synthetic data.
+title: "[Performance] "
 labels: [performance]
 body:
   - type: markdown
     attributes:
       value: |
-        Puoi scrivere in italiano o in inglese. La segnalazione è pubblica.
-        Usa il filmato di test o un'app dimostrativa. Evita registrazioni personali, token, indirizzi interni, file di sessione e log completi.
+        This issue will be public. Please use English and synthetic examples.
+        Keep personal recordings, credentials, internal URLs, session files and full logs private.
   - type: input
     id: version
     attributes:
-      label: Versione di OrmaLoop e Windows
+      label: OrmaLoop version, Windows version and display scale
       placeholder: "1.0.0-rc.4 · Windows 11 x64 · 150%"
     validations:
       required: true
   - type: dropdown
     id: measure
     attributes:
-      label: Cosa hai misurato?
+      label: What did you measure?
       multiple: true
       options:
-        - CPU, GPU o RAM
-        - Scatti o ritardi nella registrazione
-        - Tempo di esportazione o spazio occupato
-        - Testo o immagini da inviare a un modello
+        - CPU, GPU or memory use
+        - Recording stutter or delay
+        - Export time or disk usage
+        - Text or images intended for an AI model
     validations:
       required: true
   - type: textarea
     id: scenario
     attributes:
-      label: Scenario e impostazioni
-      placeholder: "Finestra a 1920×1080, 30 fps, hardware attivo, 60 secondi, 5 segni, testo e PNG."
+      label: Scenario and settings
+      placeholder: "1920×1080 window, 30 fps, hardware encoding, 60 seconds, 5 markers, text and PNGs."
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: Risultati, unità di misura e confronto
-      description: Indica lo strumento usato. Per le sintesi separa caratteri, file e byte da eventuali token misurati dal fornitore.
+      label: Results, units and comparison
+      description: Name the measurement tool. Distinguish characters, files and bytes from token counts measured by a provider.
     validations:
       required: true
   - type: checkboxes
     id: privacy
     attributes:
-      label: Controllo prima della pubblicazione
+      label: Before you submit
       options:
-        - label: Ho rimosso informazioni personali e segreti, anche dagli eventuali allegati.
+        - label: I removed personal data and secrets from this report and its attachments.
           required: true

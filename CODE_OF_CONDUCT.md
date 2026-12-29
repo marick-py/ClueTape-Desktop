@@ -1,9 +1,9 @@
-# Come collaboriamo
+# Working together
 
-Accogliamo chi segnala il primo problema, chi usa strumenti assistivi e chi contribuisce al codice. Puoi usare l’italiano o l’inglese. Scrivi passaggi brevi, descrivi le immagini anche a parole e lascia tempo per rispondere.
+We welcome first-time reporters, people who use assistive technology and experienced contributors. Use English, write short steps, describe images in words and allow time for replies.
 
-Discuti la proposta e le prove disponibili. Evita attacchi personali, molestie, discriminazione, spam e la diffusione di contenuti privati. Chiedi il consenso prima di pubblicare materiale in cui compaiono altre persone.
+Discuss the proposal and the evidence. Personal attacks, harassment, discrimination, spam and disclosure of private material are unacceptable. Ask for consent before publishing material that includes other people.
 
-Per un comportamento dannoso usa il menu di segnalazione di GitHub sul contenuto interessato. Evita di ripubblicarlo. I manutentori possono moderare i commenti, chiudere una conversazione o limitare la partecipazione in base alla gravità e alla ripetizione del comportamento.
+Use GitHub’s reporting menu on the relevant content to flag harmful behavior. Avoid reposting it. Maintainers may moderate comments, close a conversation or limit participation based on the severity and frequency of the behavior.
 
-Per vulnerabilità del software segui la [procedura di sicurezza](SECURITY.md).
+For software vulnerabilities, follow the [private reporting process](SECURITY.md).

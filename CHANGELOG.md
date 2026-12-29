@@ -1,28 +1,29 @@
-# Note di versione
+# Changelog
 
-Le versioni `-rc.N` sono candidate al rilascio. [Tutte le release e gli allegati Windows](https://github.com/marick-py/OrmaLoop-Desktop/releases) · [Criteri di pubblicazione](docs/RILASCIO.md)
+Versions ending in `-rc.N` are release candidates. [Windows downloads](https://github.com/marick-py/OrmaLoop-Desktop/releases) · [Release process](docs/RELEASE.md)
 
-## In preparazione
+## Unreleased
 
-- Documentazione per i contributi, moduli di segnalazione e galleria di dodici scenari.
-- Verifica Windows automatica e generazione di ZIP con manifesto e impronta SHA-256 esterna per le prossime release.
+- Orbita is the official OrmaLoop logo. The repository and community resources now use English.
+- Contribution guides, issue forms and a gallery of twelve planned demos.
+- Automated Windows checks and ZIP packaging with an internal manifest and external SHA-256 checksum for upcoming releases.
 
 ## [1.0.0-rc.4](https://github.com/marick-py/OrmaLoop-Desktop/releases/tag/v1.0.0-rc.4) · OrmaLoop
 
-- ReviewKit diventa OrmaLoop. È possibile riaprire sessioni precedenti.
-- Prova di 5 secondi, controlli di qualità e ricerca di clic ed errori recenti.
-- Confronto tra revisioni e copia delle differenze.
-- Intervalli privati persistenti e blocco dei media quando è presente una regola. Una sessione con regole attive richiede lo schema 2 e non si apre con le versioni precedenti.
-- Limiti sul materiale esportato e modelli di testo per ticket, checklist, aiuto e proposte di test.
+- ReviewKit became OrmaLoop. Existing sessions remain readable.
+- Five-second test recordings, recording quality checks and recent click and error search.
+- Compare reviews and copy the differences.
+- Persistent private intervals block media export. Sessions with active rules use schema 2, which older versions cannot open.
+- Export limits and text templates for tickets, checklists, support requests and proposed tests.
 
-Restano da verificare con dispositivi reali **voce, mix facoltativo e utilizzo a DPI diversi**. [Misure e limiti del collaudo](docs/VERIFICHE.md)
+Voice quality, optional audio mixing and mixed-DPI displays still need real-device checks. [Measurements and limitations](docs/VERIFICATION.md)
 
 ## [1.0.0-rc.3](https://github.com/marick-py/OrmaLoop-Desktop/releases/tag/v1.0.0-rc.3) · ReviewKit
 
-- Anteprime di finestre e monitor, ricerca e scelta del profilo video.
-- Esportazione selettiva di testo, schermate o clip e collegamento di tracce web e terminale.
+- Window and display previews, search and recording profiles.
+- Selective export of text, screenshots or clips. Optional web and terminal traces.
 
 ## [1.0.0-rc.2](https://github.com/marick-py/OrmaLoop-Desktop/releases/tag/v1.0.0-rc.2) · ReviewKit
 
-- Versione Windows x64 con registrazione, revisione, annotazioni ed export per segnalazione.
-- Campione sintetico, controllo locale e collegamento al menu Start.
+- Windows x64 build with recording, review, annotation and per-marker export.
+- Synthetic sample video, local verification and Start menu shortcut.

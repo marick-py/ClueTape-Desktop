@@ -1,0 +1,36 @@
+OrmaLoop Desktop   /   Windows x64   /   Release candidate
+
+1. Extract the full folder to a short local path such as D:\Apps\OrmaLoop.
+2. Run Verify.cmd to test the media libraries and export pipeline on the
+   synthetic sample. The expected result is PASS. No audio or screen capture
+   starts during this check.
+3. Run "Add to Start.cmd" once. Press the Windows key, type OrmaLoop and
+   press Enter. Alternatively, open Launch.cmd or portable\OrmaLoop.exe.
+4. Press F1 to try the sample video. For live capture, choose a window by
+   thumbnail or search by title with Ctrl+F. Capturing a display includes
+   other visible applications. Start with 30 fps and hardware encoding.
+   Microphone and system audio start off. To narrate, explicitly choose a
+   microphone. Try the five-second check and listen back in the editor.
+5. Start recording and wait for the timer. Mark a bug with Ctrl+Alt+1,
+   draw an arrow with Ctrl+Alt+A and stop with Ctrl+Alt+S or the Stop button.
+6. Start with a short report for the relevant marker. Look back for a click,
+   set export limits or compare a previous export. A private interval allows
+   only text for markers outside it. See docs\INTEGRATIONS.md for web and
+   terminal events.
+7. Choose text, text with PNGs or clips with details. Inspect review.zip and
+   the individual files before sharing.
+
+Close any old ReviewKit editor before upgrading. Existing recordings remain
+on your PC. Only share the exports you have reviewed.
+
+Includes .NET. Requires the Windows Visual C++ x64 runtime and media components.
+The executable is unsigned. Build from source using the .NET 10 SDK if preferred.
+Before an important session, record and replay a 30-second voice test.
+For checks and outstanding hardware tests see docs\VERIFICATION.md.
+
+FOR CODING ASSISTANTS
+
+Read HANDOFF.md, README.md and docs/TESTING.md. Check the sample first, rebuild
+from source and fix reproducible problems. Record the environment, changes,
+tests and results. Use a synthetic test window. Keep personal sessions private.
+Get explicit consent before testing the microphone or system audio.

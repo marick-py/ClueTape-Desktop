@@ -2,13 +2,13 @@ changelog:
   exclude:
     labels: [duplicate, invalid, wontfix]
   categories:
-    - title: Correzioni
+    - title: Fixes
       labels: [bug]
-    - title: Accessibilità e prestazioni
+    - title: Accessibility and performance
       labels: [accessibility, performance]
-    - title: Funzioni e integrazioni
+    - title: Features and integrations
       labels: [enhancement, ai-export, windows]
-    - title: Documentazione ed esempi
+    - title: Documentation and examples
       labels: [documentation, demo]
-    - title: Manutenzione
+    - title: Maintenance
       labels: ['*']

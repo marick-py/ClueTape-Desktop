@@ -1,18 +1,20 @@
-# OrmaLoop · funzioni e sviluppi
+# OrmaLoop roadmap
 
-Questa tabella distingue ciò che si può usare nella RC4 dalle possibili estensioni. Ogni sviluppo deve mantenere la selezione esplicita, il lavoro locale e la possibilità di produrre testo senza analizzare i fotogrammi.
+[Follow progress toward 1.0](https://github.com/marick-py/OrmaLoop-Desktop/issues/6) · [Suggest an idea](https://github.com/marick-py/OrmaLoop-Desktop/discussions/categories/ideas)
 
-| Esigenza | Disponibile | Prossima verifica o estensione |
+The baseline below is RC4. Proposed work should preserve explicit selection, local processing and text-only export without decoding video frames.
+
+| Need | Available in RC4 | Next step to evaluate |
 | --- | --- | --- |
-| Ho segnato tardi | Cerca nei 15 s precedenti l’ultimo clic, il clic web etichettato e l’errore. Spostamento manuale dopo la verifica. | Valutare la ricerca su registri molto lunghi. |
-| Ho fatto clic più volte | Tre clic in due secondi vicino all’ultimo clic o sullo stesso identificatore web. Avvisi per perdite e dati assenti. | Analisi visiva facoltativa sul solo intervallo richiesto, distinguendo attesa e mancata risposta. |
-| Prima e dopo | Confronta un indice precedente con i segni attuali. Evidenzia variazioni di tempi, annotazioni ed eventi comparabili. | Aggiungere esiti attesi espliciti e allineamento per sequenza di azioni. |
-| Risparmio AI | Copia breve o per singolo ID, tre formati e tetti su testo, PNG, pixel, durata e diagnostica. | Riusare PNG identici mantenendo ID, tempi e disegni distinti. Misurare il vantaggio su casi reali prima di estendere il confronto visivo. |
-| Revisioni | GUID stabili negli indici e differenze copiabili. | Storico locale facoltativo di quanto consegnato, base verificata e riuso degli allegati. Un segno assente non costituisce una correzione. |
-| Qualità | Prova di 5 s, riascolto nell’editor, controllo di tre campioni, spazio, callback, audio del mix e perdite. | Verificare microfono e mix con autorizzazione. Valutare tracce separate e controlli di sincronismo. |
-| Privacy | Intervalli persistenti con blocco completo di media e allegati. Restano solo i segni esterni in formato testo. | Consentire media selettivi solo dopo verifica di oscuramento, audio e metadati in tutte le sovrapposizioni. |
-| Aiutami | Guida F1, esempio senza registrare e richiesta in parole semplici da copiare. | Percorso guidato per utenti occasionali, con revisione prima di ogni condivisione. |
-| Riutilizzo | Modelli di testo per ticket, checklist e proposta di test. | Procedura illustrata con i soli fotogrammi richiesti. |
-| Più sorgenti | Una sorgente video, fino a sei tracce web o terminale sulla stessa base temporale del PC. Mirroring Android con scrcpy facoltativo. | Sincronizzare dispositivi autorizzati e backend solo indicando scarto e incertezza fra orologi. |
+| I marked a problem late | Find a recent click, labeled web click or error in the preceding 15 seconds and move the marker manually | Check performance on long logs |
+| I clicked repeatedly | Flag three nearby clicks in two seconds or clicks on the same web label. Warn about losses and missing data | Limit optional visual analysis to the chosen interval and distinguish waiting from a missed response |
+| Did the fix work? | Compare timing, notes and compatible events with a previous export | Add explicit expected outcomes and action sequence alignment |
+| Reduce AI input | Copy by ID. Choose from three formats. Limit text, PNGs, pixels, duration and diagnostics | [Measure exact PNG reuse](https://github.com/marick-py/OrmaLoop-Desktop/issues/3) while preserving IDs, timestamps and annotations |
+| Avoid repeating context | Stable marker identifiers and copyable differences | Optional local delivery history and verified baseline reuse. A missing marker alone cannot prove a fix |
+| Check recording quality | Five-second trial, playback, event losses and dark-frame sampling | Validate voice and audio mixing on physical devices |
+| Keep a moment private | Persistent intervals block all media and attachments. Only outside markers can leave as text | Consider selective media only after verifying masking, audio and overlapping metadata |
+| Get help | F1, a sample video and a plain-language support request | Guide occasional users through review before sharing |
+| Reuse a report | Ticket, checklist and test proposal templates | Generate instructions with only the requested frames |
+| Combine evidence | One video source, up to six web or terminal traces and optional Android mirroring with scrcpy | Align additional authorized clocks only with explicit offset and uncertainty |
 
-Le modifiche al percorso di registrazione richiedono il confronto delle perdite, dei tempi e del consumo di risorse. Per la consegna controllare byte prima dell’evidenza, caratteri, immagini, pixel, secondi e omissioni. Nessun servizio residente, accesso remoto o invio automatico.
+Compare losses, timing and resource use for recording changes. For reports, measure bytes before the first useful evidence, characters, images, pixels, seconds and omissions. Keep capture user-initiated and local.

@@ -1,29 +1,29 @@
-name: Proponi un miglioramento
-description: Descrivi un caso concreto e il risultato che vorresti.
-title: "[Proposta] "
+name: Suggest an improvement
+description: Describe a specific need and the result you want.
+title: "[Feature] "
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        Puoi scrivere in italiano o in inglese. La segnalazione è pubblica.
-        Usa il filmato di test o un'app dimostrativa. Evita registrazioni personali, token, indirizzi interni, file di sessione e log completi.
+        This issue will be public. Please use English and synthetic examples.
+        Keep personal recordings, credentials, internal URLs, session files and full logs private.
   - type: textarea
     id: problem
     attributes:
-      label: Che cosa stai cercando di fare?
-      description: Racconta il passaggio più difficile e come lo risolvi oggi.
+      label: What are you trying to do?
+      description: Tell us which step is difficult and how you handle it today.
     validations:
       required: true
   - type: textarea
     id: outcome
     attributes:
-      label: Come potremmo capire se il problema è risolto?
-      placeholder: "Usando solo la tastiera riesco a scegliere una finestra e a tornare al pulsante di avvio."
+      label: How would we know the problem is solved?
+      placeholder: "I can select a window and return to the record button using only the keyboard."
     validations:
       required: true
   - type: textarea
     id: constraints
     attributes:
-      label: Vincoli o alternative
-      description: Per esempio accessibilità, carico sul PC, dati da tenere privati o limiti del modello.
+      label: Constraints or alternatives
+      description: Consider accessibility, PC load, privacy or model limits.

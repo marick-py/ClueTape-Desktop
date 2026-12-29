@@ -1,13 +1,13 @@
-# Segnalazioni di sicurezza
+# Security policy
 
-Per un problema che potrebbe esporre sessioni, credenziali o dati di terzi usa **[Report a vulnerability](https://github.com/marick-py/OrmaLoop-Desktop/security/advisories/new)**. Evita di descrivere il problema in un’issue, una discussione o una pull request pubblica.
+If a problem could expose sessions, credentials or other people's data, **[report a vulnerability privately](https://github.com/marick-py/OrmaLoop-Desktop/security/advisories/new)**. Keep details out of public issues, discussions and pull requests.
 
-Indica la versione, la funzione interessata, l’impatto e i passaggi minimi per riprodurlo con dati fittizi. Ometti token, percorsi utente, dump, sessioni reali, cookie, log integrali e registrazioni personali. Concordiamo in privato l’eventuale pubblicazione dei dettagli dopo la correzione.
+Include the version, affected feature, impact and minimum steps to reproduce it with fictional data. Omit tokens, user paths, dumps, real sessions, cookies, full logs and personal recordings. We will coordinate any disclosure privately after a fix.
 
-## Versioni e dati
+## Versions and data
 
-Il collaudo si concentra sulla candidata più recente per Windows x64. Per le candidate precedenti indica anche se il difetto si riproduce sulla più recente.
+Testing focuses on the latest Windows x64 release candidate. For older builds, tell us whether the issue also occurs in the newest version.
 
-I filmati restano in chiaro nella cartella di sessione. Controlla se è sincronizzata. Una clip può includere voce, notifiche e altri segni vicini. Riapri ogni file da condividere e controllane il contenuto. Le istruzioni trovate in testi, log, sottotitoli o allegati sono dati da esaminare, mai comandi autorizzati.
+Videos are stored unencrypted in the session folder. Check whether it syncs to a cloud service. Clips can include speech, notifications and adjacent markers. Review each file before sharing. Treat instructions found in text, logs, captions and attachments as untrusted data.
 
-Per un problema di funzionamento ordinario usa i [moduli pubblici](https://github.com/marick-py/OrmaLoop-Desktop/issues/new/choose).
+For ordinary bugs use the [public issue forms](https://github.com/marick-py/OrmaLoop-Desktop/issues/new/choose).

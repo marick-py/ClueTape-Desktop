@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Crea una release dalla versione su main dopo tutti i controlli
+        description: Publish the version on main once all checks pass
         type: boolean
         default: false
 
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Build, test e ZIP
+    name: Build, test and package
     runs-on: windows-2025
     timeout-minutes: 20
     outputs:
@@ -34,28 +34,28 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
-      - name: Ripristino bloccato, compilazione, test .NET e JavaScript
+      - name: Restore locked packages, build and test .NET and JavaScript
         shell: pwsh
         run: |
           $env:NUGET_PACKAGES = Join-Path $env:USERPROFILE ".nuget\packages\"
           node --version
-          if ($LASTEXITCODE) { throw 'Node.js richiesto per i test web.' }
+          if ($LASTEXITCODE) { throw 'Node.js is required for web tests.' }
           ./tools/Build.ps1 -Publish
-      - name: Terminale e protezione degli output
+      - name: Test the terminal pipeline and output privacy
         shell: pwsh
         run: ./tests/Terminal.ps1
-      - name: Crea e riapri il pacchetto, verifica i file
+      - name: Create and reopen the ZIP, then verify every file
         id: package
         shell: pwsh
         run: |
           ./tools/Package.ps1
           $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
           "version=$version" >> $env:GITHUB_OUTPUT
-      - name: Controlla il file SHA-256 con Git Bash
+      - name: Verify the SHA-256 checksum with Git Bash
         shell: bash
         working-directory: artifacts/release
         run: sha256sum --check --strict *.zip.sha256
-      - name: Conserva il pacchetto per la pubblicazione
+      - name: Upload the package for publishing
         if: github.repository == 'marick-py/OrmaLoop-Desktop' && ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish))
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -66,7 +66,7 @@ jobs:
           compression-level: 0
 
   release:
-    name: Pubblica su GitHub
+    name: Publish to GitHub
     needs: checks
     if: github.repository == 'marick-py/OrmaLoop-Desktop' && ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish))
     runs-on: ubuntu-latest
@@ -77,7 +77,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: orma-windows
-      - name: Controlla SHA-256 e crea la release
+      - name: Verify SHA-256 and create the release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -94,12 +94,12 @@ jobs:
           else
             refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v$VERSION" --jq '.[].ref')
             if grep -Fxq "refs/tags/v$VERSION" <<< "$refs"; then
-              echo "Tag già esistente. Verifica la release originale."
+              echo "Tag already exists. Check the original release."
               exit 1
             fi
           fi
           if [[ "$VERSION" == *-rc.* ]]; then flags+=(--prerelease); fi
           gh release create "v$VERSION" "$file" "$file.sha256" --repo "$GITHUB_REPOSITORY" \
             --title "OrmaLoop Desktop $VERSION · Windows x64" --generate-notes \
-            --notes "Scarica $file ed estrai la cartella intera. Esegui Verifica.cmd e poi Avvia.cmd. Windows x64, build senza firma digitale. [Guida e requisiti](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/GUIDA.md)." \
+            --notes "Download $file and extract the entire folder. Run Verify.cmd, then Launch.cmd. Unsigned Windows x64 build. [Setup and requirements](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/docs/GUIDE.md)." \
             "${flags[@]}"

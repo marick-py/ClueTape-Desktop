@@ -1,7 +1,7 @@
 @echo off
 setlocal
 if not exist "%~dp0portable\OrmaLoop.exe" (
-  echo Eseguibile assente. Vedi README.md per compilare il progetto.
+  echo Executable missing. See README.md for build instructions.
   pause
   exit /b 1
 )

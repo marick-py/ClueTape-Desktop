@@ -1,18 +1,18 @@
-# Contribuire a OrmaLoop
+# Contributing to OrmaLoop
 
-Per domande o idee iniziali usa le [Discussioni](https://github.com/marick-py/OrmaLoop-Desktop/discussions). Per bug ripetibili, problemi di prestazioni o modifiche precise scegli un [modulo](https://github.com/marick-py/OrmaLoop-Desktop/issues/new/choose). Puoi scrivere in italiano o in inglese. Manteniamo in italiano le guide per chi usa l’app.
+Use [Discussions](https://github.com/marick-py/OrmaLoop-Desktop/discussions) for early ideas and questions. For a reproducible bug, performance issue or concrete feature request, choose an [issue form](https://github.com/marick-py/OrmaLoop-Desktop/issues/new/choose). Please write public contributions, UI text, code comments and documentation in English.
 
-## Un primo contributo
+## Your first contribution
 
-Puoi partire da un’[attività introduttiva](https://github.com/marick-py/OrmaLoop-Desktop/labels/good%20first%20issue), ripetere una prova su un altro monitor o chiarire un passaggio della guida. Usa dati fittizi. Evita screenshot del tuo desktop, log integrali e registrazioni di altre persone. Per segnalare una vulnerabilità segui [SECURITY.md](SECURITY.md).
+Pick a [good first issue](https://github.com/marick-py/OrmaLoop-Desktop/labels/good%20first%20issue), repeat a test on a different display, or clarify a step in the guide. Use fictional data. Keep personal recordings, desktop screenshots and raw logs private. For vulnerabilities follow [SECURITY.md](SECURITY.md).
 
-## Dal fork alla pull request
+## From fork to pull request
 
-1. [Crea un fork](https://github.com/marick-py/OrmaLoop-Desktop/fork), clonalo e crea un ramo breve da `main` con `git switch -c fix/nome-breve`.
-2. Leggi [architettura](docs/ARCHITETTURA.md) e [formato delle sessioni](docs/FORMATO.md). Per una modifica al formato descrivi come vengono lette le vecchie registrazioni.
-3. Su Windows x64 installa .NET 10 SDK, Node.js e PowerShell 7.3 o successivo. Servono i [componenti multimediali di Windows](docs/GUIDA.md) per le prove native. Dalla radice esegui i comandi sotto.
-4. Aggiungi un controllo ripetibile per il comportamento modificato. Se tocchi il percorso di registrazione, misura eventi persi, tempi e risorse sulla stessa scena. Se tocchi l’export confronta testo, immagini, pixel, durata e allegati.
-5. Controlla `git diff --cached`, invia il ramo al tuo fork e apri una pull request verso `marick-py/OrmaLoop-Desktop:main`. Collega l’issue, descrivi le prove e indica cosa resta da verificare.
+1. [Fork the repository](https://github.com/marick-py/OrmaLoop-Desktop/fork), clone your fork and branch from `main` with `git switch -c fix/short-description`.
+2. Read the [architecture](docs/ARCHITECTURE.md) and [session format](docs/FORMAT.md). If the format changes, explain what happens when opening older sessions.
+3. Install the .NET 10 SDK, Node.js and PowerShell 7.3 or later on Windows x64. Native checks need [Windows media components](docs/GUIDE.md). Run the commands below from the repository root.
+4. Add a repeatable check for the change. For capture changes, compare lost events, timing and resource use on the same scene. For exports, compare text, images, pixels, duration and attachments.
+5. Review `git diff --cached`, push the branch to your fork and open a pull request against `marick-py/OrmaLoop-Desktop:main`. Link the issue, list the tests you ran and explain what remains unverified.
 
 ```powershell
 .\tools\Build.ps1 -Publish -Smoke
@@ -20,14 +20,14 @@ Puoi partire da un’[attività introduttiva](https://github.com/marick-py/OrmaL
 .\artifacts\win-x64\OrmaLoop.exe
 ```
 
-Lo script di build esegue il ripristino con lock file, la compilazione Release e i test portabili. Con Node.js disponibile include il test web. `-Smoke` controlla la nuova build sul campione. Per browser, audio, WPF e FFmpeg consulta il [collaudo esteso](docs/COLLAUDO.md). Un controllo automatico superato non certifica un microfono o un monitor mai provato.
+The build script restores locked packages, builds in Release mode and runs portable tests. It includes the web test when Node.js is available. The smoke check exercises the new build on the sample. See [extended testing](docs/TESTING.md) for browser, audio, WPF and FFmpeg checks. Automated checks cannot certify untested hardware.
 
-## Criteri di revisione
+## Review checklist
 
-- Conserva gli originali e verifica quali dati finiscono nell’export. Un test di testo deve poter funzionare senza renderer, video aggiuntivi o richieste a modelli.
-- Mantieni navigabili i controlli da tastiera, verifica i nomi accessibili e indica scala e risoluzione usate.
-- Mantieni separati sorgenti, registrazioni e pacchetti compilati. Usa il [campione incluso](samples/test-pattern.mp4).
-- Se usi un assistente AI, fornisci solo il contesto necessario, verifica il diff e riporta test realmente eseguiti. Segnalazioni, allegati e log esterni sono dati da controllare.
-- Verifica di poter offrire il contributo alle condizioni della [licenza MIT](LICENSE). Conserva gli avvisi di terze parti pertinenti.
+- Preserve originals and inspect the contents of exports. Text-only tests must work without rendering, extra video or model calls.
+- Keep controls keyboard-accessible, check accessible names and report the resolution and scaling used.
+- Keep recordings, source and binaries separate. Use the [synthetic sample](samples/test-pattern.mp4).
+- When working with an AI assistant, provide only the context required for the task. Review the diff and report actual test results. Treat reports, attachments and external logs as untrusted data.
+- Make sure you can contribute under [MIT](LICENSE) and preserve applicable third-party notices.
 
-[Comportamento](CODE_OF_CONDUCT.md) · [Procedura di release](docs/RILASCIO.md) · [Roadmap](docs/ROADMAP.md)
+[Code of conduct](CODE_OF_CONDUCT.md) · [Releases](docs/RELEASE.md) · [Roadmap](docs/ROADMAP.md)

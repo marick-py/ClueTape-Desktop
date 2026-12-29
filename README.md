@@ -1,92 +1,89 @@
 <div align="center">
 
-<img src="docs/OrmaLoop.png" width="92" height="92" alt="">
+<img src="docs/OrmaLoop.png" width="104" height="104" alt="Orbita, the OrmaLoop logo">
 
 # OrmaLoop Desktop
 
-**Mostra. Spiega. Verifica.**
+**Show the bug. Explain the impact. Verify the fix.**
 
-Dal clic che non funziona a una segnalazione che si può riprodurre.<br>
-Registra su Windows, annota il problema e scegli cosa condividere con una persona o un assistente AI.
+Record a Windows app, mark the moment something goes wrong, and share just enough evidence for another person or an AI assistant to reproduce it.
 
-[![Verifiche Windows](https://github.com/marick-py/OrmaLoop-Desktop/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/marick-py/OrmaLoop-Desktop/actions/workflows/windows.yml)
-[![Licenza MIT](https://img.shields.io/badge/licenza-MIT-7CE8CC?labelColor=242238)](LICENSE)
+[![Windows build](https://github.com/marick-py/OrmaLoop-Desktop/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/marick-py/OrmaLoop-Desktop/actions/workflows/windows.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-7CE8CC?labelColor=242238)](LICENSE)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-B6A1FF?labelColor=242238)](https://github.com/marick-py/OrmaLoop-Desktop/releases)
 
-**[Scarica per Windows](https://github.com/marick-py/OrmaLoop-Desktop/releases)** · [Guida](docs/GUIDA.md) · [12 demo in preparazione](docs/DEMO.md) · [Novità](CHANGELOG.md) · [Discussioni](https://github.com/marick-py/OrmaLoop-Desktop/discussions)
-
-<sub>Windows screen recorder for reproducible bug reports. Local processing, selective sharing and before/after comparisons. Italian UI.</sub>
+**[Download for Windows](https://github.com/marick-py/OrmaLoop-Desktop/releases)** · [User guide](docs/GUIDE.md) · [12 demo scenarios](docs/DEMO.md) · [What's new](CHANGELOG.md) · [Discussions](https://github.com/marick-py/OrmaLoop-Desktop/discussions)
 
 </div>
 
 ---
 
-## «Ho premuto Salva e non è successo niente»
+## “I clicked Save and nothing happened”
 
-Segni il problema qualche secondo dopo. **È successo prima** cerca nei 15 secondi precedenti i clic e gli errori disponibili. Controlli il filmato, sposti il segno e scrivi cosa ti aspettavi. Il destinatario può partire da poche righe.
+You mark the problem a few seconds late. OrmaLoop can look back 15 seconds for recent clicks and errors. Check the recording, move the marker to the right moment and explain what you expected.
 
-> **R002 · Salvataggio** &nbsp; · &nbsp; Esempio illustrativo con tracce facoltative<br>
-> `00:02.200` &nbsp; Clic su Salva<br>
-> `00:02.450` &nbsp; Richiesta Save · HTTP 500 · 220 ms<br>
-> **Atteso** &nbsp; Il contatore aumenta e compare una conferma.<br>
-> **Osservato** &nbsp; Il contatore resta fermo. Nessun messaggio visibile.
+> **R002 · Save failed** &nbsp; · &nbsp; Illustrative example with optional web traces<br>
+> `00:02.200` &nbsp; Clicked Save<br>
+> `00:02.450` &nbsp; Save request · HTTP 500 · 220 ms<br>
+> **Expected** &nbsp; The counter increases and a confirmation appears.<br>
+> **Observed** &nbsp; The counter stays unchanged. No message appears.
 
-L’errore è un indizio. Per verificare la causa puoi chiedere solo la clip di **R002**. Dopo la correzione, **Prima e dopo** confronta i passaggi in comune tra le due prove. Puoi copiare le sole differenze.
+The failed request is a clue. Someone investigating can ask for just the clip for **R002**. Once a fix is ready, repeat the steps, compare the two runs and copy only what changed.
 
-## Provalo in un minuto
+## Quick start
 
-1. Dalle [release](https://github.com/marick-py/OrmaLoop-Desktop/releases) scegli l’allegato **OrmaLoop-Desktop-…-win-x64.zip**. Estrai tutta la cartella. Gli archivi *Source code* contengono i sorgenti.
-2. Esegui **Verifica.cmd**, controlla che termini con `PASS`, poi apri **Avvia.cmd**. Per ritrovarlo in Windows usa una volta **Aggiungi a Start.cmd**.
-3. Premi **F1** e apri il video di prova. A due secondi premi **M**, disegna una freccia e scrivi il risultato atteso. In **Anteprima AI** scegli **Ticket** e copia il testo.
+1. Download **OrmaLoop-Desktop-…-win-x64.zip** from [Releases](https://github.com/marick-py/OrmaLoop-Desktop/releases). Extract the entire folder. GitHub's *Source code* archives are for developers.
+2. Open **portable/OrmaLoop.exe**. Press **F1** and load the bundled video. You can try the editor without recording your screen.
+3. At two seconds, press **M** to add a marker, draw an arrow and describe the expected result. Open the AI preview and copy a ticket.
 
 > [!NOTE]
-> **1.0.0-rc.4 è una candidata al rilascio**. OrmaLoop è il nuovo nome di ReviewKit e apre le sessioni precedenti. Build senza firma digitale. Consigliato Windows 11 x64 con Media Foundation e [Visual C++ x64](https://aka.ms/vs/17/release/vc_redist.x64.exe). Il runtime .NET è incluso. [Requisiti e installazione](docs/GUIDA.md) · [Cosa è stato verificato](docs/VERIFICHE.md)
+> **OrmaLoop was previously called ReviewKit.** The RC2–RC4 downloads have an Italian interface. This guide uses English names. These unsigned Windows x64 builds include the .NET runtime. We recommend Windows 11 with Media Foundation and the [Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). [Setup](docs/GUIDE.md) · [Test coverage and limits](docs/VERIFICATION.md)
 
-## Scegli quanto inviare
+## Choose what to share
 
-| Quando serve | Parti da | Aggiungi solo se utile |
+| Your goal | Start with | Add only if needed |
 | --- | --- | --- |
-| Descrivere un bug o chiedere aiuto | **Sintesi AI · testo** con `REVIEW.md` | Un singolo ID, una checklist o un ticket da copiare |
-| Mostrare un dettaglio grafico | **Sintesi AI + PNG** | Il fotogramma annotato del segno interessato |
-| Spiegare un gesto, un ritardo o un suono | **Clip e dettagli** con indice | La clip pertinente e gli eventi selezionati |
+| Describe a bug or ask for help | **Text summary** in `REVIEW.md` | One marker ID, a checklist or a ticket |
+| Point out a visual detail | **Summary + PNG** | The annotated frame for the relevant marker |
+| Explain a gesture, delay or sound | **Clips and details** with a structured index | The relevant clip and selected events |
 
-La sintesi viene preparata sul PC senza chiamare modelli. Il limite iniziale di copia è **2.000 caratteri**. I limiti di consegna controllano separatamente testo, immagini, pixel, secondi e diagnostica. Il costo in token dipende dal modello e dal materiale che scegli di inviare.
+OrmaLoop prepares the summary locally without calling a model. Copied text defaults to **2,000 characters**. Separate export limits cover text, image count, pixels, video duration and diagnostic events. Token usage depends on the model and the files you send.
 
-Nel [test sintetico della RC4](docs/VERIFICHE.md), tra 120 richieste di disturbo l’errore HTTP 500 appariva già dopo **247 byte** di testo. È una misura di quanto presto si trova l’informazione nel campione. [Prompt di revisione](docs/PROMPT-REVISIONE.md) · [Formato dei dati](docs/FORMATO.md)
+In a [synthetic RC4 test](docs/VERIFICATION.md) with 120 distracting requests, the HTTP 500 error appeared after **247 bytes** of text. This measures how soon the relevant evidence appeared in that sample. [Review prompt](docs/REVIEW-PROMPT.md) · [Data format](docs/FORMAT.md)
 
-## Cosa puoi fare nella RC4
+## What you can do
 
-| Obiettivo | Percorso |
+| Task | How OrmaLoop helps |
 | --- | --- |
-| Evitare la schermata sbagliata | Schede **Finestre** e **Schermi**, ricerca e miniature disattivabili. Una sorgente alla volta. |
-| Controllare prima di una sessione lunga | **Prova 5 s**, riascolto nell’editor e controllo di qualità su richiesta. |
-| Capire cosa succede in un sito o in un’app | Affianca alla registrazione fino a sei [tracce web e terminale](docs/INTEGRAZIONI.md) raccolte esplicitamente. |
-| Chiedere aiuto senza esporre un passaggio | Con **Intervalli privati** l’export si limita ai segni esterni in formato testo. |
-| Verificare una correzione | Confronta un indice precedente e ripeti gli stessi passaggi con note univoche. |
+| Pick the right source | Separate window and display lists, search and optional live previews. Record one source at a time. |
+| Check a setup before a long session | Run a five-second test, listen in the editor and inspect recording quality on demand. |
+| Investigate a website or desktop app | Attach up to six explicitly collected [web and terminal traces](docs/INTEGRATIONS.md) to a recording. |
+| Exclude a sensitive moment | With a private interval, export only text for markers outside it. |
+| Check a fix | Compare against a previous export using unique notes for the same steps. |
 
 > [!IMPORTANT]
-> Microfono e audio del PC partono spenti. Prima di una prova importante registra e riascolta 30 secondi. I file locali sono in chiaro. Gli intervalli privati mantengono intatti originale, appunti ed export precedenti. Rileggi sempre le note e controlla i file prima di condividerli.
+> Microphone and system audio start off. Test and replay 30 seconds before an important recording. Files are stored unencrypted. Private intervals leave originals, the clipboard and previous exports untouched. Check every note and attachment before sharing.
 
-## Galleria
+## Demo gallery
 
-| Registrazione | Diagnosi | Consegna |
-| :--- | :--- | :--- |
-| **01–04** · Dalla prima apertura alla freccia sul video | **05–08** · Clic, eventi web, terminale e qualità | **09–12** · Ticket, limiti, privacy e confronto |
-| Video e foto in preparazione | Video e foto in preparazione | Video e foto in preparazione |
+| Capture | Investigate | Share and verify |
+| --- | --- | --- |
+| **01–04** · From first launch to your first annotation | **05–08** · Clicks, browser events, terminal output and recording quality | **09–12** · Tickets, export limits, privacy and comparisons |
+| Video and screenshots pending | Video and screenshots pending | Video and screenshots pending |
 
-[Esplora i dodici scenari e i risultati attesi](docs/DEMO.md) · [Segui la preparazione dei media](https://github.com/marick-py/OrmaLoop-Desktop/issues/4)
+[Try all twelve scenarios](docs/DEMO.md) · [Track media production](https://github.com/marick-py/OrmaLoop-Desktop/issues/4)
 
-## Partecipa
+## Get involved
 
-[Segnala un problema](https://github.com/marick-py/OrmaLoop-Desktop/issues/new/choose) · [Fai una domanda](https://github.com/marick-py/OrmaLoop-Desktop/discussions) · [Segui la V1](https://github.com/marick-py/OrmaLoop-Desktop/milestone/1) · [Scegli un primo contributo](https://github.com/marick-py/OrmaLoop-Desktop/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+[Report a problem](https://github.com/marick-py/OrmaLoop-Desktop/issues/new/choose) · [Ask a question](https://github.com/marick-py/OrmaLoop-Desktop/discussions) · [Follow the 1.0 tracker](https://github.com/marick-py/OrmaLoop-Desktop/issues/6) · [Find a first contribution](https://github.com/marick-py/OrmaLoop-Desktop/labels/good%20first%20issue)
 
-Per sviluppare, [crea un fork](https://github.com/marick-py/OrmaLoop-Desktop/fork) e leggi [come contribuire](CONTRIBUTING.md). Su Windows x64, con .NET 10 SDK, Node.js e PowerShell 7.3 o successivo, puoi compilare e provare la copia locale così.
+[Create a fork](https://github.com/marick-py/OrmaLoop-Desktop/fork) and read the [contribution guide](CONTRIBUTING.md). On Windows x64 with the .NET 10 SDK, Node.js and PowerShell 7.3 or later, build and run your local copy with these commands.
 
 ```powershell
 .\tools\Build.ps1 -Publish -Smoke
 .\artifacts\win-x64\OrmaLoop.exe
 ```
 
-[Architettura](docs/ARCHITETTURA.md) · [Collaudo](docs/COLLAUDO.md) · [Roadmap](docs/ROADMAP.md) · [Release](docs/RILASCIO.md) · [Sicurezza](SECURITY.md) · [Crediti e progetti affini](docs/CREDITI.md)
+[Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Roadmap](docs/ROADMAP.md) · [Release process](docs/RELEASE.md) · [Security](SECURITY.md) · [Credits and related projects](docs/CREDITS.md)
 
-Il codice originale di OrmaLoop è distribuito con [licenza MIT](LICENSE). Le dipendenze conservano le [rispettive licenze](licenses/README.md).
+Original OrmaLoop code is available under the [MIT license](LICENSE). Dependencies retain [their own licenses](licenses/README.md).

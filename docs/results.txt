@@ -1,0 +1,137 @@
+OrmaLoop Desktop 1.0.0-rc.4 | Windows x64 | 29 December 2026
+English rendering of the historical test record. Original output is retained
+in the v1.0.0-rc.4 tag. Measurements refer to that build.
+
+Release build with FFmpeg and web tests
+Warnings 0 | Errors 0
+
+PASS 01  Marker ordering, selection and association
+PASS 02  Trim at the start
+PASS 03  Trim at the end
+PASS 04  Half-open intervals
+PASS 05  Times above one hour
+PASS 06  Monitor with a negative origin
+PASS 07  Out-of-bounds points discarded
+PASS 08  Invalid coordinates and values
+PASS 09  Invalid interval
+PASS 10  No markers
+PASS 11  Horizontal and vertical letterboxing
+PASS 12  Unchanged center and aspect ratio
+PASS 13  Marker beyond actual duration
+PASS 14  Overlapping multiline SRT and UTF-8 BOM
+PASS 15  Invalid SRT
+PASS 16  Atomic persistence and shapes
+PASS 17  No temporary file after saving
+PASS 18  Browser clock and free-text exclusion
+PASS 19  Browser labels with trailing newlines rejected
+PASS 20  Selective archive and expected files
+PASS 21  No local machine paths
+PASS 22  Browser events rebased to clip time
+PASS 23  Per-clip callback metrics
+PASS 24  Captions assigned to the correct clip
+PASS 25  Event filters and relative time
+PASS 26  Excluded fields, notes and events
+PASS 27  Readable non-ASCII notes
+PASS 28  Full recording blocked with excluded notes
+PASS 29  Dropped browser events counted
+PASS 30  Console, HTTP and terminal aligned without free text
+PASS 31  No implicit clock for imported MP4
+PASS 32  Raw log rejected
+PASS 33  Text summary with coordinates, groups and limits, without transcoding
+PASS 34  Summary incompatible with the full original
+PASS 35  Unique captions and events across overlapping windows
+PASS 36  Caption near second marker retained despite long SRT near first
+PASS 37  First included marker wins ties, captions selected by proximity and ordered by time
+         First HTTP 500 evidence at 247 UTF-8 bytes, clipboard cap 2,000 characters
+PASS 38  Budget and HTTP error priority across repeated groups
+PASS 39  Summary without reading the mouse log
+PASS 40  New and previous recording libraries
+PASS 41  Second editor blocked to protect rules
+PASS 42  Reopening after editor close
+PASS 43  Exclusion with overlapping windows and new private markers
+PASS 44  Plan created before protection rejected
+PASS 45  Incompatible schema with protected ranges rejected
+PASS 46  Protection before clip rendering
+PASS 47  Protection before image rendering
+PASS 48  Protected ZIP limited to outside notes, omitting SRT, traces, context and private marker
+PASS 49  Removing a rule does not reselect private markers
+PASS 50  Reduced pixel estimate and total duration including overlaps
+PASS 51  Budget case: 2,001 characters, 2 PNGs (1.18 MP), 0 s, 0 events
+PASS 52  Budget case: 351 characters, 2 PNGs (1.18 MP), 0 s, 51 events
+PASS 53  Budget case: 351 characters, 2 PNGs (2.5 MP), 0 s, 0 events
+PASS 54  Budget case: 351 characters, 3 PNGs (1.18 MP), 0 s, 0 events
+PASS 55  Budget case: 351 characters, 2 PNGs (1.18 MP), 15 s, 0 events
+PASS 56  Enforce limits before rendering media
+PASS 57  Full raw log blocked under a restricted profile
+PASS 58  Repeated clicks with offsets, errors, missing data and future-event filtering
+PASS 59  Stable identities after renumbering
+PASS 60  Separate runs with unique matches, relative offset and maximum duration
+PASS 61  No match for ambiguous notes
+PASS 62  Full recording blocked with audio excluded
+PASS 63  Explicit full recording with events off
+PASS 64  Events in overlapping segments
+PASS 65  Renderer failure propagated
+PASS 66  Cancellation before publishing
+PASS 67  Rollback preserves the recording
+PASS 68  Concurrency, backpressure and loss counts
+PASS 69  Schema 1 session without offset
+PASS 70  Offset applied once, original log intact
+PASS 71  Negative offset rejected
+PASS 72  MP4 R001 with audio, duration checked
+PASS 73  Valid PNG at the end of the video
+PASS 74  MP4 R002 with audio, duration checked
+PASS 75  Valid PNG at the end of the video
+PASS 76  MP4 R001 without audio, duration checked
+PASS 77  Valid PNG at the end of the video
+PASS 78  MP4 R002 without audio, duration checked
+PASS 79  Valid PNG at the end of the video
+
+PASS  Console levels, network, shutdown and privacy
+PASS  Labels, timing, HTTP status, listener removal and absence of free text
+PASS  20,006 lines in 280 ms, 6 over limit, early close, no raw text
+PASS  Chrome click, console, fetch 503 and XHR 204 without text or URLs
+
+Windows --editor | PASS
+No source selected at startup. Audio off. Missing monitor and missing
+microphone rejected. No automatic fallback. Meter configured without opening
+a stream. Pattern samples readable. RC3 session opened with playback and
+markers. Outside focus and covering windows rejected. Synthetic drag, wheels,
+side buttons and queue verified. Empty guide, MP4 playback and 2 s seek.
+Vector tools, note/category/position/arrow persistence, marker navigation,
+compact editor and scrolling in a reduced area. Summary and PNG profiles,
+restoring clips without enabling full video, terminal warning navigation and
+trace removal. Private range persisted and protected editor reopened. Image
+ZIP excluded MP4 and omitted markers. Native ZIP with SRT, exclusions and a
+last-millisecond marker checked with audio both enabled and disabled.
+
+Windows --preview | PASS
+Separate windows and displays. Three visible thumbnails before selection.
+Actual PNG downscaling. Only visible rows retained thumbnails on scroll.
+Toggle, title search, DWM preview, release, resume and no display fallback.
+Switching groups did not select a source. Disconnected screen, synthetic
+display thumbnail and refresh checked. Light and smooth profiles. Hidden
+window released previews. Short AI summary with errors, copy by ID, checklist
+by ID and rejection of three images under a two-image limit.
+
+Windows --workflow | PASS
+Immediate stop skipped empty playback. Panel audio state and overlay bounds
+checked. Stops via panel, shortcut, drawing and source closure opened review.
+Minimize preserved source. Restore and resize tested. Timed trial 6,099 ms.
+Four recordings and one trial completed. Four sessions saved. Visible edges
+59..282 against expected 59..285. Resized coordinates correct, no sound or loss.
+
+Windows --light | PASS
+At 5,004 ms: 76 callbacks, 196 MiB. Offset 931 ms.
+MP4 640x360, 6,933 ms, 91 callbacks, 0 lost, CPU 2.53%.
+104 decoded frames, initial offset +32 ms, final offset +29 ms.
+
+Windows --capture | PASS
+At 5,011 ms: 149 callbacks, 255 MiB. Offset 995 ms.
+MP4 640x360, 31,000 ms, 899 callbacks, 0 lost, CPU 1.45%.
+Clip callbacks and PNG corners (12,12), (12,348), (628,12), (628,348) verified.
+Cancellation preserved the session and previous ZIP.
+930 decoded frames, initial offset -17 ms, final offset +27 ms.
+
+Combined synthetic traces | PASS
+Text 574 bytes in 29 ms. Clips 126,987 bytes in 451 ms.
+0.1.0 compatibility, concurrent Chrome and terminal traces.

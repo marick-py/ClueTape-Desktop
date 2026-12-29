@@ -1,12 +1,12 @@
-## Problema e risultato
+## Problem and outcome
 
-Collega l’issue con `Closes #numero` quando la modifica la risolve. Riassumi quale comportamento cambia per chi usa OrmaLoop.
+Use `Closes #number` when the change resolves an issue. Explain how the user experience changes.
 
-## Come verificarlo
+## How to verify
 
-Indica passaggi, esito e limiti delle prove. Per l’interfaccia includi scala e utilizzo da tastiera. Per cattura ed export confronta le misure prima e dopo sullo stesso campione.
+Include steps, results and limitations. For UI changes, cover display scaling and keyboard navigation. For capture or export, compare the same sample before and after the change.
 
-- [ ] Ho eseguito i controlli pertinenti e riportato quelli ancora da fare.
-- [ ] Ho verificato la compatibilità con le sessioni esistenti o descritto la migrazione.
-- [ ] Ho aggiornato guide e note quando l’uso cambia.
-- [ ] Ho controllato il diff e gli allegati per evitare dati privati, tracce reali e credenziali.
+- [ ] I ran relevant checks and identified any remaining tests.
+- [ ] I verified compatibility with existing sessions or documented the migration.
+- [ ] I updated guides and release notes where behavior changed.
+- [ ] I checked the diff and attachments for private data, real traces and credentials.

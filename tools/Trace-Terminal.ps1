@@ -1,5 +1,5 @@
 #requires -Version 7.3
-# Esempio: node server.js 2>&1 | .\tools\Traccia-Terminale.ps1
+# Example: node server.js 2>&1 | .\tools\Trace-Terminal.ps1
 [CmdletBinding()]
 param(
     [Parameter(ValueFromPipeline=$true)][AllowEmptyString()][AllowNull()][object]$Line,
@@ -9,13 +9,13 @@ begin {
     $writer = $null
     $ErrorActionPreference = 'Stop'
     $file = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
-    if ([IO.Path]::GetExtension($file) -ne '.jsonl') { throw 'Usa un nuovo file .jsonl.' }
+    if ([IO.Path]::GetExtension($file) -ne '.jsonl') { throw 'Use a new .jsonl file.' }
     $writer = [IO.StreamWriter]::new([IO.File]::Open($file, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::Read), [Text.UTF8Encoding]::new($false), 16384)
     $writer.WriteLine('{"format":"reviewkit-terminal/1"}')
     $writer.Flush()
     $flush = [Diagnostics.Stopwatch]::StartNew()
     $missed = 0
-    Write-Host "Traccia locale attiva in $file (solo ora e livello)"
+    Write-Host "Tracing locally to $file (timestamps and severity only)"
     $count = 0
 }
 process {
@@ -30,7 +30,7 @@ process {
             $flush.Restart()
         }
         $count++
-        if ($count -eq 20000) { Write-Warning 'Limite di 20.000 eventi raggiunto. Traccia ferma.' }
+        if ($count -eq 20000) { Write-Warning 'Reached 20,000 events. Trace collection stopped.' }
     }
     elseif ($null -ne $Line) { $missed++ }
     $Line

@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Aiuto, idee e domande
+  - name: Help, ideas and questions
     url: https://github.com/marick-py/OrmaLoop-Desktop/discussions
-    about: Confrontati con la community anche se non sai ancora riprodurre un problema.
-  - name: Segnalazione di sicurezza riservata
+    about: Talk to the community even if you have no reproduction steps yet.
+  - name: Private security report
     url: https://github.com/marick-py/OrmaLoop-Desktop/security/policy
-    about: Per una vulnerabilità segui la procedura privata, senza aprire un’issue.
+    about: Follow the private reporting process for vulnerabilities.

@@ -11,7 +11,7 @@ if ($DeviceVideo) {
     New-Item -ItemType Directory -Force -Path $out | Out-Null
     $path = Join-Path $out ('Device-' + [guid]::NewGuid().ToString('N') + '.mp4')
     $parameters += "--record=$path"
-    Write-Output "Video aggiuntivo del telefono: $path"
+    Write-Output "Additional device video: $path"
 }
 & $tool @parameters
 exit $LASTEXITCODE

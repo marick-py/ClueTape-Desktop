@@ -1,61 +1,61 @@
-name: Segnala un problema
-description: Qualcosa si blocca, manca o si comporta diversamente dal previsto.
+name: Report a bug
+description: Something crashes, goes missing or behaves differently than expected.
 title: "[Bug] "
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Puoi scrivere in italiano o in inglese. La segnalazione è pubblica.
-        Usa il filmato di test o un'app dimostrativa. Evita registrazioni personali, token, indirizzi interni, file di sessione e log completi.
+        This issue will be public. Please use English and synthetic examples.
+        Keep personal recordings, credentials, internal URLs, session files and full logs private.
   - type: input
     id: version
     attributes:
-      label: Versione di OrmaLoop e Windows
+      label: OrmaLoop version, Windows version and display scale
       placeholder: "1.0.0-rc.4 · Windows 11 x64 · 150%"
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
-      label: Dove succede?
+      label: Where did this happen?
       options:
-        - Avvio o menu Start
-        - Scelta della sorgente
-        - Registrazione o audio
-        - Annotazioni e revisione
-        - Integrazioni o tracce
-        - Sintesi AI ed esportazione
-        - Altro
+        - Startup or Start menu
+        - Source selection
+        - Recording or audio
+        - Annotations and review
+        - Integrations or traces
+        - AI summary and export
+        - Other
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Passaggi per riprodurlo
+      label: Steps to reproduce
       placeholder: |
-        1. Apro la guida con F1 e scelgo il video di prova.
-        2. Aggiungo un segno a 2 secondi.
+        1. Press F1 and load the sample video.
+        2. Add a marker at two seconds.
         3. …
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Risultato atteso
+      label: Expected result
     validations:
       required: true
   - type: textarea
     id: observed
     attributes:
-      label: Che cosa è successo? Quanto spesso?
-      description: Puoi trascrivere il solo messaggio di errore depurato.
+      label: What happened and how often?
+      description: Include a sanitized error message if relevant.
     validations:
       required: true
   - type: checkboxes
     id: privacy
     attributes:
-      label: Controllo prima della pubblicazione
+      label: Before you submit
       options:
-        - label: Ho rimosso informazioni personali e segreti, anche dagli eventuali allegati.
+        - label: I removed personal data and secrets from this report and its attachments.
           required: true

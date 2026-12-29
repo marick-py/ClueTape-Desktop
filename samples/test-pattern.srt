@@ -1,7 +1,7 @@
 1
 00:00:00,300 --> 00:00:02,100
-Esempio sintetico. Il contatore indica il numero del fotogramma.
+Synthetic sample. The counter shows the frame number.
 
 2
 00:00:02,650 --> 00:00:04,650
-Esempio di nota. Verificare che il numero resti leggibile.
+Sample note. Check that the number stays readable.
