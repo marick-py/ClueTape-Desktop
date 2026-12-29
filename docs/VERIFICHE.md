@@ -16,7 +16,7 @@ L’app ora ha un’icona integrata e un collegamento personale facoltativo per 
 | --- | --- |
 | Consegna iniziale 0.1.0 | Hash verificati, controllo nativo PASS, 40 controlli .NET e FFmpeg, modulo web superato. Confermati i due ZIP e la freccia sul campione. |
 | Build della candidata | Restore bloccato della soluzione, Release senza errori o avvisi, **46 controlli su 46** di cui 38 sul dominio e 8 multimediali, test Node superato. Pubblicazione autonoma x64. |
-| Avvio e diagnostica | Finestra iniziale reattiva e chiusura normale. Verifica.cmd e controllo della pubblicazione PASS. Caricati libreria nativa e componenti multimediali. Enumerati due ingressi senza aprire flussi. |
+| Avvio e diagnostica | Collegamento personale confermato da Get-StartApps. Avvio dal collegamento, finestra iniziale reattiva e chiusura con codice 0. Verifica.cmd e controllo della pubblicazione PASS. Caricati libreria nativa e componenti multimediali. Enumerati due ingressi senza aprire flussi. |
 | Export nativo | Campione H.264 640×360 a 30 fps, durata 5 s. Due clip da 2,000 s con video H.264. Prima traccia AAC da 2,005 s, seconda clip senza audio. Immagine 640×360 con freccia confermata anche visivamente. |
 | Audio sintetico | Un tono a 850 Hz aggiunto a una copia del campione ha prodotto un segnale misurabile nella clip con audio, livello medio −24,1 dB e picco −20,8 dB. Nessuna traccia audio nell’altra. Nessun ascolto umano. |
 | Editor WPF | Copia del campione, lettura, seek a 2 s, nota italiana su due righe, categoria, freccia e riquadro, annullamento tratto, spostamento a 2,050 s, riapertura, SRT e contesto. Due ZIP con nota privata esclusa e segno all’ultimo ms. Provata anche la finestra ridotta a 910×470 unità logiche. |

@@ -1,4 +1,87 @@
 ReviewKit Desktop 1.0.0-rc.2 | Windows x64 | 29 dicembre 2026
+Build Release con ripristino bloccato, FFmpeg e controllo nativo
+
+    Avvisi: 0
+    Errori: 0
+PASS  01  ordine, selezione, associazione del segno
+PASS  02  taglio iniziale
+PASS  03  taglio finale
+PASS  04  intervalli semiaperti
+PASS  05  orari oltre un'ora
+PASS  06  monitor con origine negativa
+PASS  07  punti esterni scartati
+PASS  08  coordinate e valori non validi
+PASS  09  intervallo non valido
+PASS  10  nessun segno
+PASS  11  bande orizzontali e verticali
+PASS  12  centro e proporzioni invariate
+PASS  13  segno oltre la durata reale
+PASS  14  SRT sovrapposto, multilinea e UTF-8 BOM
+PASS  15  SRT non valido
+PASS  16  persistenza atomica e forme
+PASS  17  nessun temporaneo dopo il salvataggio
+PASS  18  web · orologio e blocco testo libero
+PASS  19  web · rifiuto etichette con a capo finale
+PASS  20  archivio selettivo e file previsti
+PASS  21  nessun percorso della macchina
+PASS  22  eventi web ribasati sulla clip
+PASS  23  metriche callback per clip
+PASS  24  sottotitoli nella clip corretta
+PASS  25  filtri eventi e tempo relativo
+PASS  26  esclusione campi, note ed eventi
+PASS  27  note italiane leggibili
+PASS  28  master vietato con note escluse
+PASS  29  master vietato con audio escluso
+PASS  30  master esplicito, eventi disattivati
+PASS  31  eventi in segmenti sovrapposti
+PASS  32  errore del renderer propagato
+PASS  33  annullamento prima di pubblicare
+PASS  34  rollback e registrazione intatta
+PASS  35  concorrenza, backpressure e conteggio perdite
+PASS  36  sessione schema 1 senza offset
+PASS  37  offset applicato una sola volta, log originale integro
+PASS  38  offset negativo respinto
+PASS  39  MP4 R001 · audio=True · durata verificata
+PASS  40  PNG valido anche a fine video
+PASS  41  MP4 R002 · audio=True · durata verificata
+PASS  42  PNG valido anche a fine video
+PASS  43  MP4 R001 · audio=False · durata verificata
+PASS  44  PNG valido anche a fine video
+PASS  45  MP4 R002 · audio=False · durata verificata
+PASS  46  PNG valido anche a fine video
+OK · 46 verifiche
+PASS · etichette, durata, stato HTTP, rimozione listener e assenza di testo libero
+ReviewKit 1.0.0-rc.2+37c413bd99ba912811bb921845243187ac87d718 | 2026-12-29T19:17:01.4221559+00:00
+OK · ScreenRecorderLib 7.0.1.0 · x64
+OK · microfoni enumerati: 2
+OK · lettura MP4 640x360 · 5000 ms
+OK · export nativo · audio richiesto=True
+OK · export nativo · audio richiesto=False
+PASS
+
+Avvio dal collegamento personale di Start
+OK · Presenza in Get-StartApps, finestra iniziale reattiva e uscita con codice 0
+
+Editor Windows sul campione sintetico
+OK · Avvio senza sorgente e audio disattivato
+OK · Monitor assente respinto
+OK · Nessun ripiego automatico sul microfono predefinito
+OK · Audio disattivato
+OK · Configurazione indicatore microfono senza aprire il flusso
+OK · microfono assente respinto
+OK · Rifiuto focus esterno e finestra sovrapposta
+OK · Mouse sintetico, trascinamento, rotelle, tasti laterali e coda
+OK · Guida iniziale senza segni
+OK · Riproduzione MP4
+OK · Seek 2 s
+OK · Strumenti vettoriali
+OK · Riapertura con nota, categoria, posizione e freccia
+OK · Salto diretto dal segno sulla barra del tempo
+OK · Editor compatto
+OK · Area logica ridotta con scorrimento
+OK · ZIP nativo con SRT, esclusioni, ultimo ms, audio=True
+OK · ZIP nativo con SRT, esclusioni, ultimo ms, audio=False
+PASS
 
 Cattura di prova e controlli WPF, sola finestra sintetica senza audio
 OK · Finestra sintetica
@@ -34,7 +117,8 @@ Bordi visibili 59..282, previsti 59,0..285,0
 OK · Coordinate dopo ridimensionamento
 PASS
 
-RK-20261229-201426-253b6e65 Bounds { Left = 0, Top = 0, Width = 640, Height = 360, Valid = True } 30 fps HW=False 30s dpi=96
+Cattura e verifica di sincronizzazione
+Bounds { Left = 0, Top = 0, Width = 640, Height = 360, Valid = True } 30 fps HW=False 30s dpi=96
 5001 ms · 150 callback · 250 MiB
 Stop a 30008 ms
 Offset 992 ms
@@ -46,3 +130,4 @@ OK · Angolo 628, 12 nel PNG
 OK · Angolo 628, 348 nel PNG
 OK · Annullamento in corso, sessione e ZIP precedente conservati
 PASS
+930 fotogrammi · scarto iniziale -2 ms · finale -5 ms
