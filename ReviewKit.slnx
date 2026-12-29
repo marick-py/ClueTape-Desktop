@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReviewKit.Core/ReviewKit.Core.csproj" />
+    <Project Path="src/ReviewKit.Desktop/ReviewKit.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReviewKit.Tests/ReviewKit.Tests.csproj" />
+    <Project Path="tests/ReviewKit.WindowsTests/ReviewKit.WindowsTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,30 @@
+REVIEWKIT   /   V1 candidata 1.0.0-rc.2   /   Windows x64
+
+1. Estrai tutta la cartella in un percorso locale corto, ad esempio D:\Dev\ReviewKit.
+2. Avvia Verifica.cmd. Verifica le librerie e prova l'export con il filmato di test.
+   Non registra né schermo né voce. Il risultato atteso è PASS.
+3. Per ritrovarla in Start, apri "Aggiungi a Start.cmd" una volta.
+   Poi premi il tasto Windows, scrivi ReviewKit e premi Invio.
+   Puoi anche usare Avvia.cmd oppure portable\ReviewKit.exe.
+4. Scegli una finestra di prova e lascia 30 fps con encoder hardware.
+   Per parlare spunta "Registra il microfono" e scegli il dispositivo.
+   Avvia la registrazione, controlla il pannello e aspetta il contatore.
+5. Con Ctrl+Alt+1 segnala un bug. Con Ctrl+Alt+A trascina una freccia.
+   Parla mentre usi l'app. Termina con Ctrl+Alt+S o con Stop nel pannello.
+6. Rivedi le note, scegli i secondi intorno a ogni segno ed esporta.
+   Nella cartella aperta trovi review.zip e i file singoli. Verificali prima di inviarli.
+
+Runtime .NET incluso. Su Windows serve il runtime Microsoft Visual C++ x64.
+Il programma non è firmato. Puoi compilarlo dai sorgenti con .NET 10.
+Cattura di prova e montaggio verificati su Windows con dati sintetici.
+La voce e il mix restano da provare. Prima di una registrazione importante
+fai 30 secondi di prova e riascolta il file. Dettagli in docs\VERIFICHE.md.
+
+PER CODEX O CLAUDE CODE
+Apri la cartella estratta come progetto e usa questo messaggio.
+
+Leggi HANDOFF.md, README.md e docs/COLLAUDO.md. Parti dal controllo Windows sul
+campione, ricompila i sorgenti e risolvi i problemi riproducibili. Fai una verifica
+alla volta e annota ambiente, prove, log e modifiche. Non consultare registrazioni
+personali. Per le prove di cattura usa solo una finestra di test e concorda con me
+la registrazione del microfono. Consegna un nuovo pacchetto con i sorgenti.

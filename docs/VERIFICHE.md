@@ -1,0 +1,68 @@
+# ReviewKit Desktop · Collaudo Windows della V1
+
+**29 dicembre 2026 · 1.0.0-rc.2 · Windows x64**
+
+La candidata è utilizzabile per acquisire una finestra, annotare, riaprire la sessione ed esportare clip e immagini. Per iniziare usa **Avvia.cmd**, scegli una finestra e lascia **30 fps con encoder hardware**. Microfono e audio del PC partono spenti. Prima di affidarle un commento importante, attiva il microfono scelto, registra 30 secondi e riascolta sia l’originale sia la clip. La prova vocale resta il principale controllo aperto per dichiarare stabile la V1.
+
+L’ambiente di prova comprende Windows 11 x64 build 26200, scala 100%, RTX 4070 SUPER con driver 621.47, SDK .NET 10.0.405, runtime .NET e Windows Desktop 10.0.16, ScreenRecorderLib 7.0.1 e FFmpeg/ffprobe 9.0.1. Solo contenuti sintetici locali. Nessuna sessione personale aperta, nessuna acquisizione del microfono, dell’uscita audio del PC o dell’intero monitor.
+
+## Novità della seconda candidata
+
+L’app ora ha un’icona integrata e un collegamento personale facoltativo per Start. I controlli Video e Audio sono separati, il pulsante di avvio rimane visibile, la barra del tempo ha segni selezionabili e il pannello offre comandi testuali. Le prove lunghe e le misure 1440p sono state eseguite durante lo sviluppo della prima candidata. Il percorso di acquisizione, l’encoder e l’allineamento sono invariati nella seconda. I controlli di compilazione, interfaccia e acquisizione breve sono specifici della nuova versione.
+
+## Risultati
+
+| Prova | Esito ed evidenza |
+| --- | --- |
+| Consegna iniziale 0.1.0 | Hash verificati, controllo nativo PASS, 40 controlli .NET e FFmpeg, modulo web superato. Confermati i due ZIP e la freccia sul campione. |
+| Build della candidata | Restore bloccato della soluzione, Release senza errori o avvisi, **46 controlli su 46** di cui 38 sul dominio e 8 multimediali, test Node superato. Pubblicazione autonoma x64. |
+| Avvio e diagnostica | Finestra iniziale reattiva e chiusura normale. Verifica.cmd e controllo della pubblicazione PASS. Caricati libreria nativa e componenti multimediali. Enumerati due ingressi senza aprire flussi. |
+| Export nativo | Campione H.264 640×360 a 30 fps, durata 5 s. Due clip da 2,000 s con video H.264. Prima traccia AAC da 2,005 s, seconda clip senza audio. Immagine 640×360 con freccia confermata anche visivamente. |
+| Audio sintetico | Un tono a 850 Hz aggiunto a una copia del campione ha prodotto un segnale misurabile nella clip con audio, livello medio −24,1 dB e picco −20,8 dB. Nessuna traccia audio nell’altra. Nessun ascolto umano. |
+| Editor WPF | Copia del campione, lettura, seek a 2 s, nota italiana su due righe, categoria, freccia e riquadro, annullamento tratto, spostamento a 2,050 s, riapertura, SRT e contesto. Due ZIP con nota privata esclusa e segno all’ultimo ms. Provata anche la finestra ridotta a 910×470 unità logiche. |
+| Cattura WGC con audio spento | Prova di 30 s a 640×360 in software. Nell’ultima esecuzione 900 callback, 930 fotogrammi decodificati, 0 eventi rifiutati, scarto di −2 ms all'inizio e −5 ms alla fine. Verificati i quattro riferimenti verdi sul PNG. Annullamento durante la transcodifica con sessione riapribile, dimensione originale invariata e precedente ZIP conservato. |
+| Pannello e ciclo di vita | Stop prima del primo fotogramma e quattro acquisizioni consecutive. Stop dal pannello, WM_HOTKEY inviato alla sola finestra di test, stop durante il disegno, minimizzazione, ripristino, ridimensionamento e chiusura della sorgente. Revisione e segni salvati. Windows ha accettato l’esclusione del pannello. |
+| Input e riservatezza | Verificato il filtro con due handle WPF. Il decodificatore ha registrato 8.000 spostamenti sintetici e 8 eventi fra pulsanti e rotelle con 0 perdite. Verificati intervalli sovrapposti, esclusione dei campi di testo dai log e rifiuto dell’originale con audio spento o segni esclusi. |
+| Sessione precedente e web | Aperto il manifesto 0.1.0 con offset zero. Chrome 159 in profilo isolato ha generato due clic etichettati e un cambio pagina locale. La traccia, associata per orario alla sessione sintetica contemporanea, è comparsa solo nella seconda delle tre clip FFmpeg. Il browser non era la finestra registrata. |
+| Prove negative | DLL assente e campione assente in prove separate. Codice 1 e FAIL in entrambi i casi, categoria corretta e HRESULT 0x80070002. Un ID microfono inesistente è stato respinto prima dell’apertura. |
+
+I test WPF usano i controlli dell’app e chiamano direttamente alcuni gestori. La selezione file, i gesti fisici e il layout di tastiera richiedono ancora una prova manuale. I conteggi della suite portabile non includono i controlli WPF.
+
+## Sincronizzazione e stabilità
+
+Un avvio su finestra statica poteva inserire circa un secondo di nero prima della prima callback. In una registrazione di dieci minuti precedente alla correzione, il cambio di colore arrivava **987 ms** dopo il primo segno e **1.027 ms** dopo l’ultimo. Con contenuto animato sin dall’avvio, in prove brevi lo scarto scendeva sotto 10 ms. La durata del nero varia.
+
+La correzione stima il tratto iniziale dalla durata finale dell’MP4, dall’istante dello stop e dall’attesa prima della prima callback. Allinea segni, eventi e origine UTC senza riscrivere il filmato. Il nero iniziale può restare visibile. Il file privato può contenere il campo facoltativo `eventOffsetMs`. Le sessioni precedenti usano zero. Vedi [formato](FORMATO.md) e [architettura](ARCHITETTURA.md).
+
+Nella prova corretta di **10 minuti** a 30 fps hardware con attività intermittente, lo scarto è stato **61 ms all’inizio e 62 ms alla fine**. La differenza fra i due punti è 1 ms. Il filmato dura 600,968 s. Il processo ha occupato da 187 a 195 MiB nei campioni osservati. Sono state registrate 8.014 callback e decodificati 6.939 fotogrammi, con 0 eventi rifiutati. I tre riavvii successivi hanno mostrato scarti iniziale/finale di 23/28, 0/9 e 24/2 ms. Soglia adottata per ciascun punto, 150 ms. Le due prove lunghe avevano attività diverse. Misurano la sincronizzazione visiva del test, senza qualificare la deriva audio.
+
+## Misure a 2560×1440
+
+Quattro prove con una finestra sintetica di dimensioni fisiche verificate, più grande del desktop disponibile. Contatore attivo per 60 secondi dopo la prima callback, due cambi di colore, nessun audio. I filmati includono circa un secondo iniziale. Scarto positivo quando il cambio di colore compare dopo il segno.
+
+| Richiesta | MP4 decodificati | Callback | Pausa max tra callback | CPU | GPU Video Encode | Scarto inizio / fine |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 fps software | 1.830 | 1.796 | 244 ms | 2,52% | 0% | +22 / +40 ms |
+| 30 fps hardware | 1.830 | 1.797 | 64 ms | 0,92% | 13,3% | −6 / +24 ms |
+| 60 fps software | 3.597 | 2.695 | 167 ms | 3,72% | 0% | +23 / +39 ms |
+| 60 fps hardware | 3.479 | 3.542 | 49 ms | 1,24% | 29,1% | +20 / +7 ms |
+
+CPU del processo di prova inclusa la scena WPF, normalizzata sul numero di processori logici. GPU media del motore Video Encode del processo, 12–13 campioni per configurazione. NVIDIA ha riportato sessioni H.264 sul PID del test hardware. Il nome interno del trasformatore Media Foundation non è stato rilevato. Le prove hanno condiviso la macchina con altri test. Il numero di immagini dell’app, le callback del registratore e i fotogrammi decodificati sono misure distinte. Sui 60 fps la frequenza effettiva non è garantita, specialmente con scene statiche.
+
+## Problemi riprodotti e correzioni
+
+- **Stop immediato.** La libreria poteva completare senza errori con un MP4 da zero byte. Ora la sessione resta disponibile e il pannello segnala l’assenza di fotogrammi senza tentare la riproduzione.
+- **Cambio di proporzioni.** Ingrandendo in larghezza una finestra, le bande nere alteravano le coordinate. La trasformazione è condivisa da mouse e disegno. Su 344 righe, il contenuto è stato osservato fra le righe 59 e 282 comprese, contro l’intervallo previsto da 59 a 285 escluso. Scarto massimo 2 pixel.
+- **Microfono.** La libreria lasciava disattivata l’anteprima dei pacchetti audio. Ora il pannello esplicita la sorgente, abilita i dati di livello quando richiesti e segnala a fine acquisizione una traccia assente o un mix senza segnale rilevato. Un ingresso mancante non viene sostituito automaticamente.
+- **Risoluzione e input.** La prima finestra di prova 1440p era stata limitata da Windows a 1940×1100. La prova è stata interrotta e ripetuta con dimensioni verificate, senza modificare il desktop. L’editor ora scorre sulle aree ridotte. Il log esclude anche finestre sovrapposte al target.
+- **Pubblicazione.** La prima prova di pubblicazione bloccata restituiva NU1004 perché il parametro globale di piattaforma cambiava il ripristino di Core. Lo script usa ora il target x64 già dichiarato da Desktop. La pubblicazione pulita è riuscita.
+
+## Prove ancora aperte
+
+1. **Voce e mix**, solo con consenso. Scegliere il microfono, parlare all’inizio e alla fine, verificare livello e ascoltare originale e clip. Ripetere con il mix solo se richiesto. Un segnale nel mix può provenire interamente dal PC.
+2. **Interazione fisica.** Provare scorciatoie, drag, rotelle, cambio di focus, frequenza di polling reale, passaggio fra monitor e DPI al 150%. La prova a finestra ridotta non modifica la scala di Windows.
+3. **Integrazioni facoltative.** Verificare su una build di sviluppo del sito e su telefono autorizzato con scrcpy. Nessuna modifica a progetti esterni e nessun accesso al telefono.
+
+La precisione dei PNG dipende anche da MediaComposition. Sul campione il segno a 2,000 s ha prodotto l’immagine a 1,933 s. Per un evento molto breve controllare la clip ed eventualmente regolare il segno di 50 ms.
+
+[Comandi di collaudo](COLLAUDO.md) · [Esiti dei controlli](risultati.txt) · [Guida iniziale](../README.md)

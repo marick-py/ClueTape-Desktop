@@ -1,0 +1,48 @@
+ReviewKit Desktop 1.0.0-rc.2 | Windows x64 | 29 dicembre 2026
+
+Cattura di prova e controlli WPF, sola finestra sintetica senza audio
+OK · Finestra sintetica
+OK · Stop immediato senza aprire un file vuoto
+OK · Finestra sintetica
+Pannello escluso=True ·
+OK · Stato audio sul pannello
+OK · Bordi overlay e target
+OK · Stop via pannello e revisione
+OK · Finestra sintetica
+Pannello escluso=True ·
+OK · Stato audio sul pannello
+OK · Bordi overlay e target
+OK · Stop via scorciatoia e revisione
+OK · Finestra sintetica
+Pannello escluso=True ·
+OK · Stato audio sul pannello
+OK · Bordi overlay e target
+OK · Stop via disegno e revisione
+OK · Finestra sintetica
+Pannello escluso=True ·
+OK · Stato audio sul pannello
+OK · Bordi overlay e target
+OK · Finestra minimizzata senza cambio sorgente
+OK · Ripristino e ridimensionamento
+OK · Stop via chiusura e revisione
+OK · Quattro registrazioni completate
+OK · Sessione salvata
+OK · Sessione salvata
+OK · Sessione salvata
+OK · Sessione salvata
+Bordi visibili 59..282, previsti 59,0..285,0
+OK · Coordinate dopo ridimensionamento
+PASS
+
+RK-20261229-201426-253b6e65 Bounds { Left = 0, Top = 0, Width = 640, Height = 360, Valid = True } 30 fps HW=False 30s dpi=96
+5001 ms · 150 callback · 250 MiB
+Stop a 30008 ms
+Offset 992 ms
+MP4 640x360 31000ms · 900 callback · persi 0 · CPU 1,26%
+OK · Clip con callback
+OK · Angolo 12, 12 nel PNG
+OK · Angolo 12, 348 nel PNG
+OK · Angolo 628, 12 nel PNG
+OK · Angolo 628, 348 nel PNG
+OK · Annullamento in corso, sessione e ZIP precedente conservati
+PASS
