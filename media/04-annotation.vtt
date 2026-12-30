@@ -1,0 +1,20 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.250
+Find the moment when saving fails.
+
+00:00:02.250 --> 00:00:04.750
+Pause on the error. Add a marker with M.
+
+00:00:04.750 --> 00:00:08.583
+Describe what actually happened.
+
+00:00:08.583 --> 00:00:12.416
+Add the expected result so someone else can test it.
+
+00:00:12.416 --> 00:00:14.833
+Select Arrow and drag toward the error message.
+
+00:00:14.833 --> 00:00:17.916
+Export the annotated PNG. The original video stays untouched.
+

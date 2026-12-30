@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.416
+Open Traces and choose a PowerShell command that emits plain text.
+
+00:00:03.416 --> 00:00:06.500
+Start with errors only and cap the number of events.
+
+00:00:06.500 --> 00:00:10.083
+To include warnings, change the filter. Append the suffix to your test command.
+
+00:00:10.083 --> 00:00:13.083
+Attach the matching JSONL file. This example uses synthetic events.
+
+00:00:13.083 --> 00:00:16.583
+Check the overlap. Only adjust timing when you have a known reference.
+
+00:00:16.583 --> 00:00:19.750
+Search for error and choose Go to event.
+
+00:00:19.750 --> 00:00:22.833
+The playhead moves to the approximate time of the error.
+
+00:00:22.833 --> 00:00:26.500
+Review the event time and severity. Raw terminal lines stay out of the report.
+

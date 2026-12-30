@@ -1,0 +1,20 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.333
+Protect a time range when a recording includes a sensitive moment.
+
+00:00:03.333 --> 00:00:05.916
+Choose Private ranges and check both boundaries.
+
+00:00:05.916 --> 00:00:09.250
+Here the range covers the failed save and leaves two markers outside.
+
+00:00:09.250 --> 00:00:13.083
+Protect range saves the rule. Older exports and the original stay intact.
+
+00:00:13.083 --> 00:00:16.500
+Reopen the review. Only text from outside the interval can be exported.
+
+00:00:16.500 --> 00:00:19.916
+Review the remaining notes. This test ZIP contains only REVIEW.md.
+

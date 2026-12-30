@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.416
+Open Traces and choose the web module for your development page.
+
+00:00:03.416 --> 00:00:06.500
+Collect actions and errors. Set a small event limit.
+
+00:00:06.500 --> 00:00:10.083
+Use the snippet in development. Download the trace before reloading.
+
+00:00:10.083 --> 00:00:13.083
+After recording, attach the saved web JSON to the matching review.
+
+00:00:13.083 --> 00:00:16.583
+Check the overlap. Only adjust timing when you have a known reference.
+
+00:00:16.583 --> 00:00:19.750
+Search for HTTP 500 and choose Go to event.
+
+00:00:19.750 --> 00:00:22.833
+The playhead moves to the start of the failed request.
+
+00:00:22.833 --> 00:00:26.500
+R002 includes the HTTP status and timing without a request body.
+

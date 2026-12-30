@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Select the failed save in Review and open AI preview.
+
+00:00:03.000 --> 00:00:06.333
+Start with a short summary. The default copy limit is 2,000 characters.
+
+00:00:06.333 --> 00:00:09.416
+Narrow the text to R002. Other markers remain in the local session.
+
+00:00:09.416 --> 00:00:13.083
+Choose Ticket to package the observed and expected results.
+
+00:00:13.083 --> 00:00:16.583
+Switch to Checklist for repeatable steps. This only changes copied text.
+
+00:00:16.583 --> 00:00:19.916
+In Codex and Claude, choose Only R002 to keep the handoff focused.
+
+00:00:19.916 --> 00:00:23.000
+Find the phrase you want to hide. All included restores the other markers.
+
+00:00:23.000 --> 00:00:26.333
+Hide text removes that phrase from the handoff and blocks media.
+
