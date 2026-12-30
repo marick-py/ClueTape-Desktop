@@ -587,12 +587,14 @@ internal static partial class Program
         await WaitUntil(() => agent.Create.IsEnabled && agent.Totals.Text.Contains("2 PNG"));
         await Task.Delay(150);
         Render(agent,"agent");
-        agent.Pages.SelectedItem = "R002.md";
+        Check(agent.Pages.Items.Contains("START-HERE.md") && agent.Pages.Items.Contains("timeline.json"),
+            "Smart package metadata in the preview");
+        agent.Pages.SelectedItem = "observations/R002.md";
         Check(agent.Body.Text.Contains("click Save") && agent.Body.Text.Contains("R002.png"), "Details include context preceding the error");
         agent.Query.Text = "click Save";
         agent.Pages.SelectedIndex = 0;
         Click(agent, "Find");
-        Check(agent.Pages.SelectedItem?.ToString() == "R002.md" && agent.Body.SelectedText == "click Save", "Search across preview pages");
+        Check(agent.Pages.SelectedItem?.ToString() == "observations/R002.md" && agent.Body.SelectedText == "click Save", "Search across preview pages");
         agent.Query.Clear();
         agent.Width = 750; agent.Height = 500;
         await Task.Delay(250);
@@ -621,7 +623,9 @@ internal static partial class Program
         using (var zip = System.IO.Compression.ZipFile.OpenRead(files[0]!))
         {
             using var index = new StreamReader(zip.GetEntry("REVIEW.md")!.Open());
-            Check(recipient.Page.Text == index.ReadToEnd() && recipient.Files.Items.Count == zip.Entries.Count &&
+            Check(zip.GetEntry("observations/R002.md") != null && zip.GetEntry("timeline.json") != null &&
+                zip.GetEntry("START-HERE.md") != null && share.Request.Text.Contains("START-HERE.md") &&
+                recipient.Page.Text == index.ReadToEnd() && recipient.Files.Items.Count == zip.Entries.Count &&
                 recipient.Contents.Text.Contains("no video or audio"), "Recipient sees exact archived index and file count");
         }
         recipient.Close();

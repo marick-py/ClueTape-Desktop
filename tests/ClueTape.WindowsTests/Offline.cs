@@ -156,16 +156,22 @@ internal static partial class Program
         Layout(agent,"one",1024,750);
         Check(agent.Create.Style == agent.FindResource("Action") && agent.Body.Text.Contains("R002.md") &&
             !agent.Body.Text.Contains("R001.md"), "Narrow to a single ID and offer the folder for images");
-        agent.Pages.SelectedItem = "R002.md";
+        Check(agent.Smart.IsChecked == true && agent.Pages.Items.Contains("START-HERE.md") &&
+            agent.Pages.Items.Contains("timeline.json"), "Smart metadata visible before publication");
+        agent.Pages.SelectedItem = "observations/R002.md";
         agent.Level.SelectedIndex = 2;
         await WaitUntil(() => agent.Create.IsEnabled);
-        Check(agent.Pages.SelectedItem as string == "R002.md" && agent.Bytes.Text.StartsWith("Page "),
+        Check(agent.Pages.SelectedItem as string == "observations/R002.md" && agent.Bytes.Text.StartsWith("Page "),
             "Changing detail keeps the same card with its own byte count");
         agent.Media.SelectedIndex = 0;
         await WaitUntil(() => agent.Create.IsEnabled);
         agent.Pages.SelectedIndex = 0;
         Check(agent.Bytes.Text.Contains($"{2000:N0}"),
             "Chat shows the smaller active limit");
+        agent.Smart.IsChecked=false;
+        agent.Smart.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        await WaitUntil(() => agent.Create.IsEnabled && agent.Pages.Items.Contains("R002.md"));
+        Check(!agent.Pages.Items.Contains("timeline.json"), "Flat handoff keeps the original card names");
         Click(agent,"All included");
         await WaitUntil(() => agent.Create.IsEnabled && agent.Scope.SelectedIndex == 0);
         Check(info.Markers.All(m => m.Include), "One-marker shortcut preserves selection on return");
@@ -178,10 +184,13 @@ internal static partial class Program
         Layout(picker, "picker-chosen", 626,526);
         Check(picker.Selected.SequenceEqual(new[]{"R001","R003"}) && picker.Options.SelectedItems.Count == 2,
             "Filtering preserves choices outside the visible subset");
+        agent.Smart.IsChecked=true;
+        agent.Smart.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        await WaitUntil(() => agent.Create.IsEnabled || agent.Message.Text.Contains("Limit exceeded"));
         agent.ApplyScope(picker.Selected);
         await WaitUntil(() => agent.Create.IsEnabled && agent.Scope.SelectedIndex > 3);
         Layout(agent, "subset", 724,445);
-        Check(agent.Pages.Items.Contains("R003.md") && !agent.Pages.Items.Contains("R002.md") && !agent.Body.Text.Contains("HTTP 500")
+        Check(agent.Pages.Items.Contains("observations/R003.md") && !agent.Pages.Items.Contains("observations/R002.md") && !agent.Body.Text.Contains("HTTP 500")
             && info.Markers.All(m => m.Include), "Subset never reassigns overlapping diagnostics or modifies original markers");
         picker.Kind.SelectedIndex = 1;
         Click(picker,"Select shown");
