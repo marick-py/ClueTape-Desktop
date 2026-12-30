@@ -4,6 +4,18 @@
 
 ClueTape records a single window or display, or works with an existing MP4. Mark the moments worth reviewing, describe the expected result and choose how much evidence to share. All of these steps run on your PC.
 
+## Choose your first task
+
+| Goal | Short walkthrough | What you should see |
+| --- | --- | --- |
+| Learn the editor | [Try the built-in sample](https://marick-py.github.io/ClueTape-Desktop/#first-review) | Your first marker in the list. No desktop recording is needed. |
+| Record one window | [Select a source](https://marick-py.github.io/ClueTape-Desktop/#source) and [run a test](https://marick-py.github.io/ClueTape-Desktop/#test-capture) | Only the intended window appears on playback. |
+| Show a bug | [Draw an arrow](https://marick-py.github.io/ClueTape-Desktop/#annotation) and [write a ticket](https://marick-py.github.io/ClueTape-Desktop/#ticket) | The observed and expected results are visible together. |
+| Investigate a request | [Find a web error](https://marick-py.github.io/ClueTape-Desktop/#web) or [attach a terminal trace](https://marick-py.github.io/ClueTape-Desktop/#terminal) | You can jump to an event at its estimated time. |
+| Send a small report | [Check limits](https://marick-py.github.io/ClueTape-Desktop/#limits) and [review privacy](https://marick-py.github.io/ClueTape-Desktop/#privacy) | You can tell which evidence will be included. |
+
+[All demonstrations and transcripts](DEMO.md) · [Assistant guide](CODEX-CLAUDE.md) · [Questions](https://github.com/marick-py/ClueTape-Desktop/discussions)
+
 ## Install and start
 
 1. Download the Windows x64 ZIP from [Releases](https://github.com/marick-py/ClueTape-Desktop/releases). Extract the entire folder to its final location. The automatic *Source code* downloads require compilation.

@@ -6,7 +6,7 @@
 
 Help people review websites, desktop applications and mirrored Android devices while using them. A shortcut marks an issue or suggested change. A recipient should be able to reproduce the problem and check a fix without watching an entire session. Start with the smallest useful report. Preserve the option to add a screenshot, clip or trace deliberately.
 
-English is the primary language for the app, generated reports, accessibility labels, documentation and GitHub. Film Detective is the official logo. Keep the executable, shortcut and README icon consistent. The [demo gallery](docs/DEMO.md) contains placeholders until the interface is ready for recording.
+English is the primary language for the app, generated reports, accessibility labels, documentation and GitHub. Film Detective is the official logo. Keep the executable, shortcut and README icon consistent. The [RC5 gallery](docs/DEMO.md) links to a standalone GitHub Pages site on the gh-pages branch. Keep raw recordings and personal data out of the repository. Check captions and links when replacing a walkthrough.
 
 ## Where to start
 
