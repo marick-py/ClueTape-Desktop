@@ -491,7 +491,11 @@ internal static partial class Program
         Check(!hud.Quiet.IsVisible, "Regular updates clear a slow recording warning");
         Check(!Session.SparseUpdates(1, 2000, 60) && !Session.SparseUpdates(60, 8000, 30)
             && Session.SparseUpdates(59, 8000, 30), "Rate check allows short tests and motionless intervals");
+        hud.Progress(37,3_000_000,2,900_000_000,1000,0,false);
+        Check(hud.SpaceWarning.IsVisible && hud.ProgressLine.Text.Contains("37 updates") &&
+            hud.ProgressLine.Text.Contains("2 markers saved"), "Recording progress distinguishes data and warns without a dialog");
         hud.Saving();
+        Check(!hud.SpaceWarning.IsVisible && hud.Feedback.Text.Contains("released"),"Stop exposes shortcut release before save");
         hud.SlowSave(root, false);
         Check(hud.Recovery.IsVisible && !hud.Exit.IsVisible && !hud.Controls.IsVisible, "Slow save can be minimized");
         hud.SlowSave(root, true);
@@ -611,6 +615,16 @@ internal static partial class Program
         await WaitUntil(() => Open<ShareWindow>() != null);
         var share = Open<ShareWindow>()!;
         var files = share.Attachment().GetFileDropList();
+        _ = share.Dispatcher.InvokeAsync(()=>Click(share,"Preview ZIP"));
+        await WaitUntil(()=>Open<Recipient>() != null);
+        var recipient = Open<Recipient>()!;
+        using (var zip = System.IO.Compression.ZipFile.OpenRead(files[0]!))
+        {
+            using var index = new StreamReader(zip.GetEntry("REVIEW.md")!.Open());
+            Check(recipient.Page.Text == index.ReadToEnd() && recipient.Files.Items.Count == zip.Entries.Count &&
+                recipient.Contents.Text.Contains("no video or audio"), "Recipient sees exact archived index and file count");
+        }
+        recipient.Close();
         Check(files.Count == 1 && files[0]!.EndsWith("review.zip") && File.Exists(files[0]) &&
             share.Request.Text.Contains(Path.GetDirectoryName(files[0])!) && share.Request.Text.Contains("REVIEW.md"),
             "Only ZIP in attachments and handoff path in local instructions");

@@ -34,6 +34,13 @@ internal sealed class CaptureJob : IAsyncDisposable
         get;
     }
     internal Bounds OutputArea { get; private set; }
+    internal int SavedMarkers { get; private set; }
+    internal bool Released { get; private set; }
+    internal void SaveMarkers()
+    {
+        Disk.Save(Folder, Info);
+        SavedMarkers = Info.Markers.Count;
+    }
     public long Frames => Interlocked.Read(ref frames);
     public DateTimeOffset Anchor
     {
@@ -58,6 +65,7 @@ internal sealed class CaptureJob : IAsyncDisposable
         try
         {
             Info.PendingVideo = true;
+            Info.Fragmented = true;
             Disk.Save(Folder, Info);
             detail = info.Recording;
             if (detail != LogDetail.Markers)
@@ -88,7 +96,7 @@ internal sealed class CaptureJob : IAsyncDisposable
             Bitrate = (Info.VideoMbps == 0 ? (Info.TargetFps == 60 ? 18 : 10) : Info.VideoMbps) * 1_000_000,
             IsFixedFramerate = true,
             IsHardwareEncodingEnabled = Info.HardwareRequested,
-            IsFragmentedMp4Enabled = false,
+            IsFragmentedMp4Enabled = Info.Fragmented,
             IsMp4FastStartEnabled = false,
             Encoder = new H264VideoEncoder { BitrateMode = H264BitrateControlMode.CBR, EncoderProfile = H264Profile.Main }
         };
@@ -227,7 +235,7 @@ internal sealed class CaptureJob : IAsyncDisposable
         finally
         {
             Info.EventsLost = writer?.Lost ?? 0;
-            Disk.Save(Folder, Info);
+            SaveMarkers();
         }
     }
 
@@ -252,6 +260,7 @@ internal sealed class CaptureJob : IAsyncDisposable
                     r.OnRecordingComplete -= Complete;
                     r.OnRecordingFailed -= Failed;
                     await Task.Run(() => r.Dispose());
+                    Released = true;
                 }
             }
         }

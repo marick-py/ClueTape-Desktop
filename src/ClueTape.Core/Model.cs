@@ -72,6 +72,11 @@ public sealed class Session
     public int Schema { get; set; } = 1;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool PendingVideo { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Fragmented { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Recovered { get; set; }
+    [JsonIgnore] public bool CanRecoverVideo => PendingVideo && Fragmented && !Protected && Source != "import";
     [JsonIgnore] public bool NotesOnly => PendingVideo || Protected;
     // Never collapse markers from a truncated recording onto its last readable frame.
     public void VerifyDuration(long previous)
@@ -83,6 +88,21 @@ public sealed class Session
         PendingVideo = false;
     }
 
+    public Session PartialCopy(long durationMs)
+    {
+        Validate();
+        if (!CanRecoverVideo || durationMs <= EventOffsetMs)
+            throw new InvalidOperationException("This recording is unavailable for partial video recovery.");
+        var copy = new Session
+        {
+            StartUtc = StartUtc, DurationMs = durationMs, Source = Source, TargetFps = TargetFps,
+            FirstRead = FirstRead, VideoMbps = VideoMbps, HideCursor = HideCursor, Recovered = true,
+            EventOffsetMs = EventOffsetMs, LocalName = "Recovered · " + StartUtc.LocalDateTime.ToString("yyyy-MM-dd HH:mm"),
+            Markers = Markers.Where(m=>m.AtMs < durationMs).ToList()
+        };
+        copy.SetDetail(LogDetail.Markers);
+        return copy;
+    }
     // Read-only view for failed recordings. No media or external evidence is available.
     public Session SavedNotes()
     {
@@ -172,6 +192,9 @@ public sealed class Session
     [JsonIgnore] public bool FewUpdates => !NotesOnly && Source != "import" && FramesObserved > 0 &&
         SparseUpdates(FramesObserved, DurationMs - EventOffsetMs, TargetFps);
     internal const string UpdateWarning = "Few video updates. Check playback before inferring a missing response.";
+    // Nominal CBR with 128 kb/s AAC and 5% headroom for the container and events.
+    public static long MinutesLeft(long freeBytes, int reserveMb, int mbps, bool audio) =>
+        (long)(Math.Max(0, freeBytes - reserveMb * 1_000_000L) / ((mbps + (audio ? .128 : 0)) * 7_500_000 * 1.05));
     public long FramesObserved
     {
         get; set;

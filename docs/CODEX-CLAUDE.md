@@ -60,7 +60,15 @@ If the draft says **Few video updates**, check the original video before describ
 
 Identical PNG files share one copy in the handoff. Each marker keeps its own time and reference. Limits use the count **before** deduplication so oversized selections can be rejected without rendering. Overlapping clips can expose nearby speech and actions even when a neighboring marker is unchecked.
 
+### Compare the same area
+
+Draw a box, select one marker and choose **Before and after · first box**. Open the ID card. **Before** and **After** show the first box without its border, up to two seconds on each side inside your selected interval. The card includes both sample times. Identical images share a file. No clip or sound is included. This option requires a usable interval on both sides of the marker.
+
+Watch the change line as you adjust your selection. It compares UTF-8 bytes of the Markdown pages, planned PNG count and megapixels, and seconds of clips with the last valid preview. The text count excludes attachments and the standalone chat draft. It does not predict ZIP size or model charges.
+
 ## Share a folder or attach files
+
+Use **Preview ZIP** after creating the handoff. It lists exactly what is in the saved archive, including file sizes. Read pages and inspect PNGs directly. Selecting a video checks it against the ZIP before allowing local playback. Check the scope for omitted markers, audio and logs. Inspect the separate request before you paste it.
 
 Use **Create folder and ZIP**. It produces a new export and opens sharing instructions. Choose one route.
 

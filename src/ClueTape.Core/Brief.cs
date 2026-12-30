@@ -85,6 +85,7 @@ public static class Brief
             text.AppendLine("Private ranges · only notes and coordinates from shared markers.");
         else if (session.EventsLost > 0 || options.DiagnosticsLost > 0)
             text.AppendLine($"Missing events · session {session.EventsLost}, attached traces {options.DiagnosticsLost}.");
+        if (session.Recovered && !session.NotesOnly) text.AppendLine("Recovered part only. Check approximate times.");
         if (session.FewUpdates) text.AppendLine(Session.UpdateWarning);
         if (options.Sources != null)
         {

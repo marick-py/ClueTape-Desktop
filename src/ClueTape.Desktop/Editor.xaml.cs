@@ -18,12 +18,17 @@ public partial class Editor : Window
     private CancellationTokenSource? export;
     private bool syncing, playing, ready;
     private long position;
+    private (long From, long Until)? loop;
+    private ReviewState resume;
     private Allowance Limit => (Allowance)ExportLimit.SelectedIndex;
     internal Editor(string folder, Session data)
     {
         this.folder = folder;
         this.data = data;
         InitializeComponent();
+        resume = ReviewState.Load(folder,data) ?? new(data.Id,0,null,"");
+        ContextBox.Text = resume.Draft;
+        ContextBox.TextChanged += (_,_) => { autosave.Stop(); autosave.Start(); };
         LibraryName.Text = data.LocalName ?? "";
         LibraryName.TextChanged += (_, _) =>
         {
@@ -42,13 +47,20 @@ public partial class Editor : Window
             Info.Text = "Few video updates · Check playback   ·   " + Info.Text;
             Info.Foreground = (System.Windows.Media.Brush)FindResource("Lime");
         }
+        if (data.Recovered) Info.Text = $"Recovered part · check timing   ·   {TimeText.Format(data.DurationMs)}";
         External.IsEnabled = App.Ffmpeg != null;
         External.Visibility = External.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         Events.Visibility = File.Exists(Path.Combine(folder, Disk.Log)) ? Visibility.Visible : Visibility.Collapsed;
         UpdateDelivery();
         Seek.Maximum = data.DurationMs - 1;
         Layer.Drawn += a => { if (active != null && AtMarker()) { active.Shapes.Add(a); Layer.InvalidateVisual(); Changed(); } };
-        timer.Tick += (_, _) => { if (playing) Position((long)Player.Position.TotalMilliseconds); };
+        timer.Tick += (_, _) =>
+        {
+            if (!playing) return;
+            long time = (long)Player.Position.TotalMilliseconds;
+            if (loop is { } range && time >= range.Until) RestartLoop();
+            else Position(time);
+        };
         autosave.Tick += (_, _) => Save();
         Loaded += (_, _) =>
         {
@@ -57,7 +69,8 @@ public partial class Editor : Window
             Player.Pause();
             timer.Start();
             Fit();
-            Reload(data.Markers.OrderBy(m => m.AtMs).FirstOrDefault());
+            Reload(data.Markers.FirstOrDefault(m => m.Id == resume.Selected) ?? data.Markers.MinBy(m => m.AtMs));
+            if (resume.Selected != null || resume.Playhead > 0) Go(resume.Playhead);
             Seek.Focus();
         };
         Closing += (_, e) =>
@@ -97,6 +110,9 @@ public partial class Editor : Window
             case Key.J when web != null && !data.Protected:
                 FindEvent(this,new());
                 return true;
+            case Key.L when active != null && ready:
+                LoopClick(this,new());
+                return true;
             case Key.T:
                 Seek.BringIntoView();
                 Seek.Focus();
@@ -127,6 +143,8 @@ public partial class Editor : Window
     {
         playing = false;
         ready = false;
+        loop = null;
+        Loop.Content = "Loop ±2 s";
         Status.Text = "Preview unavailable. " + App.Describe(e.ErrorException);
     }
     private void Resize(object sender, SizeChangedEventArgs e) => Fit();
@@ -155,6 +173,8 @@ public partial class Editor : Window
     }
     private void Go(long t)
     {
+        loop = null;
+        Loop.Content = "Loop ±2 s";
         playing = false;
         if (ready)
             Player.Pause();
@@ -177,7 +197,27 @@ public partial class Editor : Window
         Player.Play();
         Position(position);
     }
-    private void OnEnd(object sender, RoutedEventArgs e) => Go(data.DurationMs - 1);
+    private void LoopClick(object sender, RoutedEventArgs e)
+    {
+        if (active == null || !ready || export != null) return;
+        if (loop != null) { Go(active.AtMs); return; }
+        loop = (Math.Max(0,active.AtMs-2000),Math.Min(data.DurationMs,active.AtMs+2000));
+        Loop.Content = "Stop loop";
+        RestartLoop();
+    }
+    private void RestartLoop()
+    {
+        if (loop is not { } range) return;
+        Player.Position = TimeSpan.FromMilliseconds(range.From);
+        playing = true;
+        Player.Play();
+        Position(range.From);
+    }
+    private void OnEnd(object sender, RoutedEventArgs e)
+    {
+        if (loop != null) RestartLoop();
+        else Go(data.DurationMs - 1);
+    }
     private void Back(object sender, RoutedEventArgs e) => Go(position - 50);
     private void Forward(object sender, RoutedEventArgs e) => Go(position + 50);
     private void SeekChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -264,6 +304,13 @@ public partial class Editor : Window
         try
         {
             Disk.Save(folder, data);
+            resume = resume with { Playhead = position, Selected = active?.Id, Draft = ContextBox.Text };
+            try { resume.Save(folder,data); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Status.Text = "Markers saved. Local draft and position could not be saved.";
+                return false;
+            }
             Status.Text = "Session saved.";
             return true;
         }
@@ -355,7 +402,16 @@ public partial class Editor : Window
         if (web == null || sources == null || data.Protected || export != null) return;
         Go(position);
         var picker = new EventPicker(web,sources,position) { Owner=this };
-        if (picker.ShowDialog() != true || picker.Result is not { } signal) return;
+        picker.Search.Text = resume.Search;
+        if ((uint)resume.EventKind < picker.Kind.Items.Count) picker.Kind.SelectedIndex = resume.EventKind;
+        picker.Near.IsChecked = resume.Nearby;
+        var source = sources.ToList().FindIndex(s => s.Code == resume.Track);
+        if (source >= 0) picker.Track.SelectedIndex = source + 1;
+        bool accepted = picker.ShowDialog() == true;
+        resume = resume with { Search = picker.Search.Text, EventKind = picker.Kind.SelectedIndex,
+            Track = picker.Track.SelectedIndex > 0 ? sources[picker.Track.SelectedIndex-1].Code : null,
+            Nearby = picker.Near.IsChecked == true };
+        if (!accepted || picker.Result is not { } signal) return;
         Go(signal.Ms);
         if (picker.AddMarker) Shortcut(Key.M, ModifierKeys.Control);
         Status.Text = signal.ToString() + " · approximate alignment";
@@ -410,8 +466,14 @@ public partial class Editor : Window
     private void UpdateDelivery()
     {
         if (data.Protected && Delivery.SelectedIndex != (int)Package.Text) Delivery.SelectedIndex = (int)Package.Text;
-        Delivery.IsEnabled = ContextBox.IsEnabled = Sub.IsEnabled = !data.Protected;
+        Delivery.IsEnabled = ShareDraft.IsEnabled = ContextBox.IsEnabled = Sub.IsEnabled = !data.Protected;
         Web.IsEnabled = !data.Protected;
+        if (data.Protected)
+        {
+            ShareDraft.IsChecked = false;
+            resume = new(data.Id,0,null,"");
+            ContextBox.Clear();
+        }
         if (data.Source == "import") Web.ToolTip = "Match a reference event per trace to the video. Imported files have no recording clock.";
         var mode = (Package)Delivery.SelectedIndex;
         ClipOptions.Visibility = mode == Package.Clips ? Visibility.Visible : Visibility.Collapsed;
@@ -443,7 +505,7 @@ public partial class Editor : Window
         }
         bool clips = mode == Package.Clips;
         return new(before, after, clips && Events.IsChecked == true, clips && Sound.IsChecked == true,
-            clips && Full.IsChecked == true, captions, ContextBox.Text.Trim(), web, mode, diagnosticsLost, Limit, sources);
+            clips && Full.IsChecked == true, captions, ShareDraft.IsChecked == true && !data.NotesOnly ? ContextBox.Text.Trim() : "", web, mode, diagnosticsLost, Limit, sources);
     }
     private void AnalyzeClick(object sender, RoutedEventArgs e)
     {
@@ -467,7 +529,7 @@ public partial class Editor : Window
         if (dialog.ContextAddition is { } observation && !data.Protected)
         {
             ContextBox.Text = (ContextBox.Text.Trim() + " " + observation).Trim();
-            Status.Text = "Sample report added to review context. Check it before sharing.";
+            Status.Text = "Added to the local draft. Check Include context to share it.";
         }
         if (dialog.JumpTo is long ms)
         {

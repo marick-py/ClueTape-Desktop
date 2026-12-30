@@ -12,7 +12,9 @@ public partial class MainWindow : Window
     private CaptureJob? job;
     private InputSession? input;
     private long started, stopping;
-    private bool busy;
+    private bool busy, sampling;
+    private long? freeSpace;
+    private readonly DispatcherTimer storageTimer = new() { Interval = TimeSpan.FromSeconds(10) };
     public MainWindow() : this(null) { }
     private readonly Func<List<Target>> listSources;
     private readonly string? settingsFolder;
@@ -64,6 +66,13 @@ public partial class MainWindow : Window
         Viewport.SizeChanged += (_, e) => SourceHeading.Text = e.NewSize.Width < 840
             ? "Choose a source" : "What would you like to record?";
         Mic.Checked += (_, _) => RefreshMicrophones();
+        foreach (var toggle in new[] { Mic, Loopback })
+        {
+            toggle.Checked += StorageChanged;
+            toggle.Unchecked += StorageChanged;
+        }
+        storageTimer.Tick += (_, _) => { if (!busy && IsVisible) SampleStorage(); };
+        Closed += (_, _) => storageTimer.Stop();
         Viewport.SizeChanged += FitSources;
         SetupPane.SizeChanged += FitSources;
         thumbnails.Tick += (_, _) => UpdatePreviews();
@@ -84,6 +93,8 @@ public partial class MainWindow : Window
         Loaded += (_, _) =>
         {
             Refresh();
+            SampleStorage();
+            storageTimer.Start();
             if (setupError) Status.Text = "Could not read startup settings. Thumbnails and event logging are off.";
         };
     }
@@ -359,6 +370,7 @@ public partial class MainWindow : Window
         Hardware.IsChecked = settings.Hardware;
         ShowCursor.IsChecked = settings.Cursor;
         Shortcuts.IsChecked = settings.Shortcuts;
+        Reserve.SelectedIndex = settings.ReserveMb switch { 500 => 0, 5000 => 2, 10000 => 3, _ => 1 };
         Detail.SelectedIndex = (int)settings.Detail;
         FirstRead.SelectedIndex = (int)settings.FirstRead;
         Miniatures.IsChecked = settings.Thumbnails;
@@ -375,7 +387,7 @@ public partial class MainWindow : Window
         {
             new StartupSetup(Value(Fps),Value(Rate),Hardware.IsChecked == true,ShowCursor.IsChecked == true,
                 (LogDetail)Detail.SelectedIndex,(AgentProfile)FirstRead.SelectedIndex,
-                Miniatures.IsChecked == true,LargeTiles.IsChecked == true,Shortcuts.IsChecked == true).Save(settingsFolder);
+                Miniatures.IsChecked == true,LargeTiles.IsChecked == true,Shortcuts.IsChecked == true,Value(Reserve)).Save(settingsFolder);
             SetupHint.Text = "Saved for next launch.";
         }
         catch (Exception) { SetupHint.Text = "Could not save. Check local storage."; }
@@ -427,8 +439,49 @@ public partial class MainWindow : Window
         LogDetail.Frames => "Frame times without mouse events.",
         _ => "Mouse events and frame times. Largest logs."
     };
-    private void UpdateEstimate() => Estimate.Text = (Preset.SelectedIndex == 3 ? $"{Value(Fps)} fps  ·  " : "") +
-        $"{Value(Rate)} Mbit/s   ·   about {Value(Rate) * 7.5:0.#} MB/min of video";
+    private void StorageChanged(object sender, RoutedEventArgs e)
+    {
+        if (IsLoaded && !updating) UpdateEstimate();
+    }
+
+    private long Minutes(long bytes) => Session.MinutesLeft(bytes, Value(Reserve), Value(Rate),
+        Mic.IsChecked == true || Loopback.IsChecked == true);
+
+    private void UpdateEstimate()
+    {
+        string left = freeSpace is long bytes ? $"~{Minutes(bytes):N0} min to reserve" : "Time unavailable";
+        Estimate.Text = $"{Value(Rate) * 7.5:0.#} MB/min  ·  {left}";
+        Estimate.ToolTip = $"{Value(Fps)} fps · {Value(Rate)} Mbit/s · stop before {Value(Reserve):N0} MB free. Actual file sizes vary.\n{root}";
+    }
+
+    private long nextSample;
+    private async void SampleStorage()
+    {
+        if (sampling) return;
+        sampling = true;
+        var current = job;
+        var path = current?.Folder ?? root;
+        try
+        {
+            var state = await Task.Run(() =>
+            {
+                var space = Native.AvailableSpace(path);
+                long? size = null;
+                if (current != null)
+                {
+                    try { size = new FileInfo(Path.Combine(path,Disk.Video)).Length; }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                }
+                return (space,size);
+            });
+            if (job != current || !IsLoaded) return;
+            freeSpace = state.space;
+            if (current == null) UpdateEstimate();
+            else hud?.Progress(current.Frames,state.size,current.SavedMarkers,freeSpace,Value(Reserve),
+                Minutes(freeSpace ?? 0), stopping != 0);
+        }
+        finally { sampling = false; }
+    }
     private void Expand(bool show)
     {
         Advanced.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
@@ -465,14 +518,11 @@ public partial class MainWindow : Window
             HardwareRequested = Hardware.IsChecked == true
         };
         s.SetDetail((LogDetail)Detail.SelectedIndex);
-        try
-        {
-            var disk = new DriveInfo(Path.GetPathRoot(root)!);
-            if (disk.AvailableFreeSpace < 500_000_000 &&
-                !Notice.ShowFor(this, "Low disk space", "Less than 500 MB remaining. The recording may stop early.", "Record anyway")) return;
-        }
-        catch (IOException) { Status.Text = "Disk space unavailable."; }
-        catch (UnauthorizedAccessException) { Status.Text = "Disk space unavailable."; }
+        freeSpace = Native.AvailableSpace(root);
+        UpdateEstimate();
+        if (freeSpace <= Value(Reserve) * 1_000_000L &&
+            !Notice.ShowFor(this,"Low disk space","The drive is below your free space reserve. The recording may stop early.", "Record anyway")) return;
+        nextSample = 0;
         trial = ReferenceEquals(sender, Trial);
         ClearPreview();
         SourceList.SelectedIndex = -1;
@@ -520,6 +570,7 @@ public partial class MainWindow : Window
                 }
                 try { await job.DisposeAsync(); }
                 catch (Exception ex) { failure ??= App.Describe(ex); }
+                if (job.Released && hud != null) hud.Feedback.Text = "Source and shortcuts released · checking video…";
                 job = null;
             }
             timer.Stop();
@@ -528,6 +579,7 @@ public partial class MainWindow : Window
             Show();
             Activate();
             busy = false;
+            if (capture?.Released == true) Status.Text = "Source and shortcuts released. Checking video…";
             UpdatePreviews();
         }
         if (failure != null || dir == null)
@@ -633,7 +685,7 @@ public partial class MainWindow : Window
         hud.Feedback.Text = $"✓  {job.Info.Markers.Count}   ·   {marker.Caption}   ·   {marker.Time}";
         try
         {
-            Disk.Save(job.Folder, job.Info);
+            job.SaveMarkers();
         }
         catch (Exception ex) { hud.Warn(App.Describe(ex)); }
     }
@@ -641,6 +693,11 @@ public partial class MainWindow : Window
     {
         if (job == null || hud == null)
             return;
+        if (Environment.TickCount64 >= nextSample)
+        {
+            nextSample = Environment.TickCount64 + 3000;
+            SampleStorage();
+        }
         if (stopping != 0)
         {
             long elapsed = Environment.TickCount64 - stopping;
@@ -741,14 +798,30 @@ public partial class MainWindow : Window
             bool hasAudio;
             try
             {
+                if (info.Fragmented && !FragmentRecovery.ClosedIndex(video))
+                    throw new InvalidDataException("The recording did not finish writing its index.");
                 hasAudio = await MediaWriter.Inspect(video, info);
+                if (info.PendingVideo) await MediaWriter.ReadBack(video,info);
                 if (capture != null) capture.AlignToVideo();
                 else info.VerifyDuration(previous);
             }
-            catch (Exception ex) when (File.Exists(Path.Combine(dir, Disk.Manifest)) && info.Markers.Any(info.Shared))
+            catch (Exception ex) when (File.Exists(Path.Combine(dir, Disk.Manifest)) && (info.CanRecoverVideo || info.Markers.Any(info.Shared)))
             {
                 IsEnabled = true;
                 Status.Text = "Video unavailable. Original files and marker times preserved.";
+                if (info.CanRecoverVideo && File.Exists(video) &&
+                    Notice.ShowFor(this,"Recover the playable part?",
+                    "Save complete fragments in a separate session. Later markers and raw logs stay in the original. Check timing and audio before sharing. The copy may need as much space as the original.", "Recover a copy"))
+                {
+                    IsEnabled = false;
+                    Status.Text = "Reading complete fragments into a new session…";
+                    string? recovered = null;
+                    try { recovered = await MediaWriter.RecoverCopy(dir,root,default); }
+                    catch (Exception error) { Status.Text = "Recovery failed. " + App.Describe(error); }
+                    IsEnabled = true;
+                    if (recovered != null) { await Review(recovered,null); return; }
+                }
+                if (!info.Markers.Any(info.Shared)) { Notice.ShowFor(this,"Incomplete recording",Status.Text); return; }
                 if (Notice.ShowFor(this, "Recover markers", Status.Text + "\n" + App.Describe(ex), "Review saved notes"))
                     Recover(dir);
                 return;
@@ -757,7 +830,7 @@ public partial class MainWindow : Window
                 m.AtMs = Math.Min(m.AtMs, info.DurationMs - 1);
             Disk.Save(dir, info);
             IsEnabled = true;
-            Status.Text = "Local session   ·   " + Path.GetFileName(dir);
+            Status.Text = (capture != null ? "Video read-back passed · " : "Local session · ") + Path.GetFileName(dir);
             if (capture != null && (info.Microphone || info.SystemAudio))
             {
                 var warnings = new List<string>();

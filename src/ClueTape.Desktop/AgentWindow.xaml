@@ -55,6 +55,7 @@
        <ComboBoxItem>PNG for each marker</ComboBoxItem>
        <ComboBoxItem>Clip and PNG per marker</ComboBoxItem>
        <ComboBoxItem ToolTip="Inside the first box on each marker, without the border. No box means no image.">PNG · first box only</ComboBoxItem>
+       <ComboBoxItem ToolTip="Choose one marker and draw a box. Compare the same area up to two seconds before and after the marker.">Before and after · first box</ComboBoxItem>
       </ComboBox>
       <ComboBox Name="ImageSize" SelectedIndex="1" Margin="0,6,0,0" AutomationProperties.Name="Longest PNG side" SelectionChanged="Changed" Visibility="Collapsed">
        <ComboBoxItem>Small · 512 px</ComboBoxItem>
@@ -93,6 +94,7 @@
       <ComboBox Name="Pages" AutomationProperties.Name="Page to review" SelectionChanged="PageChanged"/>
      </DockPanel>
      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Button Name="AfterPicture" DockPanel.Dock="Right" Content="After" Click="PictureClick" Margin="7,0,0,0" Visibility="Collapsed"/>
       <Button Name="See" DockPanel.Dock="Right" Content="View PNG" Click="PictureClick" Margin="7,0,0,0" Visibility="Collapsed"/>
       <Button Name="Mask" DockPanel.Dock="Right" Content="Hide text" Click="MaskClick" Margin="7,0,0,0" ToolTip="Replace the search phrase in this text-only handoff. Ignores case. Originals stay intact."/>
       <Button DockPanel.Dock="Right" Click="FindClick" Content="Find" Margin="7,0,0,0" ToolTip="Find the next match on any page. Enter or F3"/>
@@ -102,6 +104,7 @@
       <Button Content="Reset masks" DockPanel.Dock="Right" Click="ResetMasksClick" Padding="10,4" Margin="9,0,0,0"/>
       <TextBlock Name="MaskInfo" Style="{StaticResource Hint}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
      </DockPanel>
+     <TextBlock Name="Difference" DockPanel.Dock="Bottom" FontSize="12" TextWrapping="Wrap" Foreground="#C3ADFF" ToolTip="Change since the previous valid preview, before identical PNGs are reused. Bytes refer to UTF-8 documents, excluding media."/>
      <TextBlock Name="Totals" DockPanel.Dock="Bottom" TextWrapping="Wrap" Foreground="{StaticResource Lime}" Margin="0,9,0,0" AutomationProperties.LiveSetting="Polite"/>
      <Grid>
       <Image Name="Picture" Visibility="Collapsed" Stretch="Uniform" StretchDirection="DownOnly" AutomationProperties.Name="Local PNG preview"/>

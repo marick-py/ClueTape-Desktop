@@ -86,6 +86,7 @@ internal static partial class Program
         window.Detail.SelectedIndex = (int)LogDetail.Markers;
         window.FirstRead.SelectedIndex = (int)AgentProfile.Technical;
         window.Rate.SelectedIndex = 3;
+        window.Reserve.SelectedIndex = 2;
         window.Search.Text = "PRIVATE";
         window.Advanced.Visibility = Visibility.Visible;
         Click(window,"Save setup");
@@ -98,7 +99,7 @@ internal static partial class Program
         Layout(next, "setup", 1000, 960);
         Check(next.Mic.IsChecked == false && next.Loopback.IsChecked == false && next.LargeTiles.IsChecked == true &&
             next.Preset.SelectedIndex == 3 && next.Rate.SelectedIndex == 3 && next.Detail.SelectedIndex == 0 &&
-            next.FirstRead.SelectedIndex == 2 && next.Shortcuts.IsChecked == false, "Saved profile keeps shortcuts disabled and audio off");
+            next.Reserve.SelectedIndex == 2 && next.FirstRead.SelectedIndex == 2 && next.Shortcuts.IsChecked == false, "Saved profile keeps shortcuts disabled and audio off");
         Layout(next,"small-setup",760,560);
         next.Viewport.ScrollToEnd();
         Layout(next,"small-advanced",760,560);

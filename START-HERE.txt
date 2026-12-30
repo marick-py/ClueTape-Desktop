@@ -25,7 +25,7 @@ ClueTape Desktop   /   Windows x64   /   Release candidate
    See docs\CODEX-CLAUDE.md for examples.
 
 Use Ctrl+O on the home screen to find recordings by date or library name.
-The name stays in the session. Review context can be shared.
+The name stays in the session. Check Include context in export to share your draft.
 
 Close earlier ReviewKit and OrmaLoop editors before upgrading.
 Existing recordings remain on your PC. Only share the exports you have reviewed.

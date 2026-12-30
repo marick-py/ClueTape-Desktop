@@ -58,6 +58,29 @@ internal static partial class Program
                     case ["--pulses", var input]:
                         await CheckPulses(input);
                         break;
+                    case ["--recover", var fixture, var duration]:
+                        var original = Path.GetFullPath(fixture);
+                        var sourceFolder=Disk.Create(root);
+                        var broken=new Session { DurationMs=12000, PendingVideo=true, Fragmented=true };
+                        broken.Add(1000,Category.Note,"Keep");
+                        broken.Add(11900,Category.Note,"Only original");
+                        var sourcePath=Path.Combine(sourceFolder,Disk.Video);
+                        File.Copy(original,sourcePath);
+                        Disk.Save(sourceFolder,broken);
+                        var recoveredFolder=await MediaWriter.RecoverCopy(sourceFolder,root,default);
+                        var recovered=Disk.Load(recoveredFolder);
+                        Check(recovered.Recovered && recovered.Markers.Count==1 && recovered.Markers[0].AtMs==1000 &&
+                            Disk.Load(sourceFolder).Markers.Count==2 && File.ReadAllBytes(original).SequenceEqual(File.ReadAllBytes(sourcePath)),
+                            "Preserve the interrupted file and late marker in the original session");
+                        var copy = Path.Combine(recoveredFolder,Disk.Video);
+                        var ms = recovered.DurationMs;
+                        Console.WriteLine("Recovered file · "+copy);
+                        var video = new Session { Source = "import" };
+                        bool sound = await MediaWriter.Inspect(copy,video);
+                        Console.WriteLine($"Expected {duration} · recovered {ms} · Windows {video.DurationMs} · audio {sound}");
+                        Check(Math.Abs(ms-long.Parse(duration)) < 100 && Math.Abs(video.DurationMs-ms)<100,"Duration follows complete fragments");
+                        Check(!recovered.PendingVideo,"Both ends decode before publishing the local copy");
+                        break;
                     case ["--inspect", var file, var expected]:
                         await InspectSynthetic(root, file, long.Parse(expected, System.Globalization.CultureInfo.InvariantCulture));
                         break;
@@ -113,7 +136,7 @@ internal static partial class Program
                             foreach (var hardware in new[] { false, true })
                                 await Capture(root, fps, hardware, 60, true);
                         break;
-                    default: throw new ArgumentException("--file-software | --file-hardware | --file-long | --reuse | --isolated-editor | --isolated-review | --offline | --checkpoint | --pulses pulses.mp4 | --seek frame-clock.mp4 ffmpeg.exe | --inspect synthetic.mp4 expectedMs | --editor | --preview | --secondary --picker | --workflow | --light | --probe | --capture | --motion | --steady | --steady-software | --economy | --long | --matrix");
+                    default: throw new ArgumentException("--file-software | --file-hardware | --file-long | --reuse | --isolated-editor | --isolated-review | --offline | --checkpoint | --pulses pulses.mp4 | --seek frame-clock.mp4 ffmpeg.exe | --recover partial.mp4 expectedMs | --inspect synthetic.mp4 expectedMs | --editor | --preview | --secondary --picker | --workflow | --light | --probe | --capture | --motion | --steady | --steady-software | --economy | --long | --matrix");
                 }
                 Console.WriteLine("PASS");
                 app.Shutdown(0);

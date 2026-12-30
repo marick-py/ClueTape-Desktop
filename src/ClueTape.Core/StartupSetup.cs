@@ -7,11 +7,11 @@ namespace ClueTape.Core;
 public sealed record StartupSetup(
     int Fps = 30, int Mbps = 10, bool Hardware = true, bool Cursor = true,
     LogDetail Detail = LogDetail.Clicks, AgentProfile FirstRead = AgentProfile.Quick,
-    bool Thumbnails = true, bool Large = false, bool Shortcuts = true)
+    bool Thumbnails = true, bool Large = false, bool Shortcuts = true, int ReserveMb = 1000)
 {
     private StartupSetup Checked()
     {
-        if (Fps is not (15 or 30 or 60) || Mbps is not (4 or 10 or 18 or 30) ||
+        if (ReserveMb is not (500 or 1000 or 5000 or 10000) || Fps is not (15 or 30 or 60) || Mbps is not (4 or 10 or 18 or 30) ||
             !Enum.IsDefined(Detail) || !Enum.IsDefined(FirstRead))
             throw new InvalidDataException("Unsupported startup settings.");
         return this;

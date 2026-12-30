@@ -62,6 +62,12 @@ dotnet run --project tests/ClueTape.WindowsTests -c Release -- --file-long
 
 Record whether other encoders were running, CPU affinity, priority and the stop time. A file with repeated frames may decode at the requested rate even when the recorder sends few updates. A still cannot verify motion, Windows Graphics Capture, cursor visibility or live audio.
 
+### Recovery and review
+
+The file-only audio test also cuts an MP4 inside a data block and verifies the recovered timeline, both flash and audio events and the original files. Use `--recover partial.mp4 expectedMs` only with a synthetic fixture between one and eleven seconds long. Test with and without audio. Check that the library only publishes the recovered copy after read-back. The new fragmented files may omit the declared frame count. Check decoded frames against target rate and duration even when that count is absent.
+
+On a synthetic session, seek away from a selected marker, save a draft and reopen. Check both the marker and playhead, sharing off, filters after reattaching test traces, loop boundaries at the first and last marker, and pause. Compare both previews of a first-box follow-up against the two saved PNGs. Open Preview ZIP, compare each entry against the archive and check that masking, missing evidence and scope changes are accurately described.
+
 ### Interactive window checks
 
 Run the following switches separately from an interactive Windows desktop. Most capture checks display synthetic windows. The large-window tests can occupy the screen. Schedule those runs when they will not interrupt work.

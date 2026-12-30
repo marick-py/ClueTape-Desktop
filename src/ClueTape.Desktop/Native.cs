@@ -36,6 +36,21 @@ internal static class Native
     }
     private delegate bool EnumProc(nint hwnd, nint arg);
     private delegate bool MonitorProc(nint monitor, nint dc, nint rc, nint arg);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool GetDiskFreeSpaceEx(string folder, out long available, nint total, nint free);
+
+    internal static long? AvailableSpace(string path)
+    {
+        try
+        {
+            var dir = new DirectoryInfo(path);
+            while (dir != null && !dir.Exists) dir = dir.Parent;
+            if (dir != null && GetDiskFreeSpaceEx(Path.EndsInDirectorySeparator(dir.FullName) ? dir.FullName : dir.FullName + Path.DirectorySeparatorChar,
+                out var bytes, 0, 0)) return bytes;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
+        return null;
+    }
     [DllImport("user32")] private static extern bool EnumWindows(EnumProc callback, nint arg);
     [DllImport("user32")] private static extern bool EnumDisplayMonitors(nint hdc, nint clip, MonitorProc callback, nint data);
     [DllImport("user32", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);

@@ -26,6 +26,58 @@ internal sealed class MediaWriter(string path) : IMediaWriter, IFrameWriter
             throw new InvalidDataException("No readable video in this file.");
         return video.EmbeddedAudioTracks.Count != 0;
     }
+    // Metadata alone can report the original duration even for a truncated file.
+    internal static async Task ReadBack(string file, Session info)
+    {
+        var reader = new MediaWriter(file);
+        long margin = Math.Min(200, info.DurationMs/4);
+        foreach (long time in new[] { margin, info.DurationMs-1-margin })
+        {
+            var frame = await reader.Frame(time,160,default);
+            if (frame.PixelWidth < 1 || frame.PixelHeight < 1)
+                throw new InvalidDataException("This video did not pass the playback check.");
+        }
+    }
+
+    // The caller holds the session lock. A recovered prefix gets a separate library
+    // entry. Never change the original manifest or move later markers into the prefix.
+    internal static async Task<string> RecoverCopy(string source,string library,CancellationToken cancel)
+    {
+        var original=Disk.Load(source);
+        var media=new FileInfo(Path.Combine(source,Disk.Video));
+        if (!original.CanRecoverVideo || !media.Exists || media.LinkTarget != null)
+            throw new InvalidOperationException("Video recovery unavailable for this session.");
+        var stage=Path.Combine(library,".recover-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(stage);
+        var path=Path.Combine(stage,Disk.Video);
+        try
+        {
+            long length=await Task.Run(()=>FragmentRecovery.CopyAsync(media.FullName,path,cancel),cancel);
+            var recovered=original.PartialCopy(length);
+            var hasAudio=await Inspect(path,recovered);
+            if (Math.Abs(recovered.DurationMs-length)>100 || ((original.Microphone || original.SystemAudio) && !hasAudio))
+                throw new InvalidDataException("Recovered duration or audio could not be verified.");
+            recovered.Markers.RemoveAll(m=>m.AtMs>=recovered.DurationMs);
+            await ReadBack(path,recovered);
+            cancel.ThrowIfCancellationRequested();
+            Disk.Save(stage,recovered);
+            var dest=Path.Combine(library,$"RK-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..8]}");
+            Directory.Move(stage,dest);
+            return dest;
+        }
+        catch
+        {
+            try
+            {
+                File.Delete(path);
+                File.Delete(Path.Combine(stage,Disk.Manifest));
+                Directory.Delete(stage);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+    }
+
     internal static async Task<int> DarkFrames(string path, CancellationToken token)
     {
         var clip = await MediaClip.CreateFromFileAsync(await StorageFile.GetFileFromPathAsync(path));

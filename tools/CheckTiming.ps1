@@ -19,7 +19,7 @@ foreach ($dir in $dirs) {
         $expected = [math]::Round($data.durationMs * $data.targetFps / 1000)
         $decoded = [long]$streams[0].nb_read_frames
         Write-Output "$($dir.Name) · $decoded decoded · $expected expected · $($data.framesObserved) callbacks"
-        if ($expected -le 0 -or $decoded -ne [long]$streams[0].nb_frames -or
+        if ($expected -le 0 -or ($null -ne $streams[0].nb_frames -and $decoded -ne [long]$streams[0].nb_frames) -or
             [math]::Abs($decoded - $expected) -gt [math]::Max(2, 0.01 * $expected)) {
             throw 'Decoded frames differ from the declared or requested count.'
         }

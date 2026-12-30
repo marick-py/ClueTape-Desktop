@@ -54,6 +54,26 @@ try {
     & $encoder -nostdin -v error -filter_threads 1 -f lavfi -i $flash -f lavfi -i $pulse -threads 1 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -ac 2 $file
     if ($LASTEXITCODE) { throw 'Could not create the synthetic input.' }
     Test-PulseTiming $file 2000
+    # Cut through the final mdat after both flash and audio references.
+    $fragments = Join-Path $dir.FullName 'fragments.mp4'
+    & $encoder -nostdin -v error -i $file -map 0 -c copy -movflags empty_moov+frag_keyframe -frag_duration 1000000 $fragments
+    if ($LASTEXITCODE) { throw 'Could not fragment the synthetic clip.' }
+    $bytes = [IO.File]::ReadAllBytes($fragments)
+    $offset = 0
+    $last = 0
+    while ($offset+8 -le $bytes.Length) {
+        $size = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes,$offset))
+        if ($size -lt 8) { throw 'Unexpected box size.' }
+        if ([Text.Encoding]::ASCII.GetString($bytes,$offset+4,4) -eq 'mdat') { $last = $offset+8 }
+        $offset += $size
+    }
+    if ($last -eq 0) { throw 'No data box in fixture.' }
+    [IO.File]::WriteAllBytes($fragments,[byte[]]$bytes[0..$last])
+    $result = dotnet run --project tests/ClueTape.WindowsTests -c Release --no-build -- --recover $fragments 7000
+    if ($LASTEXITCODE) { throw "Recovery failed. $result" }
+    $recovered = ($result | Where-Object { $_ -like 'Recovered file *' }) -replace '^Recovered file . ',''
+    Test-PulseTiming $recovered 2000
+    Write-Output 'PASS · Recovered synthetic audio and video sync'
     dotnet run --project tests/ClueTape.WindowsTests -c Release --no-build -- --pulses $file
     if ($LASTEXITCODE) { throw 'Native clip export failed.' }
     Test-PulseTiming (Join-Path $dir.FullName 'sound.mp4') 770

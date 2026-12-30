@@ -31,6 +31,12 @@ public partial class ShareWindow : Window
         Status.Text = "Files are on your PC. Check them before sharing.";
     }
 
+    private void PreviewZip(object sender,RoutedEventArgs e)
+    {
+        try { new Recipient(result) { Owner=this }.ShowDialog(); }
+        catch (Exception ex) { Status.Text = "Cannot open the saved ZIP. " + App.Describe(ex); }
+    }
+
     private void TargetChanged(object sender, RoutedEventArgs e)
     {
         bool local = Target.SelectedIndex == 0;

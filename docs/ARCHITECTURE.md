@@ -36,6 +36,10 @@ Summary generation, grouping and image selection happen after capture. Optional 
 5. The UI creates markers. Drawing and text tools retain their opening timestamp. `DrawWindow` covers the source in physical coordinates, requests exclusion from capture and stores normalized geometry. `StrokeView` shares geometry between preview and PNG.
 6. A stop request or the native finalizing state releases the shortcuts and raw input handler. An eight-second window without updates, or with fewer than one quarter of the target number of callbacks, raises a warning. A static surface can also produce few callbacks. Stop starts a checkpoint of marker times and the event queue before requesting native MP4 finalization. A delayed save can be minimized. MediaClip checks duration and dimensions before enabling normal editing. Truncated or unreadable recordings offer text recovery without moving saved marker times. The editor saves after 350 ms of inactivity and again on close.
 
+New recordings use fragmented MP4. The recorder samples on-disk length and available space every three seconds off the UI thread, separate from the frame callback. The application distinguishes releasing input hooks from releasing the native source. A completed index and actual frame reads gate review of a new capture.
+
+For interrupted files, `FragmentRecovery` reads length-delimited metadata, keeps complete fragment/data pairs and copies the prefix into a staging directory. It recalculates the movie duration from the video track. Missing tracks, inconsistent sizes, discontinuous decode times and unsupported layouts can prevent recovery. The copy enters the library only after Windows can open both ends. Seek samples cannot guarantee every frame or live audio quality.
+
 ## Clocks and performance
 
 The first recorder callback establishes zero for the private log. Stopwatch measures callback, input and marker times. UTC links external diagnostics to the recording. Observed times can differ from encoder presentation timestamps. Events from distinct producers can arrive out of order.

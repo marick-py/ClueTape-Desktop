@@ -40,6 +40,12 @@ The local editor uses the same `.ormaloop.lock` lease as RC4. It reads a previou
 - Trace attachments include optional `sources` with per-source code, filtering, dropped counts, supported channels, offset and uncertainty. `relativeToFirst` denotes a manual anchor for imported video. `hasSummary` describes terminal counts. A missing final summary may indicate a legacy file, a live trace or an interrupted write. Raw paths, hostnames and absolute trace origins are excluded.
 - Sources use a letter and selection number. `W` indicates a web module, `T` a terminal and `H` a browser HTTP archive. A HAR source has `level: "HAR"` and unknown coverage. Zero counters mean no declared counts for that file. Each `http` entry keeps only the aligned start, duration rounded to the nearest millisecond (0–3,600,000) and HTTP status (100–599 or unknown). The start needs an explicit time zone. The source archive is never bundled.
 
+### Local review and interrupted captures
+
+`.cluetape-review.json` holds the session ID, playhead, selected marker ID, unshared context draft and local event filters. Treat the entire folder as private. This file is excluded from all handoffs. The startup setting `reserveMb` defaults to 1000.
+
+New recordings set `fragmented` in the session. A pending session remains unverified until the video index, duration and two frame samples pass. A separate recovered copy sets `recovered`, uses a new session ID and keeps only markers strictly inside the playable prefix. It has no input log. Recipients should check timing. The original, including later notes, stays intact.
+
 ## Timing compatibility
 
 Schema 1 accepts optional `eventOffsetMs` between zero and `durationMs`. Older 0.1.0 sessions default to zero without rewriting the video or log. Saves omit a zero offset. On new sessions, `startUtc` and `markers[].atMs` already include the adjustment. Add `eventOffsetMs` to `ms` **only when reading the private events.jsonl directly**. Exported logs, clips and indexes are already aligned. Older writers could discard the optional field.

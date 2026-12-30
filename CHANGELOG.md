@@ -2,6 +2,13 @@
 
 Versions ending in `-rc.N` are release candidates. [Windows downloads](https://github.com/marick-py/ClueTape-Desktop/releases) · [Release process](docs/RELEASE.md)
 
+## In progress · 1.0 validation
+
+- Estimate remaining time, choose a low-space warning and track updates, disk writes and saved notes independently.
+- Verify a new video on read-back. Offer a separate recovery copy for incomplete fragmented recordings.
+- Resume review locally with sharing off. Use Ctrl+L to loop around a marker.
+- Compare the first box at two labeled times, see incremental evidence sizes and inspect the actual ZIP before sharing.
+
 ## [1.0.0-rc.5](https://github.com/marick-py/ClueTape-Desktop/releases/tag/v1.0.0-rc.5) · ClueTape and focused handoffs
 
 - OrmaLoop is now ClueTape. Launch `portable/ClueTape.exe` or use `Add to Start.cmd`. Existing recordings stay in place.

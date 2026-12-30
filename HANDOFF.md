@@ -15,6 +15,10 @@ English is the primary language for the app, generated reports, accessibility la
 3. Check native startup, the chat draft and all three sample exports before recording anything. Verify ScreenRecorderLib x64, Visual C++ and Windows media dependencies. Review exit code, check.txt and the actual files.
 4. Reproduce one failure at a time using a fictional test window. Record environment, exact steps, expected behavior, result and relevant measurements. Add a regression test before closing a defect. Keep personal sessions, account details and raw logs outside the repository.
 
+## Current validation branch
+
+`v1/review-and-recovery` starts at RC5. Version 1.0.0-rc.6 identifies the test build. The ten [approved changes](https://github.com/marick-py/ClueTape-Desktop/issues/9) are subject to validation before stable release. Do not copy candidate results from a previous encoder configuration. Test the final package with the current recording format.
+
 ## Baseline and next checks
 
 RC5 adds configurable event logging, short chat drafts, per-ID evidence, preview and masking, revision updates, response sampling, trace filtering and manual alignment. See [the handoff guide](docs/CODEX-CLAUDE.md). A pending video keeps its saved markers available independently of native finalization. A release must pass the no-window checkpoint test and the low-motion regression before any long-run claim.

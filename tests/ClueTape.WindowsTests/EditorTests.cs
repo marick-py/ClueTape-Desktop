@@ -182,16 +182,25 @@ internal static partial class Program
         Click(editor, "Undo stroke");
         Click(editor, "+50 ms");
         Click(editor, "Move marker here");
+        editor.ContextBox.Text = "LOCAL_DRAFT";
+        editor.ShareDraft.IsChecked = true;
+        editor.Seek.Value = 3210;
         editor.Close();
         var loaded = Disk.Load(folder);
         var again = new Editor(folder, loaded) { ShowActivated = false, Width = 960, Height = 660 };
         again.Show();
         await Task.Delay(800);
         Check(loaded.LocalName == "Checkout retry" && again.LibraryName.Text == loaded.LocalName, "Local label survives reopening");
-        Check(again.Seek.Value == 2050 && again.NoteBox.Text == "Test café\r\nsecond line" &&
+        Check(again.ContextBox.Text == "LOCAL_DRAFT" && again.ShareDraft.IsChecked == false &&
+            !File.ReadAllText(Path.Combine(folder,Disk.Manifest)).Contains("LOCAL_DRAFT"),"Reopen a local draft without sharing it");
+        Check(again.Seek.Value == 3210 && again.NoteBox.Text == "Test café\r\nsecond line" &&
             again.Kind.SelectedIndex == (int)Category.Interface && again.Expected.Text == "Updated state" &&
             again.State.SelectedIndex == (int)Outcome.Reproduced && again.Layer.Shapes is [{ Tool: Ink.Arrow }],
             "Reopen with note, category, position and arrow");
+        Check(again.Shortcut(Key.L,ModifierKeys.Control) && (string)again.Loop.Content == "Stop loop" &&
+            again.Seek.Value == 50, "Loop from two seconds before the marker");
+        again.Shortcut(Key.L,ModifierKeys.Control);
+        Check(again.Seek.Value == 2050 && (string)again.Loop.Content == "Loop ±2 s", "End loop at marker");
         again.Seek.Value = 500;
         ((Button)again.Flags.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Check(again.Seek.Value == 2050 && again.Edit.IsVisible, "Jump directly from timeline marker");
@@ -323,6 +332,22 @@ internal static partial class Program
                 Pixels(frame).SequenceEqual(Pixels(cropPreview)) && cropExport.Size.Pixels == frame.PixelWidth*frame.PixelHeight,
                 "Center crop, preview pixel match and verified pixel count");
         }
+        var pairPack = AgentPack.Prepare(loaded,new(1,1),new(Media:AgentMedia.Pair,Only:["R001"]));
+        var pairExport = await pairPack.WriteAsync(folder,writer);
+        foreach (bool after in new[]{ false,true })
+        {
+            var pairTarget = pairPack.PictureFor("R001.md",after)!.Value;
+            var expected = await writer.Picture(pairTarget.Clip,768,pairTarget.Crop,default);
+            using var png = File.OpenRead(Path.Combine(pairExport.Folder,after ? "R001-after.png" : "R001-before.png"));
+            Check(Pixels(expected).SequenceEqual(Pixels(System.Windows.Media.Imaging.BitmapFrame.Create(png))),
+                $"Two-frame follow-up matches the preview · after={after}");
+        }
+        var received = new Recipient(pairExport) { ShowActivated=false };
+        received.Show();
+        received.Files.SelectedItem = received.Files.Items.Cast<System.IO.Compression.ZipArchiveEntry>().First(e=>e.Name.EndsWith("-after.png"));
+        Check(received.Picture.Source is System.Windows.Media.Imaging.BitmapSource still && still.PixelWidth == loaded.VideoWidth/2,
+            "Recipient opens exact cropped attachment from the ZIP");
+        received.Close();
         sample.Shapes.RemoveAt(1);
         var agentImages = AgentPack.Prepare(loaded,new(1,1),new(Media:AgentMedia.Images,MaxSide:512));
         var snapshots = await agentImages.WriteAsync(folder,writer);

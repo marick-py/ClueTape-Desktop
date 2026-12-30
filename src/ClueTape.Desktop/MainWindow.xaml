@@ -128,7 +128,7 @@
         <ComboBoxItem>Light  ·  15 fps</ComboBoxItem><ComboBoxItem>Balanced  ·  30 fps</ComboBoxItem>
         <ComboBoxItem>Smooth  ·  60 fps</ComboBoxItem><ComboBoxItem>Custom</ComboBoxItem>
        </ComboBox>
-       <TextBlock Name="Estimate" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6"/>
+       <TextBlock Name="Estimate" TextWrapping="Wrap" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6"/>
        <CheckBox Style="{StaticResource Switch}" Name="Hardware" IsChecked="True" Content="Hardware encoder" ToolTip="Use the GPU if available. Turn off if the video has problems."/>
        <Button Name="AdvancedButton" Style="{StaticResource IconButton}" Tag="&#xE713;" Content="More settings" Click="AdvancedClick" Padding="10,6" HorizontalAlignment="Left" Margin="0,7,0,0"/>
       </StackPanel>
@@ -188,6 +188,13 @@
         <CheckBox Style="{StaticResource Switch}" Name="ShowCursor" Content="Show cursor in video" IsChecked="True"/>
         <CheckBox Name="Shortcuts" Content="Global shortcuts" Style="{StaticResource Switch}" IsChecked="True"
             ToolTip="Reserve Ctrl+Alt combinations only while recording. Turn off to use just the panel without taking shortcuts from another app."/>
+        <DockPanel Margin="0,8,0,0" ToolTip="During capture a quiet warning appears on the recording panel. Recording continues until you stop it.">
+          <TextBlock Text="Warn below" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <ComboBox Name="Reserve" SelectedIndex="1" SelectionChanged="StorageChanged" AutomationProperties.Name="Low space warning">
+           <ComboBoxItem Tag="500">500 MB free</ComboBoxItem><ComboBoxItem Tag="1000">1 GB free</ComboBoxItem>
+           <ComboBoxItem Tag="5000">5 GB free</ComboBoxItem><ComboBoxItem Tag="10000">10 GB free</ComboBoxItem>
+          </ComboBox>
+        </DockPanel>
         <CheckBox Name="ImportTiming" Visibility="Collapsed" Content="Adjust next MP4 import" Margin="0,6,0,0"
             ToolTip="If a preview appears a frame or two early, use FFmpeg to adjust MP4 timing on the next import. Copies all streams without re-encoding. The original stays untouched."/>
       </StackPanel>

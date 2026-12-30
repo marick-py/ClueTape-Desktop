@@ -1,5 +1,15 @@
 # Windows verification record
 
+## 1.0 validation branch · 30 December 2026
+
+The in-progress build uses fragmented MP4. The earlier window tests below used another configuration. On Windows 11 the first validation pass completed 178 portable checks, 27 offscreen UI checks and five checkpoint checks. The release build had no warnings or errors.
+
+A synthetic 12 s fragmented file was cut through a data block. Windows reported 12 s from the original header. The complete prefix contained 7,800 ms. The recovery command saved a new session of that duration and decoded a frame at both ends. The original file and later note stayed intact. An eight-second audio and video fixture cut inside its last data block recovered 7,021 ms. Flash and audio events both landed at 2,021 ms and 6,021 ms. There was no live input or playback in these recovery tests.
+
+Open checks include live capture under the new settings, real devices and physical input. The [release checklist](https://github.com/marick-py/ClueTape-Desktop/issues/6) tracks these separately.
+
+## Published RC5
+
 **1.0.0-rc.5 · Windows x64 · 30 December 2026**
 
 [Repeat the checks](TESTING.md) · [English test summary](results.txt) · [Open 1.0 checks](https://github.com/marick-py/ClueTape-Desktop/milestone/1)

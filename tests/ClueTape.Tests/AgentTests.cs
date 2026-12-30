@@ -20,7 +20,12 @@ internal static class AgentTests
         Directory.CreateDirectory(settings);
         File.WriteAllText(Path.Combine(settings,"startup.json"),"{\"fps\":30}");
         check(StartupSetup.Load(settings).Shortcuts, "existing setup keeps default shortcut behavior");
-        var startup = new StartupSetup(60,18,false,false,LogDetail.Sampled,AgentProfile.Technical,false,true,false);
+        check(Session.MinutesLeft(1_000_000_000,1000,4,false) == 0 &&
+            Session.MinutesLeft(2_000_000_000,1000,10,false) == 12 &&
+            Session.MinutesLeft(2_000_000_000,1000,30,false) == 4 &&
+            Session.MinutesLeft(2_000_000_000,1000,4,true) < Session.MinutesLeft(2_000_000_000,1000,4,false),
+            "storage estimate respects the reserve, audio and bitrate");
+        var startup = new StartupSetup(60,18,false,false,LogDetail.Sampled,AgentProfile.Technical,false,true,false,5000);
         var previous = Path.Combine(settings,"OrmaLoop");
         var current = Path.Combine(settings,"ClueTape");
         startup.Save(previous);
@@ -35,6 +40,32 @@ internal static class AgentTests
             return Task.CompletedTask;
         },"unsupported settings cannot replace the last setup");
         check(StartupSetup.Load(settings) == startup, "last setup is intact");
+        var damaged = Path.Combine(folder,"damaged.mp4");
+        File.WriteAllBytes(damaged, [0,0,0,20,109,111,111,102,0,1,2]);
+        var destination = Path.Combine(folder,"recovered.mp4");
+        await Blocked<InvalidDataException>(()=>FragmentRecovery.CopyAsync(damaged,destination,default),
+            "an incomplete header cannot produce recovered media");
+        check(!File.Exists(destination) && !FragmentRecovery.ClosedIndex(damaged),"failed recovery leaves no partial output");
+        var failedCapture = new Session {DurationMs=9000,PendingVideo=true,Fragmented=true,Pointer=true};
+        failedCapture.Add(500,Category.Bug,"First").Include=false;
+        failedCapture.Add(800,Category.Note,"Next");
+        failedCapture.Add(5000,Category.Note,"Late");
+        var partial = failedCapture.PartialCopy(5000);
+        check(partial.Id != failedCapture.Id && partial.Recovered && !partial.Pointer && !partial.PendingVideo &&
+            partial.Markers.Count == 2 && !partial.Markers[0].Include && failedCapture.Markers[2].AtMs == 5000 &&
+            AgentPack.Prepare(partial,new(),new()).Index.Contains("recovered part"),"recovery never clamps a late marker or reuses the original ID");
+        failedCapture.Protect(1,2);
+        await Blocked<InvalidOperationException>(()=>Task.FromResult(failedCapture.PartialCopy(5000)),"partial recovery cannot bypass privacy");
+        var local = new Session { DurationMs=4000 };
+        var chosen = local.Add(500,Category.Note);
+        var resume = new ReviewState(local.Id,6000,chosen.Id,"DRAFT","503",1,"W1",true);
+        resume.Save(folder,local);
+        check(ReviewState.Load(folder,local) == (resume with {Playhead=3999}) &&
+            ReviewState.Load(folder,new Session {DurationMs=4000}) == null,"restore local filters, clamp playhead and reject unrelated state");
+        local.Protect(1,2);
+        resume.Save(folder,local);
+        check(ReviewState.Load(folder,local) == null && !File.ReadAllText(Path.Combine(folder,".cluetape-review.json")).Contains("DRAFT"),
+            "private review drops local draft and filter history");
         var rate = new Session { DurationMs = 9000, EventOffsetMs = 1000, TargetFps = 30, FramesObserved = 60 };
         rate.Add(3000,Category.Bug,"Click did not appear to work");
         var normal = AgentPack.Prepare(rate,new(),new());
@@ -291,6 +322,19 @@ internal static class AgentTests
         check(cropped.PictureFor("R061.md")?.Crop == new Bounds(640,360,1280,720) && cropped.PictureFor("R160.md") == null &&
             cropped.Size.Pixels == 512*288 && cropped.Size.Images == 1 && cropped.Files["R061.md"].Contains("First box"),
             "first reversed box, arrow ignored and excluded pixels removed");
+        var pairOptions = boxOpts with { Media=AgentMedia.Pair, Only=["R061"] };
+        var compare = AgentPack.Prepare(data,opts,pairOptions);
+        var left = compare.PictureFor("R061.md")!.Value;
+        var right = compare.PictureFor("R061.md",true)!.Value;
+        check(left.Crop == right.Crop && left.Clip.Position == 0 && right.Clip.Position == 1999 &&
+            compare.Size.Images == 2 && compare.Size.Pixels == 2*512*288 && compare.TextBytes ==
+            compare.Files.Values.Sum(s=>Encoding.UTF8.GetByteCount(s)) &&
+            compare.Files["R061.md"].Contains("00:02:31.000") && compare.Files["R061.md"].Contains("00:02:32.999"),
+            "before and after share the first box and stay inside the chosen interval");
+        await Blocked<InvalidOperationException>(()=>Task.FromResult(AgentPack.Prepare(data,opts,pairOptions with { Only=null })),
+            "pair requires exactly one selected marker");
+        await Blocked<InvalidOperationException>(()=>Task.FromResult(AgentPack.Prepare(data,opts,pairOptions with { Only=["R001"] })),
+            "pair cannot silently include the full frame");
         marked.Shapes[1] = new(Ink.Box,new(.213,.1),new(.214,.1));
         await Blocked<InvalidDataException>(() => Task.FromResult(AgentPack.Prepare(data,opts,boxOpts)), "zero-height area rejected");
         await Blocked<InvalidOperationException>(() => cropped.WriteAsync(folder,writer),"changing coordinates after preview blocks export");
