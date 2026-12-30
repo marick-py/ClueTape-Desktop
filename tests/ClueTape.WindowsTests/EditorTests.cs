@@ -349,7 +349,7 @@ internal static partial class Program
         received.Show();
         received.Files.SelectedItem = received.Files.Items.Cast<System.IO.Compression.ZipArchiveEntry>().First(e=>e.Name.EndsWith("-after.png"));
         Check(received.Picture.Source is System.Windows.Media.Imaging.BitmapSource still && still.PixelWidth == loaded.VideoWidth/2,
-            "Recipient opens exact cropped attachment from the ZIP");
+            $"Recipient opens exact cropped attachment from the ZIP · {received.Status.Text} expected={loaded.VideoWidth/2} actual={received.Picture.Source?.Width}");
         received.Close();
         sample.Shapes.RemoveAt(1);
         var agentImages = AgentPack.Prepare(loaded,new(1,1),new(Media:AgentMedia.Images,MaxSide:512));

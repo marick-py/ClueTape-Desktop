@@ -14,7 +14,15 @@ Windows setup downloaded and verified the pinned CPU engine and multilingual mod
 
 The frame table matched ffprobe within 0.355 ms for all 360 native fragmented frames, 325 synthetic speech frames and 240 audio timing frames. This tests the source table and the time requested from the renderer. Windows does not report the returned thumbnail's actual PTS. Some fragmented inputs without finalized duration metadata have a shorter Windows editing range than their last packet. The selected speech ends at the readable interval. The local SRT and original recording are retained. The recovery tests above also passed after sharing the fragment reader with the frame table.
 
-Open checks include live capture under the new settings, real devices and physical input. The [release checklist](https://github.com/marick-py/ClueTape-Desktop/issues/6) tracks these separately.
+### Synthetic window and editor checks
+
+The updated Release build passed 200 portable checks and 29 offscreen layout checks. A low-motion window at 640 × 360 and 30 fps ran for ten minutes with hardware encoding and click logging. The first run exposed a shorter Windows seek range and late markers on restart. The fix retires the optional terminal fragment index on newly finalized captures after checking the movie duration. Existing recordings and imported files are left intact.
+
+The repeat decoded 18,015 frames in 600.500 seconds. The first and last color transitions were 38 ms and 39 ms after their markers. Stop took 45 ms. This run used 0.38% of total CPU on the test PC, peaked at 201 MiB and reported zero lost events. A seek to 600.300 seconds and an export of the last interval succeeded. The clip image matched the preview pixel for pixel. Three immediate five-second restarts finalized in 53, 94 and 78 ms. All six marker offsets were within 30 ms of the transitions.
+
+The 75-second static and moving window tests with hardware encoding and a static software run passed the 150 ms timing threshold. The picker and recording workflow passed on synthetic windows. The isolated review and editor checks passed after fixing scrollbar command availability, the path in local agent requests and image decoding from the ZIP. The checks included a reopened draft, a marker loop, both follow-up crops, private ranges and ZIP previews with synthetic audio on and off.
+
+Open checks include real audio devices, physical input and mixed display scaling. The [release checklist](https://github.com/marick-py/ClueTape-Desktop/issues/6) tracks these separately.
 
 ## Published RC5
 

@@ -49,7 +49,15 @@ public partial class Recipient : Window
                     Page.Visibility = Visibility.Visible;
                     break;
                 case ".png" when entry.Length <= 128_000_000:
-                    Picture.Source = BitmapFrame.Create(input,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
+                    // WIC can defer non-seekable ZIP streams and return a 1px placeholder.
+                    using (var buffer = new MemoryStream((int)entry.Length))
+                    {
+                        input.CopyTo(buffer);
+                        buffer.Position = 0;
+                        var png = BitmapFrame.Create(buffer,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
+                        png.Freeze();
+                        Picture.Source = png;
+                    }
                     Picture.Visibility = Visibility.Visible;
                     break;
                 case ".mp4" when (entry.Name == entry.FullName || entry.FullName == "clips/"+entry.Name) && entry.Name.Length == 8 &&

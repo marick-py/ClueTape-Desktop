@@ -158,7 +158,7 @@ internal static partial class Program
         CheckIcons(scrollMenu);
         var page = scrollMenu.Items.OfType<MenuItem>().Single(i => i.Command == System.Windows.Controls.Primitives.ScrollBar.PageDownCommand);
         RenderElement(scrollMenu, "scroll-menu");
-        Check(page.CommandTarget == bar && page.IsEnabled, "Menu targets its own scroll area");
+        Check(page.CommandTarget == bar && page.IsEnabled, $"Menu targets its own scroll area · target={page.CommandTarget==bar} enabled={page.IsEnabled} bar={bar.IsEnabled} visible={bar.IsVisible} range={main.Viewport.ScrollableHeight} can={System.Windows.Controls.Primitives.ScrollBar.PageDownCommand.CanExecute(null,bar)}");
         scrollMenu.IsOpen = false;
         ((System.Windows.Input.RoutedCommand)page.Command).Execute(null,bar);
         await WaitUntil(() => main.Viewport.VerticalOffset > 0);
@@ -624,8 +624,9 @@ internal static partial class Program
         {
             using var index = new StreamReader(zip.GetEntry("REVIEW.md")!.Open());
             Check(zip.GetEntry("observations/R002.md") != null && zip.GetEntry("timeline.json") != null &&
-                zip.GetEntry("START-HERE.md") != null && share.Request.Text.Contains("START-HERE.md") &&
-                recipient.Page.Text == index.ReadToEnd() && recipient.Files.Items.Count == zip.Entries.Count &&
+                zip.GetEntry("START-HERE.md") != null && share.Request.Text.Contains("START-HERE.md"),
+                "Copy request starts with the Smart Review instructions in the export");
+            Check(recipient.Page.Text.ReplaceLineEndings() == index.ReadToEnd().ReplaceLineEndings() && recipient.Files.Items.Count == zip.Entries.Count &&
                 recipient.Contents.Text.Contains("no video or audio"), "Recipient sees exact archived index and file count");
         }
         recipient.Close();

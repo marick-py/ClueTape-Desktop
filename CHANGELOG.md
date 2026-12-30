@@ -6,7 +6,7 @@ Versions ending in `-rc.N` are release candidates. [Windows downloads](https://g
 
 - Prepare an optional local handoff on Stop. Use guided CPU speech setup, timed voice notes, targeted images and restore local speech without rerunning recognition.
 - Start assistant reviews with the Smart Review Package. Read a bounded index, follow relative card links and inspect selected speech, presentation timestamps, clicks and diagnostics on one timeline.
-
+- Enable scroll commands on menu opening, decode image previews from the ZIP and point local review requests at the exported folder.
 - Use the finalized movie duration for new fragmented captures so Windows can seek through the last fragment and compensate for the initial lead-in.
 - Estimate remaining time, choose a low-space warning and track updates, disk writes and saved notes independently.
 - Verify a new video on read-back. Offer a separate recovery copy for incomplete fragmented recordings.
