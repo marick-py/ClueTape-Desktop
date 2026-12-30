@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ClueTape.Core/ClueTape.Core.csproj" />
+    <Project Path="src/ClueTape.Desktop/ClueTape.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ClueTape.Tests/ClueTape.Tests.csproj" />
+    <Project Path="tests/ClueTape.WindowsTests/ClueTape.WindowsTests.csproj" />
+  </Folder>
+</Solution>

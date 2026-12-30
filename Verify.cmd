@@ -1,13 +1,13 @@
 @echo off
 setlocal
-set "OUT=%TEMP%\OrmaLoop-Check-%RANDOM%-%RANDOM%"
+set "OUT=%TEMP%\ClueTape-Check-%RANDOM%-%RANDOM%"
 echo Checking the bundled sample locally. No recording will start.
-if not exist "%~dp0portable\OrmaLoop.exe" (
+if not exist "%~dp0portable\ClueTape.exe" (
   echo Extract the entire ZIP, including the portable folder.
   pause
   exit /b 1
 )
-start "" /wait "%~dp0portable\OrmaLoop.exe" --check "%~dp0samples\test-pattern.mp4" "%OUT%"
+start "" /wait "%~dp0portable\ClueTape.exe" --check "%~dp0samples\test-pattern.mp4" "%OUT%"
 set "CODE=%ERRORLEVEL%"
 if exist "%OUT%\check.txt" (
   for /f "tokens=2 delims=:" %%C in ('chcp') do set "OLDCP=%%C"

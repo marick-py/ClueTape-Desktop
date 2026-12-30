@@ -1,0 +1,60 @@
+<Window x:Class="ClueTape.Desktop.LibraryWindow" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ClueTape.Desktop"
+    Style="{StaticResource Shell}" Title="ClueTape  ·  Library" Width="806" Height="666" MinWidth="635" MinHeight="410" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+ <DockPanel Background="{StaticResource Ground}">
+  <Border DockPanel.Dock="Bottom" Background="#191B27" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0" Padding="22,14">
+   <DockPanel>
+    <Button Name="Open" DockPanel.Dock="Right" Style="{StaticResource Action}" IsDefault="True" IsEnabled="False" Click="OpenClick" Content="Open session"/>
+    <Button DockPanel.Dock="Right" IsCancel="True" Margin="0,0,9,0" Content="Close"/>
+    <Button Name="Browse" IsEnabled="False" Style="{StaticResource IconButton}" Tag="&#xE838;" Content="Session folder" Click="FolderClick" HorizontalAlignment="Left"/>
+   </DockPanel>
+  </Border>
+  <DockPanel Margin="22,18,22,14">
+   <StackPanel DockPanel.Dock="Top">
+    <DockPanel Margin="0,0,0,16">
+     <Button Style="{StaticResource IconButton}" DockPanel.Dock="Right" Tag="&#xE838;" Content="Library folder" Click="FolderClick" VerticalAlignment="Center"/>
+     <StackPanel Margin="0,0,12,0">
+      <TextBlock Text="Library" FontSize="23" FontWeight="SemiBold"/>
+      <TextBlock Text="Name a session in the editor to find it here. Names stay out of exports." Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+     </StackPanel>
+    </DockPanel>
+    <DockPanel>
+     <ComboBox Name="Kind" Width="172" DockPanel.Dock="Right" SelectedIndex="0" Margin="10,0,0,0" AutomationProperties.Name="Filter library" SelectionChanged="Filter">
+      <ComboBoxItem>All sessions</ComboBoxItem>
+      <ComboBoxItem>Windows</ComboBoxItem>
+      <ComboBoxItem>Screens</ComboBoxItem>
+      <ComboBoxItem>Imported videos</ComboBoxItem>
+      <ComboBoxItem>With status</ComboBoxItem>
+     </ComboBox>
+     <local:SearchField Tag="Search loaded sessions by name or date" x:Name="Search" AutomationProperties.Name="Find a loaded session" AutomationProperties.AcceleratorKey="Ctrl+F" MaxLength="120"/>
+    </DockPanel>
+   </StackPanel>
+   <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" MinHeight="32">
+    <Button Name="More" DockPanel.Dock="Right" Content="Load older" Padding="12,5" Margin="8,0,0,0" Click="MoreClick" Visibility="Collapsed"/>
+    <TextBlock Name="Status" Style="{StaticResource Hint}" Foreground="{StaticResource Lime}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+   </DockPanel>
+   <Grid Margin="0,14,0,0">
+    <ListBox Name="Sessions" SelectionMode="Single" AutomationProperties.Name="Local sessions" SelectionChanged="SessionChanged"
+       VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="DoubleClick">
+     <ListBox.ItemTemplate>
+      <DataTemplate>
+       <DockPanel Margin="2,4">
+        <Border Background="#282C40" CornerRadius="8" Width="40" Height="40" Margin="0,0,13,0">
+          <TextBlock Style="{StaticResource Glyph}" Text="{Binding Icon}" HorizontalAlignment="Center" FontSize="18"/>
+        </Border>
+        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="14,0,4,0">
+         <TextBlock FontSize="13" HorizontalAlignment="Right" Foreground="#CBBDFB" Text="{Binding Source}"/>
+         <TextBlock FontSize="12" HorizontalAlignment="Right" Foreground="#FFD391" Text="{Binding State}"/>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center">
+         <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+         <TextBlock Text="{Binding Details}" Foreground="{StaticResource Soft}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+        </StackPanel>
+       </DockPanel>
+      </DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Name="Empty" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" Margin="15" IsHitTestVisible="False"/>
+   </Grid>
+  </DockPanel>
+ </DockPanel>
+</Window>

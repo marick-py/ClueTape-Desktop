@@ -1,6 +1,6 @@
 # Third-party notices
 
-The RC4 Windows package includes ScreenRecorderLib 7.0.1 for x64, the .NET and Windows Desktop 10.0.16 runtimes, Microsoft.Windows.SDK.NET projections and WinRT.Runtime. License and notice files are included in this directory.
+The RC5 Windows package includes ScreenRecorderLib 6.6.0 for x64, the .NET and Windows Desktop 10.0 runtimes, Microsoft.Windows.SDK.NET projections and WinRT.Runtime. License and notice files are included in this directory.
 
 - [ScreenRecorderLib](https://github.com/sskodje/ScreenRecorderLib) · [MIT](ScreenRecorderLib-MIT.txt)
 - [.NET Runtime](https://github.com/dotnet/runtime) · [MIT](NET-MIT.txt) and [third-party notices](NET-THIRD-PARTY-NOTICES.txt)

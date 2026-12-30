@@ -4,10 +4,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>14</LangVersion>
     <Deterministic>true</Deterministic>
-    <Product>OrmaLoop Desktop</Product>
-    <Authors>OrmaLoop</Authors>
-    <Description>Mostra. Spiega. Verifica.</Description>
-    <Version>1.0.0-rc.4</Version>
+    <Product>ClueTape Desktop</Product>
+    <Authors>ClueTape</Authors>
+    <Description>Show. Explain. Verify.</Description>
+    <Version>1.0.0-rc.5</Version>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 </Project>

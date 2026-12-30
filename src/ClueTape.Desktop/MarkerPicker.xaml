@@ -1,0 +1,63 @@
+<Window x:Class="ClueTape.Desktop.MarkerPicker" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ClueTape.Desktop"
+    Style="{StaticResource Shell}" Title="ClueTape  ·  Choose markers" Width="654" Height="625" MinWidth="510" MinHeight="414" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+ <DockPanel Background="{StaticResource Ground}">
+  <Border DockPanel.Dock="Bottom" Background="#191B27" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0" Padding="20,14">
+   <DockPanel>
+    <Button Name="Apply" DockPanel.Dock="Right" Style="{StaticResource Action}" Click="ApplyClick" IsDefault="True" Content="Use selection"/>
+    <Button DockPanel.Dock="Right" IsCancel="True" Margin="0,0,9,0" Content="Cancel"/>
+    <TextBlock Name="Summary" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Lime}" AutomationProperties.LiveSetting="Polite"/>
+   </DockPanel>
+  </Border>
+  <DockPanel Margin="22,18,22,16">
+   <StackPanel DockPanel.Dock="Top">
+    <TextBlock Text="Choose markers" FontSize="22" FontWeight="SemiBold"/>
+    <TextBlock Text="Choose what to share this time. The editor keeps its original selection." Style="{StaticResource Hint}" Margin="0,5,0,16"/>
+    <DockPanel>
+     <ComboBox Name="Kind" Width="156" DockPanel.Dock="Right" Margin="10,0,0,0" AutomationProperties.Name="Filter by marker type" SelectionChanged="FilterChanged"/>
+     <local:SearchField Tag="Search ID, time, note or expected result" x:Name="Search" AutomationProperties.Name="Find a marker by ID, note or expected result" MaxLength="200"/>
+    </DockPanel>
+    <DockPanel Margin="0,12,0,9">
+     <Button Content="Clear shown" DockPanel.Dock="Right" Padding="10,5" Margin="7,0,0,0" Click="ClearClick"/>
+     <Button Content="Select shown" DockPanel.Dock="Right" Padding="10,5" Click="SelectClick"/>
+     <TextBlock Name="Shown" Style="{StaticResource Hint}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+     <CheckBox Name="Frames" Content="Show frames" Margin="14,0,4,0" VerticalAlignment="Center"
+          AutomationProperties.Name="Preview marker frames on this PC"
+          ToolTip="See a small local preview with drawings. This does not add images to your handoff."/>
+    </DockPanel>
+   </StackPanel>
+   <Grid>
+    <ListBox Name="Options" SelectionMode="Multiple" VirtualizingPanel.CacheLength="0" Tag="{Binding IsChecked,ElementName=Frames}" AutomationProperties.Name="Markers for this handoff" SelectionChanged="ScopeChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <DockPanel Margin="1,2">
+           <CheckBox VerticalAlignment="Center" Margin="1,0,4,0" IsHitTestVisible="False" Focusable="False"
+                IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=ListBoxItem},Mode=OneWay}"/>
+           <Border Name="Tile" Width="112" Height="63" Background="#0C1117" CornerRadius="5" Margin="4,0,12,0" Visibility="Collapsed">
+            <Grid>
+             <TextBlock Style="{StaticResource Glyph}" Text="&#xE91B;" Foreground="#CAB8FF" HorizontalAlignment="Center"/>
+             <Image Name="Frame" Stretch="Uniform" AutomationProperties.Name="{Binding Id}"
+                    IsVisibleChanged="PreviewChanged" DataContextChanged="PreviewChanged" Unloaded="ReleasePreview"/>
+            </Grid>
+           </Border>
+           <StackPanel VerticalAlignment="Center">
+            <DockPanel>
+             <TextBlock Text="{Binding Type}" Foreground="#CBBDFB" DockPanel.Dock="Right" FontWeight="SemiBold"/>
+             <TextBlock Text="{Binding Id}" Foreground="{StaticResource Lime}" FontWeight="SemiBold" Margin="0,0,12,0"/>
+             <TextBlock Text="{Binding Time}" FontFamily="Consolas" Foreground="{StaticResource Soft}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Text="{Binding Caption}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+           </StackPanel>
+          </DockPanel>
+          <DataTemplate.Triggers>
+           <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBox}}" Value="True">
+            <Setter TargetName="Tile" Property="Visibility" Value="Visible"/>
+           </DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Name="Empty" Style="{StaticResource Hint}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="No matching markers." IsHitTestVisible="False"/>
+   </Grid>
+  </DockPanel>
+ </DockPanel>
+</Window>

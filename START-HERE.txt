@@ -1,27 +1,34 @@
-OrmaLoop Desktop   /   Windows x64   /   Release candidate
+ClueTape Desktop   /   Windows x64   /   Release candidate
 
-1. Extract the full folder to a short local path such as D:\Apps\OrmaLoop.
+1. Extract the full folder to a short local path such as D:\Apps\ClueTape.
 2. Run Verify.cmd to test the media libraries and export pipeline on the
    synthetic sample. The expected result is PASS. No audio or screen capture
    starts during this check.
-3. Run "Add to Start.cmd" once. Press the Windows key, type OrmaLoop and
-   press Enter. Alternatively, open Launch.cmd or portable\OrmaLoop.exe.
+3. Run "Add to Start.cmd" once. Press the Windows key, type ClueTape and
+   press Enter. Alternatively, open Launch.cmd or portable\ClueTape.exe.
 4. Press F1 to try the sample video. For live capture, choose a window by
    thumbnail or search by title with Ctrl+F. Capturing a display includes
    other visible applications. Start with 30 fps and hardware encoding.
    Microphone and system audio start off. To narrate, explicitly choose a
    microphone. Try the five-second check and listen back in the editor.
-5. Start recording and wait for the timer. Mark a bug with Ctrl+Alt+1,
+5. Under Data and AI, choose how much to log. Markers only skips event logs.
+   Start recording and wait for the timer. Mark a bug with Ctrl+Alt+1,
    draw an arrow with Ctrl+Alt+A and stop with Ctrl+Alt+S or the Stop button.
 6. Start with a short report for the relevant marker. Look back for a click,
    set export limits or compare a previous export. A private interval allows
    only text for markers outside it. See docs\INTEGRATIONS.md for web and
    terminal events.
-7. Choose text, text with PNGs or clips with details. Inspect review.zip and
-   the individual files before sharing.
+7. Open Codex and Claude. Use Choose to select markers and Show frames for
+   local previews. Choose Quick and Copy for chat for a single message.
+   Or use Create folder and ZIP, inspect the files and Copy request.
+   Chat mode omits the local path. Nothing is sent automatically.
+   See docs\CODEX-CLAUDE.md for examples.
 
-Close any old ReviewKit editor before upgrading. Existing recordings remain
-on your PC. Only share the exports you have reviewed.
+Use Ctrl+O on the home screen to find recordings by date or library name.
+The name stays in the session. Review context can be shared.
+
+Close earlier ReviewKit and OrmaLoop editors before upgrading.
+Existing recordings remain on your PC. Only share the exports you have reviewed.
 
 Includes .NET. Requires the Windows Visual C++ x64 runtime and media components.
 The executable is unsigned. Build from source using the .NET 10 SDK if preferred.

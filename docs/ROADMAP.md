@@ -1,20 +1,20 @@
-# OrmaLoop roadmap
+# ClueTape roadmap
 
-[Follow progress toward 1.0](https://github.com/marick-py/OrmaLoop-Desktop/issues/6) · [Suggest an idea](https://github.com/marick-py/OrmaLoop-Desktop/discussions/categories/ideas)
+[Follow progress toward 1.0](https://github.com/marick-py/ClueTape-Desktop/issues/6) · [Suggest an idea](https://github.com/marick-py/ClueTape-Desktop/discussions/categories/ideas)
 
-The baseline below is RC4. Proposed work should preserve explicit selection, local processing and text-only export without decoding video frames.
+The current candidate is RC5. The [approved 1.0 scope](https://github.com/marick-py/ClueTape-Desktop/issues/9) tracks ten improvements separately from the release checks. Preserve explicit selection and local processing. A normal text handoff should require no image decoding or scan of the mouse log.
 
-| Need | Available in RC4 | Next step to evaluate |
+| Need | Available in RC5 | Next check |
 | --- | --- | --- |
-| I marked a problem late | Find a recent click, labeled web click or error in the preceding 15 seconds and move the marker manually | Check performance on long logs |
-| I clicked repeatedly | Flag three nearby clicks in two seconds or clicks on the same web label. Warn about losses and missing data | Limit optional visual analysis to the chosen interval and distinguish waiting from a missed response |
-| Did the fix work? | Compare timing, notes and compatible events with a previous export | Add explicit expected outcomes and action sequence alignment |
-| Reduce AI input | Copy by ID. Choose from three formats. Limit text, PNGs, pixels, duration and diagnostics | [Measure exact PNG reuse](https://github.com/marick-py/OrmaLoop-Desktop/issues/3) while preserving IDs, timestamps and annotations |
-| Avoid repeating context | Stable marker identifiers and copyable differences | Optional local delivery history and verified baseline reuse. A missing marker alone cannot prove a fix |
-| Check recording quality | Five-second trial, playback, event losses and dark-frame sampling | Validate voice and audio mixing on physical devices |
-| Keep a moment private | Persistent intervals block all media and attachments. Only outside markers can leave as text | Consider selective media only after verifying masking, audio and overlapping metadata |
-| Get help | F1, a sample video and a plain-language support request | Guide occasional users through review before sharing |
-| Reuse a report | Ticket, checklist and test proposal templates | Generate instructions with only the requested frames |
-| Combine evidence | One video source, up to six web or terminal traces and optional Android mirroring with scrcpy | Align additional authorized clocks only with explicit offset and uncertainty |
+| I marked a problem late | Find the last click, labeled web click or error in 15 seconds and move the marker manually | Validate responsiveness on long logs |
+| I clicked repeatedly | Flag repeated clicks and compare four frames around a click on request | Check brief menus, animations and dark scenes. Never infer a cause from movement alone |
+| Did the fix work? | Compare matched steps, timing, requests, errors, expectations and reported results | Validate different workflows and ambiguous action sequences |
+| Reduce assistant input | Five recording log choices, three first-read limits, budgets, chosen IDs, cropping and exact PNG reuse | [Test additional image cases](https://github.com/marick-py/ClueTape-Desktop/issues/3) without losing drawings or timestamps |
+| Avoid repeating context | Explicit baseline and changes-only text handoff | Evaluate multi-revision history against its storage and complexity |
+| Check recording quality | Trial, playback, event losses, dark-frame sampling and text recovery after interruption | Check low-motion finalization, voice, mixing and physical displays |
+| Keep a moment private | Private ranges block media and attachments. A text handoff can hide literal phrases | Verify masking and overlapping media before considering selective exports |
+| Get help | F1, a sample video, chat draft and plain-language support request | Check with first-time users |
+| Reuse a report | Tickets, chronological checklists and test proposals with optional evidence | Validate instructional steps from real workflows with permission |
+| Combine evidence | One video source, six optional traces, manual synchronization, estimated uncertainty and optional scrcpy mirroring | Measure clock drift and device timing on authorized hardware |
 
-Compare losses, timing and resource use for recording changes. For reports, measure bytes before the first useful evidence, characters, images, pixels, seconds and omissions. Keep capture user-initiated and local.
+Measure losses, timing and resource use for recording changes. For reports, track bytes before evidence, characters, images, pixels, seconds and omissions. Keep the [demo gallery](DEMO.md) as placeholders until the owner supplies approved material.

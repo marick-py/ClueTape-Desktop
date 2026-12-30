@@ -1,25 +1,27 @@
-# OrmaLoop Desktop maintainer handoff
+# ClueTape Desktop maintainer handoff
 
-[Quick start](README.md) · [Test plan](docs/TESTING.md) · [Verification record](docs/VERIFICATION.md) · [Release process](docs/RELEASE.md) · [Open work](https://github.com/marick-py/OrmaLoop-Desktop/issues/6)
+[Quick start](README.md) · [Test plan](docs/TESTING.md) · [Verification record](docs/VERIFICATION.md) · [Release process](docs/RELEASE.md) · [Open work](https://github.com/marick-py/ClueTape-Desktop/issues/6)
 
 ## Product
 
 Help people review websites, desktop applications and mirrored Android devices while using them. A shortcut marks an issue or suggested change. A recipient should be able to reproduce the problem and check a fix without watching an entire session. Start with the smallest useful report. Preserve the option to add a screenshot, clip or trace deliberately.
 
-English is the primary language for the app, generated reports, accessibility labels, documentation and GitHub. Orbita is the official logo. Keep the executable, shortcut and README icon consistent. The [demo gallery](docs/DEMO.md) contains placeholders until the interface is ready for recording.
+English is the primary language for the app, generated reports, accessibility labels, documentation and GitHub. Film Detective is the official logo. Keep the executable, shortcut and README icon consistent. The [demo gallery](docs/DEMO.md) contains placeholders until the interface is ready for recording.
 
 ## Where to start
 
 1. Read [AGENTS.md](AGENTS.md), then inspect the current version in Directory.Build.props and the [changelog](CHANGELOG.md). Check the remote branch before integrating work from a staging directory. Preserve uncommitted changes.
 2. Keep the downloaded Windows ZIP as a baseline. Its `portable` folder contains a ready-to-run build. A source checkout requires compilation. Always test the new copy under `artifacts/win-x64` after edits.
-3. Check native startup and both sample exports before recording anything. Verify ScreenRecorderLib x64, Visual C++ and Windows media dependencies. Review exit code, check.txt and the actual files.
+3. Check native startup, the chat draft and all three sample exports before recording anything. Verify ScreenRecorderLib x64, Visual C++ and Windows media dependencies. Review exit code, check.txt and the actual files.
 4. Reproduce one failure at a time using a fictional test window. Record environment, exact steps, expected behavior, result and relevant measurements. Add a regression test before closing a defect. Keep personal sessions, account details and raw logs outside the repository.
 
 ## Baseline and next checks
 
-RC4 renamed ReviewKit to OrmaLoop and retained compatibility with older sessions. It added a short trial recording, quality checks, recent click and error search, private intervals, export budgets and comparison against earlier indexes. RC3 introduced the visual picker, capture profiles, short summaries and optional browser and terminal traces. The [verification record](docs/VERIFICATION.md) distinguishes results by candidate.
+RC5 adds configurable event logging, short chat drafts, per-ID evidence, preview and masking, revision updates, response sampling, trace filtering and manual alignment. See [the handoff guide](docs/CODEX-CLAUDE.md). A pending video keeps its saved markers available independently of native finalization. A release must pass the no-window checkpoint test and the low-motion regression before any long-run claim.
 
-The main open check for 1.0 is a **real voice test with explicit consent**. Choose the intended input, record test speech and listen to both the original and a clip. Test PC mixing only when authorized. Verify physical gestures and multi-monitor transitions at 150% scaling separately. Android mirroring requires an authorized device and remains optional.
+RC5 renamed OrmaLoop to ClueTape. RC4 renamed ReviewKit to OrmaLoop and retained compatibility with older sessions. It added a short trial recording, quality checks, recent click and error search, private intervals, export budgets and comparison against earlier indexes. RC3 introduced the visual picker, capture profiles, short summaries and optional browser and terminal traces. The [verification record](docs/VERIFICATION.md) distinguishes results by candidate.
+
+Before 1.0, repeat the static, animated, long and restart window tests with the pinned recording library. The synthetic file tests exercise the encoder separately. Check frame delivery as well as file readability. A **real voice test with explicit consent** remains open. Choose the intended input, record test speech and listen to both the original and a clip. Test PC mixing only when authorized. Verify physical gestures and multi-monitor transitions at 150% scaling separately. Android mirroring requires an authorized device and remains optional.
 
 ## Acceptance checks
 

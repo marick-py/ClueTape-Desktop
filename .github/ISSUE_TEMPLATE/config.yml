@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Help, ideas and questions
-    url: https://github.com/marick-py/OrmaLoop-Desktop/discussions
+    url: https://github.com/marick-py/ClueTape-Desktop/discussions
     about: Talk to the community even if you have no reproduction steps yet.
   - name: Private security report
-    url: https://github.com/marick-py/OrmaLoop-Desktop/security/policy
+    url: https://github.com/marick-py/ClueTape-Desktop/security/policy
     about: Follow the private reporting process for vulnerabilities.

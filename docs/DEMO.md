@@ -1,6 +1,6 @@
-# Twelve ways to try OrmaLoop
+# Twelve ways to try ClueTape
 
-[Home](../README.md) · [Guide](GUIDE.md) · [Media tracker](https://github.com/marick-py/OrmaLoop-Desktop/issues/4)
+[Home](../README.md) · [Guide](GUIDE.md) · [Media tracker](https://github.com/marick-py/ClueTape-Desktop/issues/4)
 
 **Video and screenshot slots are reserved for the finished interface.** Until then, try these scenarios with the bundled sample, a test window and fictional data. Durations are targets for the planned videos.
 
@@ -8,8 +8,8 @@
 
 | Scene | Try this | Check the result | Video | Screenshot |
 | --- | --- | --- | --- | --- |
-| 01 · First launch | Start OrmaLoop, press F1 and choose the sample | The video opens without recording your desktop | 20 s · planned | Pending |
-| 02 · Right source | Search with Ctrl+F, then switch between windows and displays on a test desktop | The preview follows your selection. Turn off thumbnails and verify they disappear | 25 s · planned | Pending |
+| 01 · First launch | Start ClueTape, press F1 and choose the sample | The video opens without recording your desktop | 20 s · planned | Pending |
+| 02 · Right source | Search with Ctrl+F, enlarge thumbnails with Ctrl+L and switch between windows and displays on a test desktop | The preview follows your selection. Turn off thumbnails and verify they disappear | 25 s · planned | Pending |
 | 03 · Quick test | Choose a synthetic window and start the five-second test | Recording stops automatically and opens in the editor. Startup can add time | 15 s · planned | Pending |
 | 04 · Point it out | Pause the sample at two seconds, add a marker and draw an arrow at the counter | The PNG shows the arrow. The source video stays intact | 25 s · planned | Pending |
 

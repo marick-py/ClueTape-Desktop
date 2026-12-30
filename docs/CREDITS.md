@@ -10,13 +10,13 @@
 | [.NET Runtime](https://github.com/dotnet/runtime) and [WPF](https://github.com/dotnet/wpf) | Runtime and Windows interface |
 | [C#/WinRT](https://github.com/microsoft/CsWinRT) and [Windows SDK](https://www.nuget.org/packages/Microsoft.Windows.SDK.NET.Ref/) | Media and system APIs |
 
-[FFmpeg and ffprobe](https://ffmpeg.org/) support optional checks. [scrcpy](https://github.com/Genymobile/scrcpy) displays an authorized Android device in a window. Install those tools separately. The [OrmaLoop MIT license](../LICENSE) covers the original code. Dependencies retain their respective notices.
+[FFmpeg and ffprobe](https://ffmpeg.org/) support optional checks. [scrcpy](https://github.com/Genymobile/scrcpy) displays an authorized Android device in a window. Install those tools separately. The [ClueTape MIT license](../LICENSE) covers the original code. Dependencies retain their respective notices.
 
 ## Projects we studied
 
 These projects informed the review workflow. A shared idea does not imply code reuse, integration or endorsement.
 
-| Project | Idea | How OrmaLoop approaches it |
+| Project | Idea | How ClueTape approaches it |
 | --- | --- | --- |
 | [MarkuprPlus](https://github.com/hashfunction/MarkuprPlus) · hashfunction | Turn a recording into Markdown for coding assistants | A marker ID connects the note, screenshot and clip. Start with text alone |
 | [dev3000](https://github.com/vercel-labs/dev3000) · Vercel Labs | Put development events on one timeline | Align up to six optional traces with a desktop recording |
@@ -28,4 +28,4 @@ Our goal is to help you **locate the action, narrow the evidence and repeat the 
 
 ## Visual identity
 
-[Orbita](OrmaLoop.png) is the official OrmaLoop logo. Its cursor closes the gap in the ring. It was created for this project with OpenAI image generation and selected for legibility at Windows icon sizes.
+[Film Detective](ClueTape.png) is the ClueTape logo. A magnifying glass frames an orange bug on a strip of film. The icon was created for this project with OpenAI image generation and supplied in multiple sizes for Windows.

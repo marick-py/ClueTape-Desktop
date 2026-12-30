@@ -14,14 +14,14 @@ try {
     $portable = Join-Path $root 'artifacts/win-x64'
     $output = Join-Path $root 'artifacts/release'
     if (Test-Path $output) { throw 'The artifacts/release folder already exists. Use a clean checkout.' }
-    foreach ($path in 'OrmaLoop.exe','OrmaLoop.dll','ScreenRecorderLib.dll','licenses/README.md') {
+    foreach ($path in 'ClueTape.exe','ClueTape.dll','ScreenRecorderLib.dll','licenses/README.md') {
         if (!(Test-Path -LiteralPath (Join-Path $portable $path) -PathType Leaf)) { throw "Missing file: $path" }
     }
-    if ((Get-Item "$portable/OrmaLoop.dll").VersionInfo.ProductVersion.Split('+')[0] -cne $version) {
+    if ((Get-Item "$portable/ClueTape.dll").VersionInfo.ProductVersion.Split('+')[0] -cne $version) {
         throw 'Build does not match the requested version.'
     }
     $staging = Join-Path $root ('artifacts/stage-' + [guid]::NewGuid().ToString('N'))
-    $app = Join-Path $staging 'OrmaLoop-Desktop'
+    $app = Join-Path $staging 'ClueTape-Desktop'
     [void][IO.Directory]::CreateDirectory($app)
     $files = git -c core.quotepath=false ls-files -- '*.md' '*.slnx' '*.cmd' '*.props' 'START-HERE.txt' 'LICENSE*' '.editorconfig' '.gitattributes' '.gitignore' 'src' 'tests' 'tools' 'integrations' 'licenses' 'docs' 'samples/test-pattern.mp4' 'samples/test-pattern.srt' ':!.github'
     if ($LASTEXITCODE -ne 0 -or $files -notcontains 'Launch.cmd' -or $files -notcontains 'samples/test-pattern.mp4') {
@@ -49,12 +49,12 @@ try {
     }
     $manifest | Set-Content -LiteralPath "$app/SHA256SUMS.txt" -Encoding utf8NoBOM
     [void][IO.Directory]::CreateDirectory($output)
-    $name = "OrmaLoop-Desktop-$version-win-x64.zip"
+    $name = "ClueTape-Desktop-$version-win-x64.zip"
     $zip = Join-Path $output $name
     [IO.Compression.ZipFile]::CreateFromDirectory($staging, $zip)
     $archive = [IO.Compression.ZipFile]::OpenRead($zip)
     try {
-        $prefix = 'OrmaLoop-Desktop/'
+        $prefix = 'ClueTape-Desktop/'
         if ($archive.Entries.Count -ne ($manifest.Count + 1)) { throw 'Incorrect file count.' }
         foreach ($line in $manifest) {
             $entry = $archive.GetEntry($prefix + $line.Substring(66))

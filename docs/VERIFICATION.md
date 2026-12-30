@@ -1,12 +1,87 @@
 # Windows verification record
 
-**Baseline · 1.0.0-rc.4 · Windows x64 · 29 December 2026**
+**1.0.0-rc.5 · Windows x64 · 30 December 2026**
 
-[Repeat the checks](TESTING.md) · [English test summary](results.txt) · [Open 1.0 checks](https://github.com/marick-py/OrmaLoop-Desktop/milestone/1)
+[Repeat the checks](TESTING.md) · [English test summary](results.txt) · [Open 1.0 checks](https://github.com/marick-py/ClueTape-Desktop/milestone/1)
 
-The tested workflow covers window capture, annotation, reopening sessions, and exporting reports, images and clips. The main outstanding check is a real voice recording and listening test. Microphone and system audio start off. Use a test window and replay 30 seconds before relying on narration.
+RC5 is a release candidate. The tests below use fictional examples. Check your selected source with a short recording before relying on it. Long live window captures with the final encoder, physical speech, audio mixing and mixed-DPI displays still require separate tests.
 
-The baseline PC used Windows 11 x64 build 26200 at 100% scaling, an RTX 4070 SUPER with driver 621.47, .NET SDK 10.0.405, .NET and Windows Desktop 10.0.16, ScreenRecorderLib 7.0.1 and FFmpeg/ffprobe 9.0.1. All test content was synthetic. No personal session, microphone, system audio or full desktop was recorded.
+The baseline PC used Windows 11 x64 build 26200 at 100% scaling, an RTX 4070 SUPER with driver 621.47, .NET SDK 10.0.405, .NET and Windows Desktop 10.0.16, ScreenRecorderLib 7.0.1 during diagnosis, 6.6.0 for the candidate and FFmpeg/ffprobe 9.0.1. All test content was synthetic. No personal session, microphone, system audio or full desktop was recorded.
+
+## RC5 · Focused handoffs and Windows interface
+
+The Release build completed with warnings treated as errors. The portable suite exercised 168 checks without an external media tool and 180 when including FFmpeg. The Windows suite checked 27 interface behaviors and five checkpoint cases. On an inactive Windows desktop, 81 checks covered the review and source lists, with 63 additional checks in the editor. These counts describe the suites. They overlap in coverage.
+
+The first packaged build opened with `Launch.cmd` on an isolated desktop in 1.409 seconds and exited normally. The internal checksums for 535 files matched, including the portable application and 126 project files. All ten icon sizes in the executable matched Film Detective. The self-contained executable opened the bundled video, prepared a chat draft and card, and exported clips with and without the sample's silent AAC track.
+
+### A short first read
+
+A portable test placed 19,996 warnings and four actions or requests across 160 markers. It added an excluded marker, two identical HTTP status codes with different durations and a known error near the last included marker. The Quick index was **928 bytes**, including the error after **375 UTF-8 bytes**. One run took 30 ms. All 160 IDs appeared exactly once across the pages, starting with R160. The test enforced the 1,024, 2,048 and 4,096 byte limits for index pages and standalone chat drafts. Long international text retained an excerpt of both observed and expected results, the error and the previous action.
+
+The plain text test locked the mouse log and used a renderer that would fail on any call. The archived text matched the preview. Tests covered masked text before truncation, omitted markers in overlapping intervals, missing terminal coverage, late web errors, stable baselines, renumbering and changes-only updates. No paid model calls were involved. Bytes and pixels measure the amount of evidence, not charges.
+
+| Synthetic input or export | Result |
+| --- | --- |
+| 8,000 moves, press, release and scroll | Full · 8,003 mouse entries. Sampled · 13. Clicks · 3. Frames and markers · 0. No event file for markers only. |
+| Four markers at the same time and size | One source decode. Four images in a standard visual summary, three distinct PNGs for the assistant. Every marker remained present. |
+| Standard visual summary | 357,796 PNG bytes, 921,600 pixels. ZIP 358,672 bytes. |
+| Assistant handoff | 268,452 PNG bytes, 691,200 pixels. ZIP 269,918 bytes. A one-pixel annotation change remained distinct. |
+| Imported MP4 with Chrome and terminal reference points | Seven events. A 561-byte draft included a click, HTTP 503 and a terminal error. No raw text, paths or query strings. |
+
+The PNG comparison alternated order on the included 640×360 sample. The standard summary took 879, 422 and 472 ms. The assistant folder and ZIP took 530, 433 and 499 ms. It measures an exact duplicate at the same moment. Changing the requested size or time forced a fresh decode. The box crop and saved PNG were compared pixel by pixel. The windows tests also verified a 512 px long edge, silent clips, late cancellation, private ranges and text-only recovery.
+
+### Local event processing
+
+On a generated 57,892,890-byte mouse log with one million rows, Look back found the same 15 clicks before and after the block reader change. The median of three warm searches changed from 140 to 118 ms. Current-thread allocations per call changed from 136,842,520 to 1,463,744 bytes. A separate click summary found the same eight clicks with 1,464,224 bytes allocated. These measurements cover temporary managed allocations on one thread. They do not measure peak RAM.
+
+The local HTTP archive test combined UTC and UTC+02:00 timestamps, sorted them, retained HTTP 503 and reported status zero as unavailable. Sentinel values in the URL, request, response, headers and filename were absent from the projected data and assistant handoff. Invalid dates and malformed rows were rejected. This test used generated HAR entries. The browser test below uses the development module.
+
+The headless Chrome run recorded a click, a console signal, fetch 503 and XHR 204 on a local development page. The PowerShell test forwarded 20,006 lines in 825 ms in one run, counted six omissions and preserved higher-priority late errors. Custom limits, early close and the absence of raw text were checked.
+
+### Windows and compatibility
+
+- Tested the library with 27 synthetic folders, including an unreadable manifest, a pending capture and a protected session. Browsing loaded 24 then 3 without decoding video. Filtering, clearing, reopening a local name and omitting it from shared text passed.
+- A separate, inactive Windows desktop exercised WPF controls. Checks covered button and keyboard commands, opt-in setup, two live-list layouts, the selected option, both scrollbar menus, page scrolling, destructive confirmations and marker selection across filtered lists. Test copies used an in-memory destination. No system clipboard or physical input test was required.
+- The legacy 0.1.0 fixture remained readable. A recorded RC3 sample retained both markers, a 31,000 ms duration and 988 ms offset. Reprocessing old synthetic observations yielded HTTP 503 and a terminal error for R002. Its 549-byte draft and 1,018-byte text ZIP were prepared locally. Standard export sizes were 717 bytes for the summary and 127,295 bytes for three FFmpeg clips and their accompanying files in the ZIP.
+- A pre-pin RC5 workflow test covered immediate stop, three stop routes, minimization, resize, source closure and a five-second trial. The trial lasted 5,165 ms, with no audio, event log or reported loss. The two measured corners of the visible content spanned rows 59–282 for predicted rows 59–285.
+- Two light and sound pulses at 2 s and 6 s were trimmed into an interval beginning at 1.230 s. Flashes landed at 770 and 4,770 ms, audio at 791 and 4,791 ms. The offset was +21 ms at both ends. The silent version kept both video transitions and had no audio track. This checks file export only.
+
+### Imported video timing
+
+The bundled clip's visible counter exposed an early thumbnail on Windows. A separate moving bar test at 30 fps compared four five-second MP4s on this PC. With zero reordered frames, ten requested positions matched the bar. The other three inputs showed one or two frames of delay in the image relative to the requested time, except at the beginning. Rewriting the container timestamps with FFmpeg reproduced the expected position at all 30 of those points. Stream hashes matched after adjusting the sample and in the automated moving bar regression. This is a file-specific option. The app never applies a constant shift across all recordings.
+
+### Native encoder regression
+
+**Keep the candidate label.** The final RC5 dependency is [ScreenRecorderLib 6.6.0](https://www.nuget.org/packages/ScreenRecorderLib/6.6.0). Run the live window matrix, the low-motion ten-minute test and three restarts on that version before recommending sustained capture. Keep audio off unless the test has explicit consent.
+
+#### Earlier RC5 window tests with 7.0.1
+
+The source picker displayed three live thumbnails at the standard size and two at the larger size. Searching, scrolling and resizing released invisible rows. Hiding, switching source type and closing released the preview without a desktop fallback. The monitor list used disconnected or synthetic fixtures. No entire desktop was recorded.
+
+Four 60-second synthetic window tests at 2560×1440 with 100% scaling produced the following results. All had zero reported queue losses. Each row describes one run at the requested rate. CPU is process time divided by total logical capacity. The peak working set includes earlier tests in that process. GPU columns show maximum sampled process engine usage over 15–18 samples. An encoding preference does not identify the active codec implementation.
+
+| Request | CPU | Peak MiB | Callbacks | Decoded frames | Encode / 3D | Initial / final offset |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 30 fps software | 3.31% | 881 | 1,792 | 1,798 | 0 / 13% | +30 / −4 ms |
+| 30 fps hardware | 0.77% | 917 | 1,797 | 1,830 | 21 / 8% | −9 / −1 ms |
+| 60 fps software | 4.18% | 937 | 2,992 | 3,296 | 0 / 14% | +33 / +22 ms |
+| 60 fps hardware | 0.86% | 949 | 3,515 | 3,339 | 35 / 16% | +25 / +24 ms |
+
+At 640×360 and 30 fps with hardware requested, three 30-second trials used 37,314 bytes for 899 frame events, 286 bytes for four synthetic click entries, and no event file for markers alone. CPU was 1.13%, 1.18% and 1.05% respectively. Each trial reported zero queue loss. These small differences do not establish a CPU ranking.
+
+Two 75-second window tests completed with initial and final offsets of +5 / −28 ms and −1 / +5 ms. Other runs refused samples at 49.236 s and 40.874 s (0xc00d36b5), ran out of buffers (0xc00d4a3e) or stalled on save. Two software runs exceeded the completion timeout on a low-motion scene. The ten-minute window test did not finalize within 30 seconds. Its checkpoint retained 600,026 ms, both markers at 1,501 and 598,506 ms, 12,247 callbacks and zero queue losses. A separate source-closure timeout left a readable MP4. Rechecking the file matters.
+
+#### Isolating the writer without screen capture
+
+A standalone harness sent a single PNG to the native encoder. On 7.0.1 software stalled and hardware reported 0xc00d36b5. Low latency did not reliably resolve this. In two other completed 75-second file tests only 2,052 of 2,250 and 1,640 of 2,249 nominal frames decoded. The [upstream comparison](https://github.com/sskodje/ScreenRecorderLib/compare/v6.6.0...v7.0.1) includes a change to [periodic writer flushing](https://github.com/sskodje/ScreenRecorderLib/blob/v7.0.1/ScreenRecorderLibNative/RecordingManager.cpp#L597-L607). A [Media Foundation flush](https://learn.microsoft.com/en-us/windows/win32/api/mfreadwrite/nf-mfreadwrite-imfsinkwriter-flush) can discard queued samples. These observations do not establish the root cause.
+
+With 6.6.0 the standalone harness completed a 600.033 s static file with 17,097 callbacks and 18,001 decoded frames. It finalized in 54 ms. Three five-second runs in separate processes also completed. ClueTape's PNG test used a frame from the sample, 640×360, 30 fps. The 75-second software and hardware runs had 2,162 and 1,520 callbacks, 2,249 and 2,247 decoded frames and a mean absolute RGB error under one code value at both markers.
+
+A subsequent **ClueTape ten-minute file test** used a single encoder at idle priority restricted to two logical processors. No other hardware encoding was observed at startup. The H.264 file was 14,261,736 bytes and 600,000 ms long, with 16,294 callbacks and **18,000 of 18,000 frames decoded**. Stop completed in 102 ms. The two markers at 1,014 and 599,019 ms each showed a mean absolute RGB error of 0.66. Three more recordings in the same process lasted 5,000 ms each and decoded 150 frames each. Their callback counts were 147, 146 and 142. They finalized in 83, 108 and 162 ms. All four had two readable markers, no audio and zero reported queue losses. Reopening the long file, seeking to 0.2 and 599.8 seconds and exporting the last 1.2 seconds without audio passed. The exported PNG matched the preview pixel for pixel. This test exercises the application recorder with a PNG input. It cannot verify motion or live window capture.
+
+Stress tests also exposed a limit on 6.6.0. With overlapping encoders at idle priority restricted to two logical processors, one longer run exhausted buffers after about 454 s. A second software run produced 2,247 frames from only 266 callbacks. A separate video-file experiment missed a color change or timed out under contention. In another ten-minute attempt, the encoder stalled at 753 callbacks during severe CPU contention. The video was unreadable but the checkpoint saved 600,025 ms and both markers. Windows reported full CPU utilization during the stress tests. Do not equate container duration or decodable frame count with live motion.
+
+The panel warns about infrequent or missing updates. Playback checks, click inspection, the report and the assistant handoff call out recordings with few updates. This warning alone cannot distinguish a still scene from a capture problem. Stop releases input hooks and starts a checkpoint before asking the encoder to finish. A simulated stall verified exclusive editing, marker and log persistence and reopening. The app preserves the original and offers a text recovery view if the video cannot be verified. No complete MP4 is guaranteed after encoder failure.
 
 ## RC4 · OrmaLoop
 
@@ -72,11 +147,12 @@ Requested fps, callback count and decoded frames describe different things. Repe
 
 - Immediate stop could leave a zero-byte MP4. The panel now reports missing frames and avoids opening an empty file.
 - Resizing could distort coordinates across black bars. Mouse and drawing paths now share a transform. The resize test observed rows 59–282 for predicted 59–285.
-- Audio packet preview was disabled by the library. Source labels, signal monitoring and end-of-recording checks improve diagnosis. A moving mix meter cannot establish microphone audibility.
+- RC5 checks separate endpoint levels when available. A moving meter cannot establish microphone audibility in the saved recording.
 - Verify selected source dimensions for high-resolution tests. A small logical layout does not simulate changing Windows scaling.
 
-1. With consent, select a real microphone, speak near both ends and compare the original with the exported clip. Test system mixing only if requested. [Voice test](https://github.com/marick-py/OrmaLoop-Desktop/issues/1)
-2. Test physical hotkeys, wheel, dragging, focus, real polling rates, multiple displays and 150% scaling. [Display and input test](https://github.com/marick-py/OrmaLoop-Desktop/issues/2)
-3. Optional integration checks still need an authorized development site and phone with scrcpy. No external project or phone was used for this baseline.
+1. Complete [the window and file checks](TESTING.md#interactive-window-checks) on the final candidate and compare decoded motion at both ends.
+2. With consent, select a real microphone, speak near both ends and compare the original with the exported clip. Test system mixing only if requested. [Voice test](https://github.com/marick-py/ClueTape-Desktop/issues/1)
+3. Test physical hotkeys, wheel, dragging, focus, real polling rates, multiple displays and 150% scaling. [Display and input test](https://github.com/marick-py/ClueTape-Desktop/issues/2)
+4. Optional integration checks still need an authorized development site and phone with scrcpy. No external project or phone was used for this baseline.
 
-MediaComposition can return a nearby frame. The sample marker at 2.000 s produced an image at 1.933 s. For a brief event inspect the clip and adjust the marker in 50 ms steps if necessary.
+MediaComposition can return a nearby frame. An earlier version of the sample at 2.000 s produced an image at 1.933 s. For a brief event inspect the clip and adjust the marker in 50 ms steps if necessary.

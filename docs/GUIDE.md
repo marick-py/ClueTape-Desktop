@@ -1,24 +1,40 @@
-# OrmaLoop user guide
+# ClueTape user guide
 
 [Home](../README.md) · [Demo scenarios](DEMO.md) · [Release notes](../CHANGELOG.md) · [Troubleshooting](TESTING.md)
 
-OrmaLoop records a single window or display, or works with an existing MP4. Mark the moments worth reviewing, describe the expected result and choose how much evidence to share. All of these steps run on your PC.
+ClueTape records a single window or display, or works with an existing MP4. Mark the moments worth reviewing, describe the expected result and choose how much evidence to share. All of these steps run on your PC.
 
 ## Install and start
 
-1. Download the Windows x64 ZIP from [Releases](https://github.com/marick-py/OrmaLoop-Desktop/releases). Extract the entire folder to its final location. The automatic *Source code* downloads require compilation.
+1. Download the Windows x64 ZIP from [Releases](https://github.com/marick-py/ClueTape-Desktop/releases). Extract the entire folder to its final location. The automatic *Source code* downloads require compilation.
 2. Use Windows x64 with Media Foundation, media components and the [Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Windows 11 is recommended. The build targets Windows 10 build 19041 or newer. The runtime is bundled and the executable is unsigned.
-3. In an English package run **Verify.cmd**. The check enumerates audio devices and makes two temporary exports from the bundled synthetic sample without starting a recording. Expect `PASS`. See [Testing](TESTING.md) if it fails.
-4. Open **Launch.cmd** or **portable/OrmaLoop.exe**. Run **Add to Start.cmd** once to create a shortcut for the current Windows user. Search for OrmaLoop in Start. Keep all files together.
+3. Run **Verify.cmd**. The check lists the number of audio inputs and creates a text handoff plus two clip exports from the bundled synthetic sample. It does not record. Expect `PASS`. See [Testing](TESTING.md) if it fails.
+4. Open **Launch.cmd** or **portable/ClueTape.exe**. Run **Add to Start.cmd** once to create a shortcut for the current Windows user. Search for ClueTape in Start. Keep all files together.
 5. The RC2–RC4 archives use Italian command names. In RC4 you can use **portable/OrmaLoop.exe** directly. Earlier ReviewKit builds use **portable/ReviewKit.exe**. The feature descriptions below use English names.
 
-For a first review without recording, press **F1** and open the sample, or import `samples/test-pattern.mp4`. The app copies the five-second video into the library. It has a counter and silent AAC audio. Pause at two seconds, press **M**, draw an arrow at the counter and select one second on either side of the marker.
+Press **F1** for **Start here**, **Shortcuts** and **Share**. For a first review without recording, open the sample, or import `samples/test-pattern.mp4`. The app copies the five-second video into the library. It has a counter and silent AAC audio. Pause at two seconds, press **M**, draw an arrow at the counter and select one second on either side of the marker.
+
+For your own MP4, **Import MP4** makes a local copy. If the preview is a frame or two early, see [adjusting MP4 timing](INTEGRATIONS.md#when-imported-frames-look-early).
+
+## Keyboard-only sample review
+
+In RC5, with the full package extracted, start ClueTape and use the following sequence. The shortcuts in the editor and sharing window are local to those windows.
+
+1. Press **F1**, then **Enter** on **Try sample video**. Wait for the player to load.
+2. Press **Ctrl+T** to focus the timeline. From the start, press **Page Up** twice for two seconds. **Page Down** moves back a second. Left and right adjust by 50 ms.
+3. Press **Ctrl+M**. A new marker opens with the note ready to type. Write what you saw. Press **Ctrl+E** and type the expected result.
+4. Press **Ctrl+Enter** to save and open **Codex and Claude**. Wait for the preview. Use **Ctrl+F** and **F3** to find text if needed.
+5. Check the selected page and press **Ctrl+Shift+C** to copy it. In text mode, the first page is the standalone chat message. **Ctrl+C** remains available for a text selection. Press **Esc** to close the handoff.
+
+These shortcuts do not start a recording. Use **Tab** and **Shift+Tab** to move between controls.
 
 ## Choose a source
 
-**Windows** lists open, visible windows. Restore a minimized window before selecting it. Search by title with **Ctrl+F**, check the larger preview and refresh the list if needed. OrmaLoop will not switch to a display if window capture fails.
+**Windows** lists open, visible windows. Restore a minimized window before selecting it. Search by title with **Ctrl+F**. Choose **Large** or press **Ctrl+L** to enlarge the thumbnails beside the names in either list. Select a row to see a larger preview. Maximize the window to see more sources at once. Refresh the list if needed. ClueTape will not switch to a display if window capture fails.
 
-**Displays** records an entire monitor, including notifications and other apps. When thumbnails are enabled, display previews refresh about once a second in the foreground. Turn thumbnails off before opening this tab during a screen share. Previews stay in memory and stop before recording. Protected content can appear black.
+**More settings → Save setup** remembers the video rate, bitrate, cursor, hardware preference, global shortcuts, thumbnail visibility and size, event detail and initial assistant profile for this Windows user. It never saves a window, search, microphone or audio setting. **Use defaults** changes the controls here. Save again to use them at next launch. If startup settings are unreadable, previews and event logs start off.
+
+**Screens** records an entire monitor, including notifications and other apps. When thumbnails are enabled, display previews refresh about once a second in the foreground. Turn thumbnails off before opening this tab during a screen share. Previews stay in memory and stop before recording. Protected content can appear black.
 
 | Profile | Suggested use | Approximate video size per minute |
 | --- | --- | ---: |
@@ -29,13 +45,19 @@ For a first review without recording, press **F1** and open the sample, or impor
 
 These estimates exclude audio and auxiliary files. Start with 30 fps and hardware encoding. The driver selects the encoder. Try software encoding if acceleration fails. Actual frame rate depends on the scene and system load. Cursor visibility in the video and mouse event logging are independent settings.
 
+Before you start, **Data and AI** controls the local event log. **Clicks and scroll** is the default. Choose **Markers only** to avoid the event file, **Pointer path at 10 Hz** for gestures, **Frame times only** for callback timing or **Mouse and frame times** for both at full detail. The second list sets the initial assistant profile. **Traces** prepares optional web and terminal collection. For a browser tab without a development integration, follow the [network log instructions](INTEGRATIONS.md#network-requests-without-changing-a-website). [Which profile should I use?](CODEX-CLAUDE.md#before-recording)
+
 ## Record and annotate
 
-Microphone and system audio start off. To narrate, explicitly choose an input. If it disappears, select another device. Optional system audio mixes the default output with the microphone. The level indicator shows the mix, which can move even if your voice is absent. Record and replay 30 seconds before an important session.
+Microphone and system audio start off. The source picker waits until you enable the microphone to list inputs. To narrate, choose the intended microphone or the Windows default communications input. **PC audio** uses the default playback device at the start. ClueTape keeps the selected devices throughout the recording. If either disconnects, recording stops. Select another device and try again.
+
+The floating panel shows a level for each enabled device when available. **No meter** means Windows did not provide a level. Even a moving microphone bar cannot verify speech quality in the final mix. Record and replay 30 seconds before an important session.
 
 Try a **five-second test** first. It stops about five seconds after the first frame and opens the result in the editor. Windows startup can add about a second. The test is saved in the library.
 
 For a longer recording, start capture, wait for the elapsed timer and confirm the audio source. Drag the floating panel by its top edge if necessary. A static window may produce a short black lead-in. Reproduce the action before marking it. Use Stop and allow the MP4 to close before editing.
+
+**Few video updates** can be normal with a still window. If the overall update rate was low, the report and chat draft also warn the reader to check playback. If movement looks frozen, stop, check playback and try 30 or 15 fps with fewer other programs using the encoder. Try the other hardware setting. A stalled video may be unreadable. You can reopen saved notes from the library even if the video fails. See the [encoder test results](VERIFICATION.md#native-encoder-regression).
 
 | During recording | Action |
 | --- | --- |
@@ -49,64 +71,79 @@ For a longer recording, start capture, wait for the elapsed timer and confirm th
 | Esc | Cancel the active drawing or note |
 | Ctrl+Alt+S | Stop and open the review |
 
-Global shortcuts are registered only during capture. If another app owns a shortcut, use the panel. While drawing, the overlay intercepts the drag and keeps a Stop button available. Each live drawing starts an interface marker at tool activation. The app underneath may keep moving. Adjust timing afterward. Drawings appear on PNGs. The original and clips stay unannotated. Windows may show a capture border.
+Global shortcuts are registered only during capture. To leave other apps' key combinations available, turn off **More settings → Global shortcuts**. Click **Save setup** to remember the choice. The recording panel shows only available keys and remains usable with shortcuts disabled. A text note displays its opening time. Use **Ctrl+Enter** to save it or **Esc** to discard it before stopping.
+
+While drawing, the overlay intercepts the drag and keeps a Stop button available. Each live drawing starts an interface marker at tool activation. The app underneath may keep moving. Adjust timing afterward. Drawings appear on PNGs. The original and clips stay unannotated. Windows may show a capture border.
 
 ## Review a recording
 
 - Press **M** or use the marker button to add a marker. Choose its row or timeline diamond to seek. Adjust in 50 ms steps and move the marker to the playhead. Time steps do not guarantee frame accuracy.
-- Pause at a marker to add an arrow or box. Undo the latest stroke, edit the category and write what happened and what you expected.
+- Pause at a marker to add an arrow or box. Undo the latest stroke, edit the category and write what happened and what you expected. Set the reported outcome after checking it.
 - Clear a marker's inclusion checkbox to keep its card and drawings out of the report. Its pixels and speech can still appear in overlapping clips.
 - Add project, build, commit and environment context if useful. Attach a UTF-8 SRT aligned to the full recording and optional [diagnostic traces](INTEGRATIONS.md). Reattach them when reopening a session. The app does not transcribe speech.
 - Choose 1–60 seconds on each side. Defaults are eight seconds before and twelve after. Extend the trailing interval for a longer comment. Nearby clips may overlap.
-- To resume a review, open `session.json` beside `recording.mp4` and any `events.jsonl`. Import an existing MP4 if it has no session. The native reader does not import OBS chapters.
+- With traces attached, press **Ctrl+J** to [search events](INTEGRATIONS.md#find-an-event-and-mark-it). Look for a status such as `HTTP 503` or narrow the list to a source. Go to the moment or add a blank marker there.
+- Type an optional **Library name** under the video. This label is stored in the local session and excluded from reports. **Review context** is separate and can be shared.
+- Press **Ctrl+O** on the home screen to open **Library**. Search by label, date (`YYYY-MM-DD`) or folder ID. Filter by source or status. **Load older** adds another 24 sessions to the search. Use **Ctrl+F** to focus any search field and **Esc** to clear it.
+- Double-click a session or press **Enter** to resume. **Session folder** opens the selected folder and **Library folder** opens the full archive. A damaged manifest will not hide the rest of the library.
+- To open a moved or older folder, choose **Open session…** on the home screen. Select `session.json` beside `recording.mp4` and any `events.jsonl`. Import an existing MP4 if it has no session. The native reader does not import OBS chapters.
 
 ## Find the relevant moment
 
 Open the analysis and privacy controls after stopping. These checks run locally on demand.
 
 - **Look back** searches the previous 15 seconds for the latest left click, labeled web click and error. The relevant logs must be available. Seek to an event, inspect the recording, then move or add a marker. Three nearby clicks in two seconds warrant review but cannot prove a freeze.
+- **Check response** compares four small video samples around a selected click, 120 ms before it and 150, 500 and 1,200 ms afterward. Nearby requests and errors can provide context. Unrelated motion can trigger a difference, and short changes can be missed. **Add to context** includes the observation only if you choose.
 - **Quality check** reports the source, lost events and available space. It checks three small samples for nearly black frames. It can miss brief glitches and flag dark themes, so verify visually.
-- **Private intervals** preserve the original and block all media, events, context and SRT in new exports. Only outside markers can leave as text with timestamps, categories, coordinates and notes. Read those notes. Previous ZIPs, clipboard contents and source files remain unchanged. There is no automatic blurring.
-- **Before and after** opens `index.json` from an earlier clips export. Stable identities work even after renumbering in the same session. Across sessions, use exactly the same unique note and category for each step. Compare timing relative to the first shared marker, click and error counts, and maximum labeled HTTP request durations. Copy only the differences if the recipient already has the baseline.
+- **Private ranges** preserve the original and block all media, events, context and SRT in new exports. Only outside markers can leave as text with timestamps, categories, coordinates, notes, expectations and reported results. Read that text. Previous ZIPs, clipboard contents and source files remain unchanged. There is no automatic blurring.
+- **Before and after** opens `index.json` from an earlier clips export. Stable identities work even after renumbering in the same session. Across sessions, use exactly the same unique note and category for each step. Compare timing relative to the first shared marker, click and error counts, and maximum labeled HTTP request durations. With a single source of labeled web actions in each step, the comparison reports the first differing action or the largest change between consecutive actions. Counts and durations alone cannot verify a fix. Choose 2,000 characters, 6,000 characters or all changes. Copy only the differences if the recipient already has the baseline.
 
 ## Keep the report small
 
-Select all markers or one ID in the AI preview. Choose a review, checklist, ticket, help request or proposed test. These formats change copied text only. Start with the default 2,000-character cap, increase it to 6,000 or 12,000, or disable it. Summaries are generated locally without contacting a model.
+For a complete message or a focused folder, choose **Codex and Claude**. Select an ID or use **Choose…** to pick several. Search or filter by category and check the total before pressing **Use selection**. Start with **Quick → Text only → Copy for chat**. Use **Create folder and ZIP** for a paged index and individual cards. In this window the selected IDs apply to the exported folder too. [See the walkthrough](CODEX-CLAUDE.md).
+
+The editor also has a shorter **AI preview**. Select all markers or one ID in that preview. Choose a review, checklist, ticket, help request or proposed test. These formats change copied text only. Start with the default 2,000-character cap, increase it to 6,000 or 12,000, or disable it. Summaries are generated locally without contacting a model.
 
 | Format | Contents |
 | --- | --- |
-| Text summary | `REVIEW.md` only. No video, audio, raw log or mouse log read |
-| Summary + PNG | One annotated image per included marker with a maximum long edge of 1,024 pixels in RC4 |
+| Text summary · default | `REVIEW.md` only. No video, audio, raw log or mouse log read |
+| Summary + PNG | One annotated image per included marker with a maximum long edge of 1,024 pixels |
 | Clips and details | Video clips and an index, with optional audio and events |
 
-The ZIP includes all checked markers. Selecting a single ID for the clipboard does not change the ZIP. Both summary formats report omissions. For a coding assistant, begin with [the review prompt](REVIEW-PROMPT.md) and send an extra file only when it answers a specific question.
+The regular editor export includes all checked markers. Selecting a single ID in **AI preview** changes the clipboard only. Both summary formats report omissions. For a coding assistant, begin with [the review prompt](REVIEW-PROMPT.md) and send an extra file only when it answers a specific question.
 
-Choose a format, then inspect the export limits. A limit violation stops the export and identifies what to reduce. The profile applies to the current review.
+Choose **Limit** next to the format. The same limit applies in **Analysis and privacy** and **Codex and Claude** during this review. A limit violation stops the export and identifies what to reduce. The clip audio, events and full video boxes start unchecked. Switching to a summary clears them.
 
 | Profile | Characters | PNGs | Total pixels | Video | Diagnostic events |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Essential | 2,000 | 2 | 2.5 million | 15 s | 50 |
-| Intermediate | 6,000 | 6 | 12.5 million | 60 s | 300 |
+| Small | 2,000 | 2 | 2.5 million | 15 s | 50 |
+| Medium | 6,000 | 6 | 12.5 million | 60 s | 300 |
 | Standard | Regular checks, up to 200 markers | — | — | — | — |
 
-Disable raw events and full video when using Essential or Intermediate. Overlapping clip durations count separately. Diagnostics count before grouping. These caps measure neither model tokens nor final ZIP size. Clipboard limits are separate.
+Choosing Small or Medium clears and disables raw events and full video. Returning to Standard leaves them off. Overlapping clip durations count separately. Diagnostics count before grouping. These caps measure neither model tokens nor final ZIP size. Clipboard limits are separate.
+
+## If a recording stops unexpectedly
+
+If the recorder receives no new frames for eight seconds, the panel asks you to check whether the scene is moving. Stop releases input shortcuts and starts flushing marker and event data independently of the MP4. The same applies if the native writer starts closing the file on its own. During a slow save, you can minimize the panel and open the session folder. Wait for Windows to finish if possible. After a minute you can explicitly exit with a warning that the MP4 may be unusable.
+
+Reopen `session.json`. If Windows cannot verify the video, the app offers a text handoff from the saved markers when available. It keeps original times and exclusions. No video, click log or trace is shared through recovery. Keep the original folder intact.
 
 ## Share, store and upgrade
 
 Each export creates a new `Export-…` folder in the session. Review individual files and `review.zip` before sending anything. Including the entire original requires a separate explicit confirmation. With audio excluded or any marker unchecked, the full original cannot be included.
 
-A new installation uses the Windows Videos folder under `OrmaLoop` with a fallback to `%LOCALAPPDATA%\OrmaLoop\Sessions`. Existing ReviewKit libraries are reused when available. Files are unencrypted and remain until you delete them. Cloud synchronization of the containing folder also applies to recordings. Allow room for the original, individual exports and ZIPs.
+A new installation uses the Windows Videos folder under `ClueTape` with a fallback to `%LOCALAPPDATA%\ClueTape\Sessions`. The app first looks for the library used by ReviewKit, then OrmaLoop. Existing folders are never merged or moved. Use **Open session** for a recording in another location. Files are unencrypted and remain until you delete them. Cloud synchronization of the containing folder also applies to recordings. Allow room for the original, individual exports and ZIPs.
 
 Close older editors before updating. Keep your recordings separate from the program folder. If moving the app, remove only the old personal Start shortcut before creating a new one. Sessions stay on schema 1 until a private interval requires schema 2. Removing the last rule returns to schema 1 without reselecting previously excluded markers. See [Format](FORMAT.md).
 
 ## Build from source
 
-See [Contributing](../CONTRIBUTING.md) for prerequisites. The .NET 10 SDK needs NuGet access on the initial restore. ScreenRecorderLib is pinned to 7.0.1.
+See [Contributing](../CONTRIBUTING.md) for prerequisites. The .NET 10 SDK needs NuGet access on the initial restore. ScreenRecorderLib is pinned to 6.6.0. Repeat the [native encoder tests](TESTING.md#encoder-tests-without-screen-capture) and a live window test before changing this dependency.
 
 ```powershell
-dotnet restore OrmaLoop.slnx --locked-mode
-dotnet build OrmaLoop.slnx -c Release --no-restore -warnaserror
-dotnet run --project tests/OrmaLoop.Tests -c Release --no-build
+dotnet restore ClueTape.slnx --locked-mode
+dotnet build ClueTape.slnx -c Release --no-restore -warnaserror
+dotnet run --project tests/ClueTape.Tests -c Release --no-build
 .\tools\Build.ps1 -Publish -Smoke
 ```
 

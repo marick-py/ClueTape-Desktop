@@ -1,6 +1,6 @@
 # Releases and maintenance
 
-[Windows workflow](https://github.com/marick-py/OrmaLoop-Desktop/actions/workflows/windows.yml) · [1.0 milestone](https://github.com/marick-py/OrmaLoop-Desktop/milestone/1) · [Hardware checks](VERIFICATION.md)
+[Windows workflow](https://github.com/marick-py/ClueTape-Desktop/actions/workflows/windows.yml) · [1.0 milestone](https://github.com/marick-py/ClueTape-Desktop/milestone/1) · [Hardware checks](VERIFICATION.md)
 
 ## Prepare a version
 
@@ -27,7 +27,7 @@ Candidates are marked as pre-releases. If publishing stops unexpectedly, inspect
 For releases built with this workflow, download the ZIP and its `.zip.sha256` file together. Substitute the actual filename below.
 
 ```powershell
-$file = 'OrmaLoop-Desktop-1.0.0-rc.5-win-x64.zip'
+$file = 'ClueTape-Desktop-1.0.0-rc.5-win-x64.zip'
 $expected = (Get-Content -LiteralPath "$file.sha256" -Raw).Split(' ')[0]
 if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $expected) {
     throw 'Checksum mismatch. Stop here.'

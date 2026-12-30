@@ -1,4 +1,4 @@
-# OrmaLoop Desktop
+# ClueTape Desktop
 
 @AGENTS.md
 

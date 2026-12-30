@@ -1,0 +1,23 @@
+<Window x:Class="ClueTape.Desktop.TextPrompt" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="ClueTape  ·  New note" Style="{StaticResource Shell}" Topmost="True" Width="476" SizeToContent="Height"
+    ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterScreen">
+  <StackPanel Background="{StaticResource Ground}">
+    <DockPanel Margin="20,16,20,6">
+      <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="6" Background="#332D4D" Padding="9,5">
+        <TextBlock Name="Timestamp" FontFamily="Consolas" Foreground="#DDCFFF" FontSize="14"/>
+      </Border>
+      <TextBlock Style="{StaticResource Glyph}" Text="&#xE70F;" Margin="0,0,10,0"/>
+      <TextBlock Text="What happened?" FontWeight="SemiBold" FontSize="19" VerticalAlignment="Center"/>
+    </DockPanel>
+    <TextBlock Style="{StaticResource Hint}" Text="Recording continues. The note stays at the time shown." Margin="20,0,20,12"/>
+    <TextBox Name="Note" AcceptsReturn="True" TextWrapping="Wrap" Height="118" Margin="20,0,20,16" VerticalScrollBarVisibility="Auto"
+        AutomationProperties.Name="What happened?" AutomationProperties.HelpText="Ctrl+Enter to save. Escape to cancel." MaxLength="5000"/>
+    <Border Padding="20,12" Background="#191B27" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Name="Commit" Content="Save note" Style="{StaticResource Action}" IsEnabled="False" AutomationProperties.AcceleratorKey="Ctrl+Enter"/>
+        <Button DockPanel.Dock="Right" Name="Discard" Content="Cancel" Margin="0,0,8,0" AutomationProperties.AcceleratorKey="Esc"/>
+        <TextBlock Name="Count" Style="{StaticResource Hint}" Text="Ctrl + Enter to save" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+  </StackPanel>
+</Window>

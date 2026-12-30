@@ -11,7 +11,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: OrmaLoop version, Windows version and display scale
+      label: ClueTape version, Windows version and display scale
       placeholder: "1.0.0-rc.4 · Windows 11 x64 · 150%"
     validations:
       required: true

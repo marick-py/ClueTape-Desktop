@@ -5,12 +5,12 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 
-if (!process.argv[2]) throw Error('Indica il percorso di Chrome.');
+if (!process.argv[2]) throw Error('Provide the path to Chrome.');
 mkdirSync('artifacts', { recursive:true });
 const profile = mkdtempSync(resolve('artifacts/chrome-'));
-const module = readFileSync('integrations/web/reviewkit.mjs');
+const module = readFileSync('integrations/web/cluetape.mjs');
 const server = createServer((req,res) => {
-  if (req.url === '/reviewkit.mjs') {
+  if (req.url === '/cluetape.mjs') {
     res.setHeader('content-type','text/javascript');
     return res.end(module);
   }
@@ -21,7 +21,7 @@ const server = createServer((req,res) => {
   res.setHeader('content-type','text/html');
   res.end(`<!doctype html><button data-review="Save">Test</button><pre></pre>
   <script type="module">
-    import { startReview } from './reviewkit.mjs';
+    import { startReview } from './cluetape.mjs';
     const trace = startReview({ consoleLevels:true, network:true });
     document.querySelector('button').click();
     console.warn("PRIVATE");
@@ -38,7 +38,7 @@ const server = createServer((req,res) => {
 });
 await new Promise(r => server.listen(0,'127.0.0.1',r));
 try {
-  const child = spawn(process.argv[2],['--headless','--disable-background-networking','--no-first-run',
+  const child = spawn(process.argv[2],['--headless','--disable-gpu','--mute-audio','--disable-background-networking','--no-first-run',
     '--disable-sync','--no-default-browser-check','--user-data-dir='+profile,'--virtual-time-budget=5000',
     '--dump-dom','http://127.0.0.1:'+server.address().port+'/'],{ windowsHide:true,timeout:25000 });
   child.stderr.resume();
@@ -54,5 +54,5 @@ try {
   assert.ok(events.some(e => e.kind === 'fetch' && e.status === 503));
   assert.ok(events.some(e => e.kind === 'xhr' && e.status === 204));
   writeFileSync('artifacts/browser-trace.json',raw);
-  console.log('PASS · Chrome, clic, console, fetch 503 e XHR 204 senza testo o URL');
+  console.log('PASS · Chrome, click, console, fetch 503 and XHR 204 without text or URLs');
 } finally { server.close(); }

@@ -1,0 +1,67 @@
+<Window x:Class="ClueTape.Desktop.EventPicker" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ClueTape.Desktop"
+ Style="{StaticResource Shell}" Title="ClueTape  ·  Find an event" Width="816" Height="636" MinWidth="610" MinHeight="480" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+ <DockPanel Background="{StaticResource Ground}">
+  <Border DockPanel.Dock="Bottom" Background="#191B27" Padding="20,14" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0">
+   <DockPanel>
+    <Button Name="Confirm" Style="{StaticResource Action}" DockPanel.Dock="Right" Content="Go to event" Click="Pick" IsDefault="True"/>
+    <Button DockPanel.Dock="Right" Name="Mark" Content="New marker" Click="Pick" Margin="0,0,9,0" ToolTip="Add a blank marker at this time. No trace text is copied."/>
+    <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True" Margin="0,0,9,0"/>
+    <TextBlock Name="Selection" Foreground="{StaticResource Lime}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+   </DockPanel>
+  </Border>
+  <DockPanel Margin="22,18,22,12">
+   <StackPanel DockPanel.Dock="Top">
+    <DockPanel>
+     <TextBlock Name="Clock" FontFamily="Consolas" Foreground="{StaticResource Lime}" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+     <TextBlock Name="Heading" Text="Find an event" FontWeight="SemiBold" FontSize="22"/>
+    </DockPanel>
+    <TextBlock Name="Hint" Style="{StaticResource Hint}" Text="Times are approximate. Filters only change this list. Choose what to share separately." Margin="0,4,0,14"/>
+    <DockPanel>
+     <ComboBox Name="Kind" Width="156" DockPanel.Dock="Right" Margin="9,0,0,0" AutomationProperties.Name="Filter by event type" SelectedIndex="0">
+      <ComboBoxItem>All events</ComboBoxItem>
+      <ComboBoxItem>Errors</ComboBoxItem>
+      <ComboBoxItem>Warnings</ComboBoxItem>
+      <ComboBoxItem>HTTP requests</ComboBoxItem>
+      <ComboBoxItem>Slow requests</ComboBoxItem>
+      <ComboBoxItem>Actions</ComboBoxItem>
+     </ComboBox>
+     <ComboBox Name="Track" DockPanel.Dock="Right" Width="154" Margin="9,0,0,0" AutomationProperties.Name="Filter by event source"/>
+     <local:SearchField x:Name="Search" MaxLength="120" Tag="Find a status, time or label" AutomationProperties.Name="Find by status, time or label" AutomationProperties.AcceleratorKey="Ctrl+F"/>
+    </DockPanel>
+    <DockPanel Margin="0,8,0,8">
+     <CheckBox DockPanel.Dock="Right" Name="Near" Content="Within 5 s" ToolTip="Show the five seconds before and after the current video time."/>
+     <TextBlock Name="Count" Style="{StaticResource Hint}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+    </DockPanel>
+   </StackPanel>
+   <TextBlock Name="Coverage" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,9,0,0" MinHeight="37" MaxHeight="56" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+   <Grid>
+    <ListBox Name="Events" AutomationProperties.Name="Matching events by time" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling">
+     <ListBox.ItemTemplate>
+      <DataTemplate>
+       <DockPanel Margin="2,1" ToolTip="{Binding Text}">
+        <TextBlock Text="{Binding Time}" FontFamily="Consolas" Width="106" Foreground="{StaticResource Lime}" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding Code}" Width="29" Foreground="#CBBDFB" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <Border Name="TagBox" Background="#282C3A" Padding="6,3" Width="78" CornerRadius="5" Margin="0,0,12,0">
+         <TextBlock Name="TagText" Text="{Binding Level}" HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="12" Foreground="#D1D8DE"/>
+        </Border>
+        <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+       </DockPanel>
+       <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Level}" Value="Error">
+          <Setter TargetName="TagBox" Property="Background" Value="#502D39"/><Setter TargetName="TagText" Property="Foreground" Value="#FFB5AF"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Level}" Value="Warning">
+          <Setter TargetName="TagBox" Property="Background" Value="#473629"/><Setter TargetName="TagText" Property="Foreground" Value="#FFD391"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Level}" Value="Action">
+          <Setter TargetName="TagBox" Property="Background" Value="#1C3B39"/><Setter TargetName="TagText" Property="Foreground" Value="{StaticResource Lime}"/>
+        </DataTrigger>
+       </DataTemplate.Triggers>
+      </DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Name="Empty" Style="{StaticResource Hint}" Text="No matching events. Try a different filter." HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+   </Grid>
+  </DockPanel>
+ </DockPanel>
+</Window>

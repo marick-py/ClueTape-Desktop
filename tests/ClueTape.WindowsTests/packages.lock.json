@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows10.0.19041": {
+      "ScreenRecorderLib": {
+        "type": "Transitive",
+        "resolved": "6.6.0",
+        "contentHash": "u4//jvO39tRXRNqg6/1Ky+KWPmxGdBsJOfp0A1tz6jnJosozzUSYPM0eu3LzeHwZYXeBMJBhVTRLJJBM6CVNng=="
+      },
+      "ClueTape": {
+        "type": "Project",
+        "dependencies": {
+          "ClueTape.Core": "[1.0.0-rc.5, )",
+          "ScreenRecorderLib": "[6.6.0, 6.6.0]"
+        }
+      },
+      "cluetape.core": {
+        "type": "Project"
+      }
+    },
+    "net10.0-windows10.0.19041/win-x64": {}
+  }
+}

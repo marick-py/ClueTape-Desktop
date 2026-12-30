@@ -6,8 +6,8 @@
 
 | Component | Responsibility | Main check |
 | --- | --- | --- |
-| OrmaLoop.Core | Session model, markers, time windows, events, subtitles, diagnostics and export | .NET 10 console tests |
-| OrmaLoop.Desktop | WPF lifecycle, P/Invoke, Windows sources, overlays and native media | Windows x64 build and smoke test |
+| ClueTape.Core | Session model, markers, time windows, events, subtitles, diagnostics and export | .NET 10 console tests |
+| ClueTape.Desktop | WPF lifecycle, P/Invoke, Windows sources, overlays and native media | Windows x64 build and smoke test |
 | integrations/web | Opt-in events from a development page | Node.js and browser tests |
 | tools/Android.ps1 | Launch scrcpy with an identifiable window title | Authorized PC and phone |
 
@@ -15,18 +15,26 @@ The default path runs locally without Python, OBS, Node.js, FFmpeg or paid APIs.
 
 ## Source selection
 
-Only visible rows need [DWM thumbnails](https://learn.microsoft.com/windows/win32/dwm/thumbnail-ovw). The compositor positions previews in physical pixels in the list and the larger preview. The displays tab uses StretchBlt to downsample a monitor into memory. Periodic display refresh requires foreground focus. A failed window preview must never fall back to the desktop. Previews stop when the window is hidden or recording begins. Protected surfaces can appear black.
+Only visible rows need [DWM thumbnails](https://learn.microsoft.com/windows/win32/dwm/thumbnail-ovw). The compositor positions previews in physical pixels in the list and the larger preview. The Screens tab uses StretchBlt to downsample a monitor into memory. Periodic display refresh requires foreground focus. A failed window preview must never fall back to the desktop. Previews stop when the window is hidden or recording begins. Protected surfaces can appear black.
 
-Summary generation, grouping and image selection happen after capture. Optional traces are correlated with UTC during review. Text mode skips mouse log reads and transcoding. Visual summaries use only the PNG generation path.
+Summary generation, grouping and image selection happen after capture. Optional traces are correlated by UTC or explicit reference during review. Text mode skips transcoding and reads mouse data only on explicit request. Visual summaries use only the PNG generation path.
+
+## Local interface
+
+`Theme.xaml` supplies keyboard focus, menus, source lists, multi-selection, text editing, progress and both scrollbar orientations. Each scrollbar keeps a hit target at least 16 DIP wide. `SearchField` clears on Escape or a click. Native file dialogs and standard window controls remain available. On supported systems the title bar follows the dark theme outside high contrast mode.
+
+`MarkerPicker` can request thumbnails from `MediaWriter` after an explicit selection. It reads visible rows one at a time and cancels work when a row leaves the list. A text mask or a notes-only session disables this option. The preview does not change the selected evidence.
+
+`LibraryWindow` opens on demand. A worker enumerates top-level `RK-*` directories and reads local manifests in groups of 24. It skips linked and offline entries. For manifests over 2 MiB it offers an explicit open. Browsing does not decode video or read event logs. Session names are optional, local to the manifest and absent from exported models. A separate opt-in startup file stores capture preferences without an audio or source selection.
 
 ## Recording lifecycle
 
 1. `Native.Sources` lists visible windows from other processes and available monitors. It excludes minimized and cloaked windows. The picker uses titles for selection and keeps them out of the manifest. Recheck the window handle and PID before starting.
-2. `MainWindow.StartClick` creates a unique folder, initial session and floating panel. `InputSession` registers shortcuts and, if requested, mouse-only Raw Input. Hiding the source window preserves the receiving handle. Focus returns to the target when possible.
-3. `CaptureJob` configures one Windows Graphics Capture source via ScreenRecorderLib. The default is H.264 Main at 30 fps and 10 Mbit/s. Other presets request 15 fps at 4 Mbit/s or 60 fps at 18 Mbit/s. Hardware encoding is preferred. The user can choose software encoding. Audio starts off. Optional audio uses stereo AAC at 128 kbit/s. Losing an explicitly selected input blocks recording until the user chooses another. With both sources enabled, PC output is attenuated to 0.35 to leave room for speech. Packet preview drives the combined level indicator.
-4. `OnFrameRecorded` observes the first frame, establishes a monotonic reference and samples cursor position per callback without copying a full video frame into application memory. `OnAudioPacketRecorded` updates the combined peak meter. Asynchronous task continuations avoid disposing the recorder inside a native callback.
+2. `MainWindow.StartClick` creates a unique folder, initial session and floating panel. `InputSession` optionally registers shortcuts and independently enables mouse-only Raw Input for the selected profile. The HUD shows keys only for successful registrations. Hiding the source window preserves the receiving handle. Focus returns to the target when possible.
+3. `CaptureJob` configures one Windows Graphics Capture source via ScreenRecorderLib. The default is H.264 Main at 30 fps and 10 Mbit/s. Other presets request 15 fps at 4 Mbit/s or 60 fps at 18 Mbit/s. Hardware encoding is preferred. The user can choose software encoding. Audio starts off. Optional audio uses stereo AAC at 128 kbit/s. Losing an explicitly selected input blocks recording until the user chooses another. With both sources enabled, PC output is attenuated to 0.35 to leave room for speech. At startup `AudioEndpoint` resolves the default communication input or the selected microphone and the default PC output only for enabled sources. The matching IDs are pinned in memory for the session. A disconnected endpoint stops recording.
+4. `OnFrameRecorded` observes the first frame, establishes a monotonic reference and increments a counter. Only frame profiles enqueue callback times. Only full logging reads the cursor per frame. No full frame crosses into managed memory in this callback. The panel samples separate [Windows endpoint meters](https://learn.microsoft.com/en-us/windows/win32/api/endpointvolume/nn-endpointvolume-iaudiometerinformation) on its UI timer. There is no sample buffer in managed code and the meters are released at Stop. A missing meter produces an explicit warning. Input activity does not guarantee audible speech in the encoded mix. Asynchronous task continuations avoid disposing the recorder inside a native callback.
 5. The UI creates markers. Drawing and text tools retain their opening timestamp. `DrawWindow` covers the source in physical coordinates, requests exclusion from capture and stores normalized geometry. `StrokeView` shares geometry between preview and PNG.
-6. Stop waits for native MP4 finalization, releases input handlers, drains the event queue and probes the recording with MediaClip. File duration takes precedence over the timer. The editor saves after 350 ms of inactivity and again on close.
+6. A stop request or the native finalizing state releases the shortcuts and raw input handler. An eight-second window without updates, or with fewer than one quarter of the target number of callbacks, raises a warning. A static surface can also produce few callbacks. Stop starts a checkpoint of marker times and the event queue before requesting native MP4 finalization. A delayed save can be minimized. MediaClip checks duration and dimensions before enabling normal editing. Truncated or unreadable recordings offer text recovery without moving saved marker times. The editor saves after 350 ms of inactivity and again on close.
 
 ## Clocks and performance
 
@@ -38,9 +46,11 @@ A fixed-rate recording can duplicate a static surface. Long callback intervals c
 
 `TraceWriter` uses a bounded channel of 16,384 events and a single consumer. Producers avoid waiting for disk I/O. Rejected events increment a loss counter. The writer streams JSONL and closes it on stop. Interval calculations sort timestamps. The counter measures internal queue losses only, excluding any input already aggregated or dropped by Windows.
 
+Skipping events avoids the channel and file entirely. Click and sampled profiles discard movement before expensive window geometry queries. The sampled profile permits one move per 100 ms. Buttons and scroll packets remain eligible. The cursor in the recording is a separate setting.
+
 ## Export and privacy
 
-`Disk.BeginReview` holds an exclusive file handle during editing to prevent competing saves. Close older editors before upgrading. `Session.Shared` applies inclusion and private ranges before planning. `Brief` and `Exporter` validate the requested format and attachments.
+`Disk.BeginReview` holds an exclusive file handle during capture and editing to prevent competing saves. Close older editors before upgrading. `Session.Shared` applies inclusion and private ranges before planning. `Brief` and `Exporter` validate the requested format and attachments.
 
 `Timeline.Plan` creates chronological half-open intervals for included markers, up to 200 per export. `Exporter.RunAsync` writes to a temporary directory beside the original. It reads the log once and distributes events among active windows. For long sessions with many markers, evaluate time indexing before adding complexity. Clips are processed serially to limit GPU and memory use.
 
@@ -49,12 +59,20 @@ A fixed-rate recording can duplicate a static surface. Long callback intervals c
 
 The ZIP closes before the temporary directory is renamed. On failure or cancellation, cleanup targets only the temporary export. A forced process exit can leave incomplete data. Never overwrite the original or an earlier successful export.
 
+## Assistant workflow
+
+`AgentPack.Prepare` uses the same nearest-marker assignment as the short report. It filters scope, masks selected text before truncation, groups diagnostics and constructs bounded index pages plus a standalone chat draft. It checks the current selection before publishing. The normal text path requires no media access. `ClickMap` is opt-in and streams just the relevant left clicks. `Revision` persists only local identifiers and hashes when the user explicitly saves a baseline.
+
+`Delivery` checks the requested folder limits before rendering. PNG-only exports reuse a composition for the source. Full-size input is necessary to extract a box before downscaling. The assistant exporter compares encoded PNG digests within one export, redirects duplicate references and retains each marker. `Exporter.PublishAsync` gives both workflows the same cancellation, staging and ZIP lifecycle.
+
+`WebTrace.Inspect` validates the narrow event schema. The local HAR reader projects only request start, duration and status to an unlabelled HTTP event. It releases the parsed document before alignment. `Align` applies a per-source offset and discards events outside the recording. Imports require explicit reference events. Estimated uncertainty travels with the trace, while absolute clock origins and file paths stay local. See [the trace guide](INTEGRATIONS.md).
+
 ## On-demand analysis
 
-`ReviewTools.Earlier` scans the log off the UI thread when requested. `ReviewTools.Compare` reads an earlier index without rescanning the video. `Delivery` measures planned content before rendering. Standard mode avoids unnecessary preflight work for ordinary sessions. Quality checks use samples, so brief glitches can escape detection.
+`ClickResponse` compares four small images on request. It checks overall and localized pixel changes, ignoring the known click position where available. It cannot establish causation. `ReviewTools.Earlier` scans the log off the UI thread when requested. It shares a block reader with `ClickMap` to avoid allocating a string for each movement row. `ReviewTools.Compare` reads an earlier index without rescanning the video. `Delivery` measures planned content before rendering. Standard mode avoids unnecessary preflight work for ordinary sessions. Quality checks use samples, so brief glitches can escape detection.
 
 ## References
 
-[ScreenRecorderLib 7.0.1](https://www.nuget.org/packages/ScreenRecorderLib/7.0.1) · [ScreenRecorderLib source](https://github.com/sskodje/ScreenRecorderLib) · [Windows media editing](https://learn.microsoft.com/windows/apps/develop/media-authoring-processing/media-compositions-and-editing) · [Raw Input](https://learn.microsoft.com/windows/win32/inputdev/about-raw-input)
+[ScreenRecorderLib 6.6.0](https://www.nuget.org/packages/ScreenRecorderLib/6.6.0) · [ScreenRecorderLib source](https://github.com/sskodje/ScreenRecorderLib) · [Windows media editing](https://learn.microsoft.com/windows/apps/develop/media-authoring-processing/media-compositions-and-editing) · [Raw Input](https://learn.microsoft.com/windows/win32/inputdev/about-raw-input)
 
 Keep source selection explicit. Preserve original recordings. Keep key content, credentials, raw console text and HTTP payloads out of automatic diagnostic collection.
