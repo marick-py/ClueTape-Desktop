@@ -28,7 +28,7 @@ byId('browse').onclick=()=>{
 };
 function selectClip(scroll){
   const found=clips.findIndex(c=>c.slug===location.hash.slice(1));
-  current=found>=0?found:0;
+  current=found>=0?found:clips.findIndex(clip=>clip.slug==='source');
   const c=clips[current],source='media/'+c.base;
   document.title=c.title+' · ClueTape Desktop';
   for(const [key,value] of Object.entries({title:c.title,subtitle:c.subtitle,chapter:c.group,count:String(current+1).padStart(2,'0')+' / '+clips.length,duration:clock(Math.round(c.duration))}))byId(key).textContent=value;
