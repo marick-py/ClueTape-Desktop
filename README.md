@@ -4,40 +4,51 @@
 
 # ClueTape Desktop
 
-**A Windows screen recorder for bug reports.**
+**Talk through an app. Point to what needs changing.**
 
-Mark the moment something breaks. Give a teammate, Codex or Claude the exact steps, a screenshot or just the relevant clip.
+Review a Windows app as you use it. Record your voice, draw arrows and flag bugs without leaving the app. Share selected moments with a teammate, Codex or Claude.
 
 [![Windows build](https://github.com/marick-py/ClueTape-Desktop/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/marick-py/ClueTape-Desktop/actions/workflows/windows.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-7CE8CC?labelColor=242238)](LICENSE)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-B6A1FF?labelColor=242238)](https://github.com/marick-py/ClueTape-Desktop/releases)
 
-**[Download for Windows x64 · RC5](https://github.com/marick-py/ClueTape-Desktop/releases/download/v1.0.0-rc.5/ClueTape-Desktop-1.0.0-rc.5-win-x64.zip)** &nbsp; · &nbsp; **[Watch 12 short demos](https://marick-py.github.io/ClueTape-Desktop/)** &nbsp; · &nbsp; [User guide](docs/GUIDE.md)
+**[Download for Windows x64 · RC5](https://github.com/marick-py/ClueTape-Desktop/releases/download/v1.0.0-rc.5/ClueTape-Desktop-1.0.0-rc.5-win-x64.zip)** &nbsp; · &nbsp; **[Live review shortcuts](docs/GUIDE.md#record-and-annotate)** &nbsp; · &nbsp; [12 short demos](https://marick-py.github.io/ClueTape-Desktop/) &nbsp; · &nbsp; [User guide](docs/GUIDE.md)
 
 [Release notes](https://github.com/marick-py/ClueTape-Desktop/releases/tag/v1.0.0-rc.5) · [SHA-256](https://github.com/marick-py/ClueTape-Desktop/releases/download/v1.0.0-rc.5/ClueTape-Desktop-1.0.0-rc.5-win-x64.zip.sha256) · [Discussions](https://github.com/marick-py/ClueTape-Desktop/discussions)
 
 </div>
 
+## Quick start
+
+> “This button is hard to spot.” Draw an arrow. “And when I click Save, the name disappears.” Mark the bug and keep going.
+
+1. **Start talking.** Choose a window or screen, enable your microphone and start recording. Wait for the timer. Before an important review, record and play back 30 seconds to check your voice.
+2. **Point as you go.** Use the floating panel or the shortcuts below while you work. Each mark keeps its time in the recording.
+3. **Stop and share.** Jump straight to a marker. Choose a note, an annotated screenshot or a short clip. Check what it contains before sharing. You can edit later if you want.
+
+| During recording | Shortcut |
+| --- | --- |
+| Draw an arrow or a box | `Ctrl+Alt+A` or `Ctrl+Alt+R`, then drag |
+| Flag a bug, a UI idea or a slowdown | `Ctrl+Alt+1`, `2` or `3` with the same modifiers |
+| Bookmark what you’re saying | `Ctrl+Alt+4` |
+| Type a note | `Ctrl+Alt+N`, then `Ctrl+Enter` |
+| Stop recording | `Ctrl+Alt+S` |
+
+**What gets saved in RC5?** Your voice stays in the recording when the mic is on. A voice bookmark marks the time. For written excerpts, [attach an external SRT transcript](docs/GUIDE.md#review-a-recording). Drawings appear on exported PNGs. The original video and clips stay clean.
+
+**[The V1 goal](docs/ROADMAP.md#review-as-you-work)** is to prepare a compact report locally after Stop, matching speech to the moments you marked. RC5 still requires manual selection and has no built-in transcription.
+
 [![ClueTape showing live window thumbnails and a preview of the selected Harbor app](https://marick-py.github.io/ClueTape-Desktop/media/02-source.png)](https://marick-py.github.io/ClueTape-Desktop/#source)
 
 <p align="center"><a href="https://marick-py.github.io/ClueTape-Desktop/#source">▶ Watch the window picker · 19 seconds</a></p>
 
-## Quick start
+### Optional editing and practice
 
-**Try a bug report without recording your screen.** [Watch the sample walkthrough](https://marick-py.github.io/ClueTape-Desktop/#first-review)
-
-1. Extract the entire [Windows ZIP](https://github.com/marick-py/ClueTape-Desktop/releases/download/v1.0.0-rc.5/ClueTape-Desktop-1.0.0-rc.5-win-x64.zip). Open **Launch.cmd** or **portable/ClueTape.exe**.
-2. Press **F1** and choose **Try sample video**. Pause at two seconds and press **M**.
-3. Draw an arrow at the counter. Type “The number is hard to read” and add the expected result.
-4. Choose **Codex and Claude → Draft tickets → Copy for chat**. Read the draft and paste it wherever you work.
-
-Everything stays on your PC until you share it. You can create a report without an account, an API key or a model call.
-
-[Add ClueTape to Start](docs/GUIDE.md#install-and-start) · [Try your own window](https://marick-py.github.io/ClueTape-Desktop/#test-capture) · [Review an existing MP4](docs/GUIDE.md#review-a-recording) · [Upgrading from ReviewKit or OrmaLoop](docs/GUIDE.md#share-store-and-upgrade)
+Import an existing MP4 or [try the built-in sample](https://marick-py.github.io/ClueTape-Desktop/#first-review) without recording your desktop. In the editor, press **M** to add a marker, draw an arrow or revise a note. [Keyboard walkthrough](docs/GUIDE.md#keyboard-only-sample-review) · [Upgrade guide](docs/GUIDE.md#share-store-and-upgrade)
 
 ## From a failed save to a useful ticket
 
-You click **Save**. Nothing seems to happen. A few seconds later you remember to mark it. ClueTape can look back 15 seconds for the click or a nearby error. Move the marker, point to the result and explain what you expected.
+You click **Save**. Nothing seems to happen. Press **Ctrl+Alt+1** to mark the bug. Missed it? ClueTape can look back 15 seconds for the click or a nearby error. Move the marker, point to the result and explain what you expected.
 
 > **R002 · Save failed** &nbsp; · &nbsp; Example from the Harbor demo<br>
 > **Action** · Renamed the project and clicked Save.<br>

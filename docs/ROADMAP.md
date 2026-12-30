@@ -4,6 +4,18 @@
 
 **[See the 10 priorities for 1.0 and 65 ideas for later](https://github.com/marick-py/ClueTape-Desktop/issues/9)** · Use the CT number to discuss a proposal. Approval and verification are tracked separately.
 
+## Review as you work
+
+The goal for 1.0 is a single pass through the app. Speak naturally, point at the screen and flag issues as they happen. Editing afterward stays optional.
+
+**Available in RC5** — Record a microphone, bookmark speech, draw arrows and boxes, type notes and classify issues during capture. You can add an external SRT and choose evidence manually.
+
+**Planned after Stop** — Process speech locally, align it with markers, drawings and clicks, and keep useful observations even when there is no marker. Suggest a concise report with relevant screenshots and fewer duplicates. Let the reviewer inspect exclusions and choose what leaves the PC. Keep transcription and model calls out of the recording path.
+
+A useful test is a 30-minute spoken review with several marked issues and one unmarked comment. Check recording quality, speech alignment, privacy and the size of the suggested handoff. The reviewer should be able to share the result without replaying the session or retyping comments.
+
+## Release checks and improvements
+
 The current candidate is RC5. The [approved 1.0 scope](https://github.com/marick-py/ClueTape-Desktop/issues/9) tracks ten improvements separately from the release checks. Preserve explicit selection and local processing. A normal text handoff should require no image decoding or scan of the mouse log.
 
 | Need | Available in RC5 | Next check |
