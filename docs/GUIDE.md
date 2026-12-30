@@ -2,17 +2,27 @@
 
 [Home](../README.md) · [Demo scenarios](DEMO.md) · [Release notes](../CHANGELOG.md) · [Troubleshooting](TESTING.md)
 
-ClueTape records a single window or display, or works with an existing MP4. Mark the moments worth reviewing, describe the expected result and choose how much evidence to share. All of these steps run on your PC.
+## Review as you work
+
+[Choose a window or screen](#choose-a-source), enable your microphone and start recording. Once the timer starts, use the app as usual and describe what you see. Keep talking as you mark each point.
+
+- **“Move this button.”** Click **Arrow** on the floating panel or press **Ctrl+Alt+A**. Drag toward the button, then release to resume clicking in your app.
+- **“Save just failed.”** Click **Bug** or press **Ctrl+Alt+1**. Use **Text** for a written note.
+- **“Here's why that matters.”** Click **Memo** or press **Ctrl+Alt+4** to bookmark the continuous recording. This does not turn on the microphone or transcribe speech.
+
+Choose **Stop** when you finish. [Jump to the moments you marked](#review-a-recording) and choose what to share. Audio for exported clips is opt-in. For written feedback in RC5, use typed notes or attach an external SRT transcript. You can also edit later or import an MP4.
+
+[All recording shortcuts](#record-and-annotate) · [Install on Windows](#install-and-start)
 
 ## Choose your first task
 
 | Goal | Short walkthrough | What you should see |
 | --- | --- | --- |
-| Learn the editor | [Try the built-in sample](https://marick-py.github.io/ClueTape-Desktop/#first-review) | Your first marker in the list. No desktop recording is needed. |
 | Record one window | [Select a source](https://marick-py.github.io/ClueTape-Desktop/#source) and [run a test](https://marick-py.github.io/ClueTape-Desktop/#test-capture) | Only the intended window appears on playback. |
 | Show a bug | [Draw an arrow](https://marick-py.github.io/ClueTape-Desktop/#annotation) and [write a ticket](https://marick-py.github.io/ClueTape-Desktop/#ticket) | The observed and expected results are visible together. |
 | Investigate a request | [Find a web error](https://marick-py.github.io/ClueTape-Desktop/#web) or [attach a terminal trace](https://marick-py.github.io/ClueTape-Desktop/#terminal) | You can jump to an event at its estimated time. |
 | Send a small report | [Check limits](https://marick-py.github.io/ClueTape-Desktop/#limits) and [review privacy](https://marick-py.github.io/ClueTape-Desktop/#privacy) | You can tell which evidence will be included. |
+| Optional editing | [Try the built-in sample](https://marick-py.github.io/ClueTape-Desktop/#first-review) | Your first marker in the list. No desktop recording is needed. |
 
 [All demonstrations and transcripts](DEMO.md) · [Assistant guide](CODEX-CLAUDE.md) · [Questions](https://github.com/marick-py/ClueTape-Desktop/discussions)
 

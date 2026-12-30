@@ -2,6 +2,8 @@
 
 [Open the video gallery](https://marick-py.github.io/ClueTape-Desktop/) · [User guide](GUIDE.md) · [Windows downloads](https://github.com/marick-py/ClueTape-Desktop/releases)
 
+**Start with a live review.** [Choose your window](https://marick-py.github.io/ClueTape-Desktop/#source), then [use the recording shortcuts](GUIDE.md#record-and-annotate) to speak, draw and mark issues while working. The sample and arrow videos demonstrate optional editing after capture.
+
 Twelve short, silent walkthroughs recorded from the Windows RC5 interface with scripted interactions. All examples use synthetic data. Harbor is a fictional test app. Demo 03 cuts from the test button to a five-second window recording made separately with the RC5 capture engine. Browser and terminal events are examples for the same recording. The mint pointer and instructions are presentation aids. No microphone or system audio was captured.
 
 Select a screenshot for the full-size image or watch in the gallery to jump between steps. Each video has English instructions, captions and a transcript.
