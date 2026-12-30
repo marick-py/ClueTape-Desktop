@@ -36,6 +36,78 @@ internal static partial class Program
                 Console.WriteLine(root);
                 switch (args)
                 {
+                    case ["--frame-table", var moviePath]:
+                        var stamps = FragmentRecovery.FrameTimes(moviePath,default);
+                        Check(stamps.Length>0,"Source presentation timestamps available");
+                        File.WriteAllLines(Path.Combine(root,"pts.txt"),stamps.Select(ms=>ms.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                        break;
+                    case ["--install-voice"]:
+                        await SpeechKit.Install(Path.Combine(root,"kit"),default);
+                        Check(SpeechKit.Present(Path.Combine(root,"kit")),"Verified local speech kit");
+                        break;
+                    case ["--voice", var sourceVideo, var kit, var expectedWord]:
+                        var voiceFile = Path.Combine(root,Disk.Video);
+                        File.Copy(sourceVideo,voiceFile);
+                        var live = new Session { Fragmented=true };
+                        Check(await MediaWriter.Inspect(voiceFile,live),"Synthetic voice track found");
+                        string Digest() => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(voiceFile)));
+                        var originalHash = Digest();
+                        try
+                        {
+                            await LocalSpeech.ReadInstalled(root,kit,new CancellationToken(true));
+                            throw new Exception("Expected canceled processing.");
+                        }
+                        catch (OperationCanceledException) { }
+                        try
+                        {
+                            await LocalSpeech.ReadInstalled(root,root,default);
+                            throw new Exception("Expected missing runtime.");
+                        }
+                        catch (FileNotFoundException) { }
+                        Check(Digest()==originalHash,"Original preserved after cancellation and setup failure");
+                        var cues = LiveReview.Link(live,await LocalSpeech.ReadInstalled(root,kit,default));
+                        Check(Digest()==originalHash,"Original preserved after transcription");
+                        Check(cues.Any(c=>c.Words?.Any(w=>w.From.HasValue)==true),"Word estimates available");
+                        SpeechTiming.Save(root,live,cues);
+                        var restoredPhrases = SpeechTiming.Load(root,live);
+                        Check(restoredPhrases.Count==cues.Count && restoredPhrases.Zip(cues).All(pair=>
+                            pair.First.Owner==pair.Second.Owner && pair.First.Text==pair.Second.Text &&
+                            (pair.First.Words??[]).SequenceEqual(pair.Second.Words??[])),"Local speech round trip");
+                        var frames = FragmentRecovery.FrameTimes(voiceFile,default);
+                        Check(frames.Length>10 && frames[0]==0 && frames.Zip(frames.Skip(1),(a,b)=>b-a).Distinct().Count()>1,
+                            "Fragmented source timestamps without frame-rate extrapolation");
+                        Console.WriteLine($"{cues.Sum(c=>c.Words?.Count(w=>w.From.HasValue)??0)} estimated words");
+                        Check(live.Markers.Count > 0 && cues.Count > 0,"Voice-only review without typed notes");
+                        live.Markers[0].Shapes.Add(new(Ink.Arrow,new(.1,.2),new(.6,.4)));
+                        var handoff = await LocalSpeech.Handoff(root,live,restoredPhrases,null,default);
+                        using (var zip = System.IO.Compression.ZipFile.OpenRead(Path.Combine(handoff.Folder,"review.zip")))
+                        {
+                            Check(zip.Entries.Any(e=>e.Name.EndsWith(".png")) &&
+                                zip.Entries.All(e=>e.Name.EndsWith(".md") || e.Name.EndsWith(".png") || e.Name is "timeline.json" or "transcript.srt"),
+                                "Targeted image without audio, full transcript or raw logs");
+                            var found = false;
+                            bool pts = false;
+                            foreach (var entry in zip.Entries.Where(e=>e.Name.EndsWith(".md")))
+                            {
+                                using var reader = new StreamReader(entry.Open());
+                                var content = reader.ReadToEnd();
+                                pts |= content.Contains("source PTS");
+                                found |= content.Contains(expectedWord,StringComparison.OrdinalIgnoreCase);
+                            }
+                            Check(found && pts,"Speech and source image timestamp in the ready handoff");
+                        }
+                        Console.WriteLine($"{cues.Count} cues · {live.Markers.Count} cards · {handoff.Size.Summary}");
+                        break;
+                    case ["--decode-voice", var input]:
+                        var wav = Path.Combine(root, "speech.wav");
+                        await LocalSpeech.Decode(Path.GetFullPath(input),wav,default);
+                        using (var stream = new BinaryReader(File.OpenRead(wav)))
+                        {
+                            if (stream.ReadUInt32() != 0x46464952 || stream.BaseStream.Length < 32000)
+                                throw new InvalidDataException("No PCM output.");
+                        }
+                        Console.WriteLine("PASS  Offline speech decode");
+                        break;
                     case ["--file-software"] or ["--file-hardware"]:
                         await EncodeStill(root,args[0] == "--file-hardware",75);
                         break;

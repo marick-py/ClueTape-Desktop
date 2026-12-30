@@ -63,7 +63,15 @@ Skipping events avoids the channel and file entirely. Click and sampled profiles
 
 The ZIP closes before the temporary directory is renamed. On failure or cancellation, cleanup targets only the temporary export. A forced process exit can leave incomplete data. Never overwrite the original or an earlier successful export.
 
+## Post-stop speech
+
+Only the explicit setup confirmation downloads the [whisper.cpp CPU runtime](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.2) and the [multilingual base model](https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin). They are optional and distributed separately. `SpeechKit` pins both hashes and rechecks them before local execution. The session path is never a download argument. Setup stores the ZIP and weights under the user's local ClueTape application data.
+
+The recorder owns video finalization. After read-back, `LocalSpeech` decodes the recorded mix into a temporary 16 kHz mono WAV. It runs the CPU CLI on the temporary file, consumes local SRT and token JSON, and removes the working directory. Interruption of the entire process may leave temporary files. `SpeechTiming` combines token fragments and preserves unknown times. `LiveReview` associates phrases with stable marker IDs or creates timed notes for unmarked comments. Processing never rewrites the input movie.
+
 ## Assistant workflow
+
+Smart packaging uses the filtered cards to generate the reading instructions, timeline and selected captions. Content limits include those files. When identical images share a path, both the card and the timeline point to it. Native fragmented video uses a bounded metadata pass for visual evidence. Text-only packages skip frame indexing and rendering.
 
 `AgentPack.Prepare` uses the same nearest-marker assignment as the short report. It filters scope, masks selected text before truncation, groups diagnostics and constructs bounded index pages plus a standalone chat draft. It checks the current selection before publishing. The normal text path requires no media access. `ClickMap` is opt-in and streams just the relevant left clicks. `Revision` persists only local identifiers and hashes when the user explicitly saves a baseline.
 

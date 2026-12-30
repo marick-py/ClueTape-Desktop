@@ -68,9 +68,17 @@ Text-only ZIPs contain `REVIEW.md`. Visual summaries add an annotated PNG per in
 
 For overlapping windows, events are assigned to the nearest included marker. Subtitle matching uses the cue midpoint and breaks ties in favor of the first marker. The nearest cues are selected first and displayed chronologically. Diagnostic groups are ordered by severity and maximum duration, using the timestamp of the longest event. Omissions are shown in the text.
 
+## Smart Review Package
+
+RC6 uses the same relative paths in the folder and ZIP. `START-HERE.md` links the workflow to `REVIEW.md` and its numbered continuation pages. Cards live under `observations/`. Optional files use `screenshots/`, `clips/` and `diagnostics/TRACES.md`. A duplicate image refers to an earlier file. A clip has its own source start and marker offset. The full recording stays local.
+
+`timeline.json` version 1 records the time basis and chronological items. Each item contains its display ID, original marker time in milliseconds and relative card path. Optional fields link the source interval, selected SRT cue numbers, up to three recent click times, representative diagnostic times, images and clips. Image times identify the nearest source presentation timestamp (PTS) used for the Windows thumbnail request when supported. Otherwise they identify the requested time only. Decoding can round to a nearby frame. The timeline never infers time from the nominal capture rate.
+
+`transcript.srt` holds only excerpts selected by the same budget as the cards. With a single ID and explicit word detail, `transcript.words.json` records estimates for available words. A missing boundary means unknown. Local `speech-*.local.srt` and `.cluetape-speech.json` stay beside the original. The latter binds local speech to the session and marker IDs. Excluded markers cannot give automatic captions to an overlapping neighbor. Text masks suppress word details. Protected sessions omit speech, media, click and trace data.
+
 ## Assistant handoff
 
-The [assistant workflow](CODEX-CLAUDE.md) creates a separate export. `REVIEW.md` is an index, with `INDEX-02.md` and later pages as needed. Index pages and the independent chat draft are bounded in UTF-8 bytes. The draft is for copying only. Each selected ID gets a file such as `R002.md` pointing to its own evidence. A narrow selection retains its ID and assigned observations. `CONTEXT.md` and `TRACES.md` are optional. No raw event log, structured clip index or full video is included.
+The [assistant workflow](CODEX-CLAUDE.md) creates a separate export. `REVIEW.md` is an index, with `INDEX-02.md` and later pages as needed. Index pages and the independent chat draft are bounded in UTF-8 bytes. The draft is for copying only. In the flat format each selected ID gets a file such as `R002.md` pointing to its own evidence. A narrow selection retains its ID and assigned observations. `CONTEXT.md` and `TRACES.md` are optional. No raw event log, technical clip index or full video is included in an assistant handoff.
 
 A PNG may share the filename of an earlier marker when its encoded bytes are identical. A cropped image covers only the inward-rounded first box. Its card preserves the marker time and coordinates in the original frame. Clip positions are relative to the beginning of each clip. Optional mouse summaries contain assigned counts and at most three left clicks per marker.
 

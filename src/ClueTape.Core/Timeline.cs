@@ -29,7 +29,11 @@ public static class Timeline
     }
 }
 
-public record Cue(long From, long Until, string Text);
+public record Cue(long From, long Until, string Text)
+{
+    [System.Text.Json.Serialization.JsonIgnore] public SpokenWord[]? Words { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore] public Guid? Owner { get; init; }
+}
 public static partial class Captions
 {
     [GeneratedRegex(@"^(?<a>\d{1,3}:\d\d:\d\d[.,]\d{3})\s+-->\s+(?<b>\d{1,3}:\d\d:\d\d[.,]\d{3})")]
@@ -61,6 +65,6 @@ public static partial class Captions
         return result.Count > 0 ? result : throw new InvalidDataException("No SRT cues with valid timestamps found.");
     }
     public static IEnumerable<Cue> Within(IEnumerable<Cue> cues, Segment clip)
-        => cues.Where(c => c.From < clip.Until && c.Until > clip.From)
+        => cues.Where(c => (c.Owner == null || c.Owner == clip.Marker.Id) && c.From < clip.Until && c.Until > clip.From)
                .Select(c => new Cue(Math.Max(c.From - clip.From, 0), Math.Min(c.Until - clip.From, clip.Length), c.Text));
 }

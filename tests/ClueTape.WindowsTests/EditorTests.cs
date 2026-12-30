@@ -230,6 +230,9 @@ internal static partial class Program
         _ = again.Dispatcher.InvokeAsync(() => again.Shortcut(Key.Enter,ModifierKeys.Control));
         await WaitUntil(() => Open<AgentWindow>()?.Create.IsEnabled == true);
         var agent = Open<AgentWindow>()!;
+        Check(agent.Smart.IsChecked == true && agent.Pages.Items.Contains("START-HERE.md") &&
+            agent.Pages.Items.Contains("timeline.json") && agent.Pages.Items.Contains("observations/R001.md"),
+            "Smart Review defaults to progressive reading");
         Check(!agent.Mouse.IsEnabled && !agent.Signals.IsEnabled && agent.Body.Text.Contains("R001") && !agent.Body.Text.Contains(".md"), "Editor handoff without invented events");
         string? copied = null;
         agent.CopyText = value => copied = value;

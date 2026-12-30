@@ -65,9 +65,12 @@ public partial class MainWindow : Window
         };
         Viewport.SizeChanged += (_, e) => SourceHeading.Text = e.NewSize.Width < 840
             ? "Choose a source" : "What would you like to record?";
-        Mic.Checked += (_, _) => RefreshMicrophones();
+        SpeechStatus();
+        Mic.Checked += (_, _) => { AutoPack.IsChecked = true; RefreshMicrophones(); };
         foreach (var toggle in new[] { Mic, Loopback })
         {
+            toggle.Checked += (_,_) => SpeechStatus();
+            toggle.Unchecked += (_,_) => SpeechStatus();
             toggle.Checked += StorageChanged;
             toggle.Unchecked += StorageChanged;
         }
@@ -490,6 +493,78 @@ public partial class MainWindow : Window
     }
     private void AdvancedClick(object sender, RoutedEventArgs e) => Expand(!Advanced.IsVisible);
 
+    private async Task<IReadOnlyList<Cue>?> PrepareHandoff(string dir, Session info, bool voice)
+    {
+        using var stop = new CancellationTokenSource();
+        var progress = new Preparation(this,stop,"Reading local markers…");
+        IReadOnlyList<Cue>? cues = null;
+        AgentExport? result = null;
+        string? warning = null;
+        try
+        {
+            var token = stop.Token;
+            if (voice)
+            {
+                progress.Detail.Text = "Transcribing the recorded mix locally. This can take several minutes…";
+                try
+                {
+                    var raw = await LocalSpeech.ReadInstalled(dir,SpeechKit.Folder,token);
+                    token.ThrowIfCancellationRequested();
+                    cues = LiveReview.Link(info,raw);
+                    Disk.Save(dir,info);
+                    await Task.Run(()=>SpeechTiming.Save(dir,info,cues),token);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    warning = "Check local speech. " + App.Describe(ex);
+                }
+            }
+            if (AutoPack.IsChecked == true && info.Markers.Any(info.Shared))
+            {
+                progress.Detail.Text = "Linking notes and recorded clicks…";
+                result = await LocalSpeech.Handoff(dir, info, cues,
+                    new Progress<string>(message => progress.Detail.Text = message),token);
+            }
+        }
+        catch (OperationCanceledException) { Status.Text = "Preparation canceled. The recording is saved."; }
+        catch (Exception ex) { warning = App.Describe(ex); }
+        finally { progress.Dispose(); }
+        if (warning != null)
+            Notice.ShowFor(this,"Review preparation paused",warning + "\nThe recording is saved. Check the markers or attach an SRT in the editor.");
+        if (result != null)
+            new ShareWindow(result,dir,info,BriefStyle.Review,null) { Owner = this }.ShowDialog();
+        return cues;
+    }
+
+    private void SpeechStatus()
+    {
+        bool installed = SpeechKit.Present(SpeechKit.Folder);
+        SpeechSetup.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
+        SpeechHint.Text = Loopback.IsChecked == true && Mic.IsChecked == true
+            ? "Includes voice and PC audio in one mix. Original preserved."
+            : installed ? "Ready offline with the microphone. Original preserved."
+                        : "Set up once for microphone recordings. Original preserved.";
+    }
+
+    private async void ChooseSpeech(object sender, RoutedEventArgs e) => await SetupSpeech();
+
+    private async Task SetupSpeech()
+    {
+        if (SpeechKit.Present(SpeechKit.Folder)) { SpeechStatus(); return; }
+        if (!Notice.ShowFor(this,"Set up offline speech?",
+            "Download whisper.cpp for CPU from GitHub and a multilingual model from Hugging Face (68 MB). No recording is sent. ClueTape checks both downloads before use.\n\nAfter Stop, local speech processes the entire recorded mix. Transcripts stay beside the original. Turn off Transcribe on Stop to skip this step.", "Download")) return;
+        using var cancel = new CancellationTokenSource(TimeSpan.FromMinutes(8));
+        using var progress = new Preparation(this,cancel,"Downloading and verifying local speech files…");
+        try
+        {
+            await SpeechKit.Install(SpeechKit.Folder,cancel.Token);
+            SpeechStatus();
+            Status.Text = "Offline speech ready. Choose Record when you are ready.";
+        }
+        catch (OperationCanceledException) { Status.Text = "Setup canceled. Turn off Transcribe on Stop to record without it."; }
+        catch (Exception) { Status.Text = "Setup failed. Check your connection and free space, or turn off Transcribe on Stop."; }
+    }
+
     private bool trial;
     private async void StartClick(object sender, RoutedEventArgs e)
     {
@@ -504,6 +579,12 @@ public partial class MainWindow : Window
         if (Mic.IsChecked == true && Mics.SelectedItem == null)
         {
             Status.Text = "Choose a microphone or turn it off before recording.";
+            return;
+        }
+        if (Mic.IsChecked == true && Transcribe.IsChecked == true && !ReferenceEquals(sender,Trial) &&
+            !SpeechKit.Present(SpeechKit.Folder))
+        {
+            await SetupSpeech();
             return;
         }
         var s = new Session
@@ -844,7 +925,11 @@ public partial class MainWindow : Window
                 if (warnings.Count > 0)
                     Notice.ShowFor(this, "Check audio", string.Join("\n", warnings) + "\nPlay the recording back and check the sources.");
             }
-            new Editor(dir, info) { Owner = this }.ShowDialog();
+            IReadOnlyList<Cue>? speechCues = null;
+            bool voice = info.Microphone && hasAudio && Transcribe.IsChecked == true;
+            if (capture != null && !trial && (AutoPack.IsChecked == true || voice) && !info.NotesOnly)
+                speechCues = await PrepareHandoff(dir, info, voice);
+            new Editor(dir, info, speechCues) { Owner = this }.ShowDialog();
         }
         catch (Exception ex)
         {

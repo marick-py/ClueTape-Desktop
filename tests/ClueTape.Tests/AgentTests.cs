@@ -196,6 +196,18 @@ internal static class AgentTests
         await Blocked<OperationCanceledException>(() => Task.FromResult(ClickMap.Read(split,data,1,1,new(true))),
             "Cancel long click scans");
         var clickMap = ClickMap.Read(log,data,1,1,default);
+        var smartReview=AgentPack.Prepare(data,opts,profile with { Smart=true },clickMap);
+        using (var map = JsonDocument.Parse(smartReview.Files["timeline.json"]))
+        {
+            var incident = map.RootElement.GetProperty("items").EnumerateArray().Single(i=>i.GetProperty("id").GetString()=="R160");
+            int first = Encoding.UTF8.GetByteCount(smartReview.Index[..smartReview.Index.IndexOf("HTTP 500",StringComparison.Ordinal)]);
+            check(first<512 && smartReview.FirstBytes<=1024 && incident.GetProperty("clicks").GetArrayLength()==3 &&
+                incident.GetProperty("events").GetArrayLength()>0 && incident.GetProperty("cue").GetArrayLength()>0 &&
+                smartReview.Files[incident.GetProperty("card").GetString()!].Contains("Should save") &&
+                !smartReview.Files.Values.Any(v=>v.Contains("PRIVATE")),
+                "Smart Review links speech, clicks and errors with the selected observation");
+            Console.WriteLine($"Smart Review · {first} bytes before HTTP 500 · {smartReview.FirstBytes} bytes first read");
+        }
         var withMouse = AgentPack.Prepare(data,opts,profile,clickMap);
         check(withMouse.Files["R160.md"].Contains("Left clicks 4, last 3") &&
             withMouse.Files["R160.md"].Contains("(60,40)") && !withMouse.Files["R160.md"].Contains("PRIVATE"),

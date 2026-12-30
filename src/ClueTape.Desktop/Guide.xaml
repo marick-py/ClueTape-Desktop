@@ -112,6 +112,7 @@
        </Border>
        <StackPanel>
         <TextBlock Text="Start with one problem" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <TextBlock Style="{StaticResource Hint}" Text="Enable Microphone for a spoken review. Set up offline speech once. Stop saves the original before transcription. Review on Stop prepares a local Smart Review Package. Read START-HERE.md and REVIEW.md first." Margin="0,4,0,0"/>
         <TextBlock Style="{StaticResource Hint}" Text="Press Ctrl+Enter in the editor. Choose Quick and Text only. Use Choose… to filter markers and Show frames to check them locally. Select a request, such as a ticket or a test." Margin="0,4,0,0"/>
        </StackPanel>
       </DockPanel>

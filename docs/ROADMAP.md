@@ -10,7 +10,7 @@ The goal for 1.0 is a single pass through the app. Speak naturally, point at the
 
 **Available in RC5** — Record a microphone, bookmark speech, draw arrows and boxes, type notes and classify issues during capture. You can add an external SRT and choose evidence manually.
 
-**Planned after Stop** — Process speech locally, align it with markers, drawings and clicks, and keep useful observations even when there is no marker. Suggest a concise report with relevant screenshots and fewer duplicates. Let the reviewer inspect exclusions and choose what leaves the PC. Keep transcription and model calls out of the recording path.
+**Under validation in RC6** — Process speech locally, align it with markers, drawings and clicks, and keep useful observations even when there is no marker. Suggest a concise report with relevant screenshots and fewer duplicates. Let the reviewer inspect exclusions and choose what leaves the PC. Keep transcription and model calls out of the recording path.
 
 A useful test is a 30-minute spoken review with several marked issues and one unmarked comment. Check recording quality, speech alignment, privacy and the size of the suggested handoff. The reviewer should be able to share the result without replaying the session or retyping comments.
 

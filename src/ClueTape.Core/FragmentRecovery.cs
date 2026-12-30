@@ -65,7 +65,7 @@ public static class FragmentRecovery
         return Read32(file);
     }
 
-    private static long ReadRun(Stream file,Box traf,Dictionary<uint,Track> tracks)
+    private static long ReadRun(Stream file,Box traf,Dictionary<uint,Track> tracks,List<long>? frames)
     {
         var header=Child(file,traf,"tfhd");
         file.Position=header.Start;
@@ -96,7 +96,19 @@ public static class FragmentRecovery
                 var ticks=(fields&256)!=0 ? Read32(file) : duration;
                 var length=(fields&512)!=0 ? Read32(file) : size;
                 if ((fields&1024)!=0) file.Position+=4;
-                if ((fields&2048)!=0) file.Position+=4;
+                long composition=0;
+                if ((fields&2048)!=0)
+                {
+                    uint offset=Read32(file);
+                    composition=(fields>>24)==1 ? unchecked((int)offset) : offset;
+                }
+                if (frames != null && track.Video)
+                {
+                    if (frames.Count >= 2000000 || (fields>>24)>1) throw Invalid();
+                    var pts=checked(track.Ticks+composition);
+                    if (pts<0) throw Invalid();
+                    frames.Add((long)Math.Round(pts*1000m/track.Scale));
+                }
                 if (ticks==0 || length==0 || file.Position>run.End) throw Invalid();
                 track.Ticks=checked(track.Ticks+ticks);
                 bytes=checked(bytes+length);
@@ -118,9 +130,27 @@ public static class FragmentRecovery
         return Read32(file)==size && FourCC(file)=="mfra";
     }
 
-    public static async Task<long> CopyAsync(string path,string destination,CancellationToken cancel)
+    // The sample table is independent of nominal FPS. Unsupported edit lists and
+    // incomplete metadata must fall back to a labeled time request, never invented PTS.
+    public static long[] FrameTimes(string path,CancellationToken cancel)
     {
-        using var file=File.OpenRead(path);
+        try
+        {
+            using var file=File.OpenRead(path);
+            List<long> frames=[];
+            Scan(file,cancel,frames);
+            frames.Sort();
+            return frames.ToArray();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or OverflowException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    private static (long Prefix,long DurationAt,uint MovieScale,bool Wide,decimal Seconds) Scan(
+        Stream file,CancellationToken cancel,List<long>? frames)
+    {
         var tracks=new Dictionary<uint,Track>();
         Box fragment=default;
         long prefix=0, durationAt=0;
@@ -138,6 +168,7 @@ public static class FragmentRecovery
                 if (movieScale==0 || durationAt+(wide?8:4)>mvhd.End) throw Invalid();
                 foreach (var track in Children(file,box.Start,box.End).Where(c=>c.Type=="trak"))
                 {
+                    if (frames!=null && Children(file,track.Start,track.End).Any(b=>b.Type=="edts")) throw Invalid();
                     uint id=HeaderField(file,Child(file,track,"tkhd"));
                     var media=Child(file,track,"mdia");
                     uint scale=HeaderField(file,Child(file,media,"mdhd"));
@@ -153,7 +184,7 @@ public static class FragmentRecovery
             {
                 long bytes=0;
                 foreach(var traf in Children(file,fragment.Start,fragment.End).Where(c=>c.Type=="traf"))
-                    bytes=checked(bytes+ReadRun(file,traf,tracks));
+                    bytes=checked(bytes+ReadRun(file,traf,tracks,frames));
                 if (bytes==0 || bytes!=box.End-box.Start) throw Invalid();
                 fragment=default;
                 prefix=box.End;
@@ -166,6 +197,13 @@ public static class FragmentRecovery
         decimal seconds=(decimal)video.Ticks/video.Scale;
         if (seconds<0.25m || seconds>86400 || tracks.Values.Any(t=>Math.Abs((decimal)t.Ticks/t.Scale-seconds)>1)) throw Invalid();
 
+        return (prefix,durationAt,movieScale,wide,seconds);
+    }
+
+    public static async Task<long> CopyAsync(string path,string destination,CancellationToken cancel)
+    {
+        using var file=File.OpenRead(path);
+        var (prefix,durationAt,movieScale,wide,seconds)=Scan(file,cancel,null);
         // mvhd can still report the original duration after the final fragment was lost.
         var header=new byte[wide?8:4];
         long units=(long)Math.Round(seconds*movieScale);

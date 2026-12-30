@@ -2,7 +2,18 @@
 
 [Back to the guide](GUIDE.md) · [Capture traces](INTEGRATIONS.md) · [Read an export](REVIEW-PROMPT.md) · [File format](FORMAT.md)
 
-Start with **one problem**. Choose a window, mark the problem, then describe what happened and what you expected. ClueTape assembles the evidence on this PC. It does not open a chat, call a model or upload your session.
+Start with **one problem**. Choose a window, mark the problem, then describe what happened and what you expected. ClueTape assembles the evidence on this PC. It does not open a chat, call a hosted model or upload your session.
+
+## Smart Review Package in RC6
+
+Choose **Codex and Claude** or press **Ctrl+Enter** in the editor. Smart Review Package starts checked. Use **Quick** to limit the first index page to 1 KiB. Choose an ID to reduce the scope. **Copy for chat** still works in text mode. Clear the Smart switch for a flat handoff.
+
+After **Create folder and ZIP**, check **Preview ZIP**. For a local agent, copy the request and point it only at the new export folder. For a chat, attach the ZIP or selected files yourself. No chat integration is required.
+
+- Start with `START-HERE.md` and `REVIEW.md`. Follow one link such as `observations/R002.md`. Use the referenced PNG only for a visual question.
+- Read `timeline.json` when sequence matters. The times refer to the original recording. Look up individual cue numbers in `transcript.srt`, which contains selected excerpts. To include word estimates, select a single ID, enable speech and choose **Estimated word times** when available. Unknown boundaries have no time values.
+- Use **Review** or **Technical** for more speech and diagnostic detail. Check omissions. Logs, the source movie, local captions and runtime metadata stay out of this package. The separate technical clip export still offers explicit full video when allowed.
+- Automatic preparation uses important images for bugs and drawings and summarizes logged left clicks. Connect external web or terminal traces in the editor and rebuild the handoff when needed. Every ZIP is a snapshot of its own selection.
 
 **Watch a handoff** · [Create a ticket for one ID](https://marick-py.github.io/ClueTape-Desktop/#ticket) · [Limit images](https://marick-py.github.io/ClueTape-Desktop/#limits) · [Send only changes](https://marick-py.github.io/ClueTape-Desktop/#changes)
 

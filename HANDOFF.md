@@ -2,6 +2,10 @@
 
 [Quick start](README.md) · [Test plan](docs/TESTING.md) · [Verification record](docs/VERIFICATION.md) · [Release process](docs/RELEASE.md) · [Open work](https://github.com/marick-py/ClueTape-Desktop/issues/6)
 
+## RC6 validation branch
+
+Keep the published RC5 baseline until live validation is complete. RC6 prepares Smart Review Packages and supports offline speech after Stop. Test setup, cancellation and reattachment with synthetic files before requesting device access. Keep the private video and local speech files outside every assistant handoff. Verify actual media timing, filtered contents and folder/ZIP parity. Review [the current results](docs/VERIFICATION.md) before repeating a long test.
+
 ## Product
 
 Help people review websites, desktop applications and mirrored Android devices while using them. A shortcut marks an issue or suggested change. A recipient should be able to reproduce the problem and check a fix without watching an entire session. Start with the smallest useful report. Preserve the option to add a screenshot, clip or trace deliberately.

@@ -43,7 +43,7 @@ public partial class Recipient : Window
             using var input = entry.Open();
             switch (Path.GetExtension(entry.Name))
             {
-                case ".md" when entry.Length <= 4_000_000:
+                case ".md" or ".json" or ".srt" when entry.Length <= 4_000_000:
                     using (var reader = new StreamReader(input)) Page.Text = reader.ReadToEnd();
                     Page.ScrollToHome();
                     Page.Visibility = Visibility.Visible;
@@ -52,9 +52,10 @@ public partial class Recipient : Window
                     Picture.Source = BitmapFrame.Create(input,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
                     Picture.Visibility = Visibility.Visible;
                     break;
-                case ".mp4" when entry.Name == entry.FullName && entry.Name.Length == 8 &&
+                case ".mp4" when (entry.Name == entry.FullName || entry.FullName == "clips/"+entry.Name) && entry.Name.Length == 8 &&
                      entry.Name[0] == 'R' && entry.Name[1..4].All(char.IsAsciiDigit):
-                    var clip = new FileInfo(Path.Combine(folder,entry.Name));
+                    var clip = new FileInfo(Path.Combine(folder,entry.FullName));
+                    if (clip.Directory?.LinkTarget != null) throw new InvalidDataException();
                     if (!clip.Exists || clip.LinkTarget != null || clip.Length != entry.Length) throw new InvalidDataException();
                     await using (var file = clip.OpenRead())
                     {

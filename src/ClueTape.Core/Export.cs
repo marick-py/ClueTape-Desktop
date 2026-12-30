@@ -124,13 +124,15 @@ public static class Exporter
                     await using var dst = File.Create(Path.Combine(stage, "full.mp4"));
                     await src.CopyToAsync(dst, token);
                 }
-                var files = Directory.GetFiles(stage);
+                var files = Directory.GetFiles(stage, "*",new EnumerationOptions {
+                    RecurseSubdirectories=true, AttributesToSkip=FileAttributes.ReparsePoint, IgnoreInaccessible=false
+                });
                 using var archive = ZipFile.Open(Path.Combine(stage, "review.zip"), ZipArchiveMode.Create);
                 foreach (var f in files.Order())
                 {
                     token.ThrowIfCancellationRequested();
                     var level = Path.GetExtension(f) is ".mp4" or ".png" ? CompressionLevel.NoCompression : CompressionLevel.Fastest;
-                    var entry = archive.CreateEntry(Path.GetFileName(f), level);
+                    var entry = archive.CreateEntry(Path.GetRelativePath(stage,f).Replace(Path.DirectorySeparatorChar, '/'), level);
                     await using var input = File.OpenRead(f);
                     await using var output = entry.Open();
                     await input.CopyToAsync(output, token);

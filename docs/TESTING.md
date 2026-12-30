@@ -4,6 +4,14 @@
 
 Use a synthetic test window and the included pattern video. Keep private recordings outside the repository. Record the build, Windows version, display scale, source size, driver, profile and audio choices for each run. Report skipped checks separately.
 
+## RC6 speech and Smart Review validation
+
+Run the portable suite first. It includes a 30-minute logical timeline, overlapping owners, unknown token boundaries, privacy rules, word masks, restoration, selected evidence and a folder/ZIP comparison. No speech runtime, account or audio device is needed for those checks.
+
+Use the Windows test executable for optional integration tests. Point it only at synthetic fixtures. `--install-voice` downloads and verifies the pinned CPU runtime and model into a new test folder, outside the user's speech installation. This is the only network step. Use `--voice <synthetic.mp4> <kit-folder> <expected-word>` with a fragmented video, a nonuniform frame timeline and a spoken phrase. It checks the input digest across cancellation, missing files and transcription, reopens saved phrases and prepares an annotated Smart ZIP. Inspect the selected words and actual media. `--frame-table <fragmented.mp4>` writes sorted presentation times in milliseconds for comparison with video packet PTS from ffprobe.
+
+For the desktop flow, verify that audio starts off. Cancel setup and confirm that recording has not begun. Test the separate speech and handoff switches, privacy changes, reopening and ZIP inspection. Require consent before audio device tests. A synthetic transcript is not evidence that a microphone works.
+
 ## Check the downloaded package
 
 Extract the entire Windows ZIP and run **Verify.cmd** in an English package. From any extracted ClueTape package with the bundled sample you can run the same check in PowerShell.

@@ -13,6 +13,7 @@ public partial class AgentWindow : Window
     private string[]? customSelection;
     private Revision? basis;
     private ClickMap? clicks;
+    private long[]? frameTimes;
     private AgentPack? pack;
     private (int Bytes, Delivery Size)? previous;
     private bool PairMode => Media.SelectedIndex == (int)AgentMedia.Pair;
@@ -153,7 +154,7 @@ public partial class AgentWindow : Window
     private AgentOptions Selection() => new((AgentProfile)Level.SelectedIndex, (AgentSignals)Signals.SelectedIndex,
         (AgentMedia)Media.SelectedIndex, (ImageSize.SelectedIndex + 2) * 256, Audio.IsChecked == true,
         Context.IsChecked == true, Speech.IsChecked == true, SelectedIds(),
-        (BriefStyle)Purpose.SelectedIndex, Delta.IsChecked == true ? basis : null, hidden.ToArray());
+        (BriefStyle)Purpose.SelectedIndex, Delta.IsChecked == true ? basis : null, hidden.ToArray(), WordTimes.IsChecked == true && WordTimes.IsEnabled, Smart:Smart.IsChecked==true);
 
     private async void Changed(object sender, RoutedEventArgs e)
     {
@@ -161,6 +162,9 @@ public partial class AgentWindow : Window
         if (ReferenceEquals(sender, Signals)) customSignals = true;
         if (currentMarker > 0)
             JustThis.Content = Scope.SelectedIndex == currentMarker ? "All included" : "Only " + clips[currentMarker - 1].Id;
+        WordTimes.Visibility = inputs.Captions?.Any(c=>c.Words?.Length > 0) == true ? Visibility.Visible : Visibility.Collapsed;
+        WordTimes.IsEnabled = Speech.IsChecked == true && hidden.Count == 0 && Delta.IsChecked != true &&
+            (SelectedIds()?.Length ?? clips.Length) == 1;
         var settings = inputs with { Allowance = CurrentLimit };
         refresh?.Cancel();
         using var source = new CancellationTokenSource();
@@ -194,6 +198,15 @@ public partial class AgentWindow : Window
         try
         {
             var choice = Selection();
+            bool needsImages = choice.Media == AgentMedia.Important
+                ? inputs.Web?.Count > 0 || data.Markers.Any(m=>data.Shared(m) && (m.Kind==Category.Bug || m.Shapes.Count>0))
+                : choice.Media != AgentMedia.Text;
+            if (needsImages && !data.NotesOnly && data.Fragmented)
+            {
+                frameTimes ??= await Task.Run(()=>FragmentRecovery.FrameTimes(Path.Combine(folder,Disk.Video),token),token);
+                token.ThrowIfCancellationRequested();
+                choice = choice with { FrameTimes=frameTimes };
+            }
             bool includeClicks = Mouse.IsChecked == true;
             if (includeClicks && clicks == null)
             {

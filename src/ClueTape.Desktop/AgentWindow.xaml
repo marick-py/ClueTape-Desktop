@@ -78,8 +78,12 @@
        <ComboBoxItem>Grouped events</ComboBoxItem>
       </ComboBox>
       <TextBlock Name="Sources" Style="{StaticResource Hint}" Margin="0,6,0,6"/>
+      <CheckBox Name="Smart" IsChecked="True" Content="Smart Review Package" Click="Changed"
+        ToolTip="Start with a short index and open evidence by ID. Turn off to use a flat handoff."/>
       <CheckBox Name="Mouse" Content="Summarize left clicks" ToolTip="Reads the local mouse log once. Each ID gets a count and the last three click times and positions. No raw movement data." Click="Changed"/>
-      <CheckBox Name="Speech" Content="SRT excerpts" Click="Changed"/>
+      <CheckBox Name="Speech" Content="Speech excerpts" Click="Changed"/>
+      <CheckBox Name="WordTimes" Content="Estimated word times" Visibility="Collapsed" Click="Changed"
+        ToolTip="Choose one marker for estimated source times, in milliseconds. Unavailable with masking or changes only."/>
       <CheckBox Name="Context" Content="Review context" Click="Changed"/>
       <CheckBox Name="Delta" Visibility="Collapsed" Click="Changed">
        <TextBlock Name="BaseText" TextWrapping="Wrap"/>

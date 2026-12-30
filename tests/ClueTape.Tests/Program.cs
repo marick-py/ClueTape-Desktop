@@ -28,6 +28,110 @@ try
     var early = s.Add(300, Category.Interface, "Move café to the right", new(Ink.Arrow, new(.1, .2), new(.4, .8)));
     var hidden = s.Add(15000, Category.Note, "SENSITIVE");
     hidden.Include = false;
+    {
+        var live = new Session { DurationMs = 1800000, VideoWidth = 1280, VideoHeight = 720 };
+        var firstMark = live.Add(10000, Category.Bug);
+        var nextMark = live.Add(18000, Category.Interface);
+        var speech = LiveReview.Link(live, [new(9000,11000,"First issue"), new(17500,18500,"Failure here"),
+            new(18500,19500,"failure HERE"), new(1700000,1703000,"Missing label"),
+            new(1703500,1706000,"on Save"), new(1801000,1803000,"Out of bounds")]);
+        Check(speech.Count == 4 && speech[0].Owner == firstMark.Id && speech[1].Owner == nextMark.Id,
+            "live speech deduplicates adjacent repeats only at the same marker");
+        Check(live.Markers.Count == 3 && speech[2].Owner == speech[3].Owner && speech[2].Owner == live.Markers.Last().Id,
+            "speech without a marker creates one timed note late in a 30-minute session");
+        nextMark.Include = false;
+        var liveInputs = new ExportOptions(Captions:speech);
+        string DraftText(bool voice) => string.Join(" ", AgentPack.Prepare(live,liveInputs,
+            new(IncludeSpeech:voice)).Files.Values);
+        var draftText = DraftText(true);
+        Check(draftText.Contains("First issue") && draftText.Contains("Missing label") && draftText.Contains("on Save") &&
+            !draftText.Contains("Failure here") && !DraftText(false).Contains("Missing label"),
+            "speech stays with its original owner across exclusions and can be turned off");
+        Check(Captions.Within(speech,Timeline.Plan(live,8,12)[0]).Single().Text == "First issue",
+            "overlapping full clips cannot reclaim an excluded automatic cue");
+        var wordCues = SpeechTiming.Read("""
+            {"transcription":[{"text":" Saving click now.","offsets":{"from":1000,"to":2500},"tokens":[
+                {"text":" Sav","offsets":{"from":1100,"to":1200}},
+                {"text":"ing","offsets":{"from":1210,"to":1510}},
+                {"text":" click","offsets":{"from":1600,"to":1600}},
+                {"text":" now","offsets":{"from":1750,"to":2100}},
+                {"text":".","offsets":{"from":2200,"to":2200}}]}]}
+            """);
+        var timedSession = new Session { DurationMs=3000, VideoWidth=640, VideoHeight=360 };
+        var speechOptions = new ExportOptions(Captions:LiveReview.Link(timedSession,wordCues));
+        var wordPack = AgentPack.Prepare(timedSession,speechOptions,new(WordTimes:true));
+        Check(wordPack.Files["R001.md"].Contains("1100–1510 Saving ? click 1750–2100 now.") &&
+            !AgentPack.Prepare(timedSession,speechOptions,new()).Files["R001.md"].Contains("1100–1510"),
+            "merge subwords, leave missing times unknown, opt in to one ID only");
+        Check(!AgentPack.Prepare(timedSession,speechOptions,new(WordTimes:true,Hide:["Saving"])).Files.Values
+            .Any(page=>page.Contains("Saving")),"word detail cannot bypass a hidden phrase");
+        var sampled = AgentPack.Prepare(timedSession,speechOptions,new(Media:AgentMedia.Images,FrameTimes:[0,54,1700,1880]));
+        Check(sampled.PictureFor("R001.md")?.Clip.Position==1700 && sampled.Files["R001.md"].Contains("source PTS 00:00:01.700"),
+            "frame selection uses presentation timestamps on a variable-rate timeline");
+        var smart = AgentPack.Prepare(timedSession,speechOptions,new(WordTimes:true,Smart:true));
+        var delivery = await smart.WriteAsync(root,new SampleWriter(true));
+        using (var zip = ZipFile.OpenRead(Path.Combine(delivery.Folder,"review.zip")))
+        {
+            Check(zip.Entries.Count==smart.Files.Count && smart.Files.All(f=>zip.GetEntry(f.Key)!=null &&
+                File.ReadAllText(Path.Combine(delivery.Folder,f.Key))==f.Value) &&
+                smart.Index.Contains("observations/R001.md") && smart.FirstBytes<=1024 &&
+                smart.Files["START-HERE.md"].Contains("REVIEW.md"),"Smart Review folder, ZIP and progressive index agree");
+            using var sheet = JsonDocument.Parse(smart.Files["timeline.json"]);
+            var row = sheet.RootElement.GetProperty("items")[0];
+            Check(zip.GetEntry(row.GetProperty("card").GetString()!)!=null && row.GetProperty("at").GetInt64()==1750 &&
+                row.GetProperty("cue")[0].GetInt32()==1 && smart.Files["transcript.srt"].Contains("00:00:01,000 --> 00:00:02,500") &&
+                smart.Files["transcript.words.json"].Contains("1510"),"shared clock, speech and one-ID word timing references");
+        }
+        var maskedVoice = AgentPack.Prepare(timedSession,speechOptions,new(Smart:true,WordTimes:true,Hide:["Saving"]));
+        Check(!maskedVoice.Files.ContainsKey("transcript.words.json") && maskedVoice.Files.Values.All(v=>!v.Contains("Saving")),
+            "smart masks cover the index, SRT, cards and word data");
+        var silent = AgentPack.Prepare(live,liveInputs,new(Smart:true,Only:["R002"],IncludeSpeech:false));
+        Check(silent.Files.ContainsKey("observations/R002.md") && !silent.Files.Keys.Any(k=>k.StartsWith("transcript")) &&
+            !string.Join(" ",silent.Files.Values).Contains("Failure here") && !silent.Files["timeline.json"].Contains("R001"),
+            "smart selection excludes unselected observations and disabled speech");
+        var videos = AgentPack.Prepare(live,liveInputs,new(Smart:true,Media:AgentMedia.Clips));
+        var smartZip = await videos.WriteAsync(root,new SampleWriter());
+        using (var zip = ZipFile.OpenRead(Path.Combine(smartZip.Folder,"review.zip")))
+        {
+            using var stream = zip.GetEntry("timeline.json")!.Open();
+            using var sheet = JsonDocument.Parse(stream);
+            var rows = sheet.RootElement.GetProperty("items");
+            Check(rows.GetArrayLength()==2 && rows[0].GetProperty("clip").GetProperty("markerOffset").GetInt64()==8000 &&
+                rows[0].GetProperty("clip").GetProperty("sourceStart").GetInt64()==2000 &&
+                rows.EnumerateArray().All(row=>zip.GetEntry(row.GetProperty("clip").GetProperty("file").GetString()!)!=null &&
+                    row.GetProperty("images")[0].GetProperty("file").GetString()=="screenshots/R001.png") &&
+                zip.GetEntry("screenshots/R002.png")==null && zip.GetEntry("screenshots/R001.png")!=null &&
+                zip.GetEntry("original/recording.mp4")==null,"smart ZIP reuses identical PNGs and retains clip offsets");
+        }
+        var localFolder=Disk.Create(root);
+        SpeechTiming.Save(localFolder,timedSession,speechOptions.Captions!);
+        Check(SpeechTiming.Load(localFolder,timedSession).Single().Words?.First().From==1100,
+            "restore word detail locally without replay or transcription");
+        timedSession.Markers[0].Include=false;
+        await Reject<InvalidDataException>(()=>Task.FromResult(SpeechTiming.Load(localFolder,timedSession)),
+            "no speech restored for excluded markers");
+        timedSession.Markers[0].Include=true;
+        var narrated = new Session {DurationMs=1800000,VideoWidth=1280,VideoHeight=720};
+        narrated.Add(1500,Category.Interface,"Header");
+        var phrases = LiveReview.Link(narrated,Enumerable.Range(0,450).Select(i=>
+            new Cue(i*4000L,i*4000L+3700,$"Testing the annotated transition from the search screen to the product card number {i}.")).ToArray());
+        var dense = AgentPack.Prepare(narrated,new(Captions:phrases),new(Smart:true,Profile:AgentProfile.Review));
+        Check(phrases.Count==450 && dense.Count<=200 && dense.FirstBytes<=2048 &&
+            dense.Files["transcript.srt"].Contains("number 449.") && dense.Files["transcript.srt"].Contains("number 0."),
+            "30-minute synthetic timeline with 450 spoken phrases and a manual marker");
+        Console.WriteLine($"Dense speech · {dense.Count} cards · {dense.FirstBytes} B first read · {dense.TextBytes} B total text");
+        timedSession.Protect(0,200);
+        var secureVoice = AgentPack.Prepare(timedSession,speechOptions,new(Smart:true,WordTimes:true));
+        Check(secureVoice.Files.Keys.All(k=>!k.StartsWith("transcript")) &&
+            !string.Join(" ",secureVoice.Files.Values).Contains("Saving") && !secureVoice.Files["timeline.json"].Contains("range"),
+            "no speech, words or recording intervals leak from a protected session");
+        var unmarked = new Session { DurationMs = 20000 };
+        Check(LiveReview.Link(unmarked, [new(0,1000,"Start"),new(18000,21000,"End")]).Last().Until == 20000 &&
+            unmarked.Markers.Count == 2, "voice-only review covers both ends without user markers");
+        unmarked.Protect(0,1500);
+        await Reject<InvalidOperationException>(() => Task.FromResult(LiveReview.Link(unmarked, speech)),
+            "no automatic voice processing after protection");
+    }
     var plan = Timeline.Plan(s, 2, 3);
     Check(plan.Length == 2 && plan[0].Marker == early && plan[1].Marker == late, "ordering, selection and marker association");
     Check(plan[0].From == 0 && plan[0].Until == 3300 && plan[0].Position == 300, "start cut");

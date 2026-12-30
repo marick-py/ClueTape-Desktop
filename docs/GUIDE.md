@@ -2,6 +2,18 @@
 
 [Home](../README.md) · [Demo scenarios](DEMO.md) · [Release notes](../CHANGELOG.md) · [Troubleshooting](TESTING.md)
 
+## From voice to a review in RC6
+
+The following workflow is in the validation build. The published RC5 walkthroughs use manual captions.
+
+1. Choose a window or display. Turn on **Microphone** only when you want to record your voice. **Transcribe on Stop** starts checked and only applies to microphone sessions. Disable it for a recording without speech analysis. The five-second test skips processing.
+2. Select **Set up local speech** once. Confirm the 68 MB download of the CPU runtime and a multilingual model. If prompted when starting a recording, choose Record again after setup. Nothing records during setup. After installation, processing runs offline.
+3. Speak naturally. Mark a bug, a performance issue or a suggestion. Use an arrow or box to point at the relevant part. Unmarked speech can also create a timed note. With **PC audio** enabled, the recognizer hears the entire mix, including other apps.
+4. **Review on Stop** saves a local Smart Review Package after video verification. Microphone selection enables this switch. Turn it off before recording to apply exclusions before creating any ZIP. Transcription can still run independently. Canceling processing leaves the original in your library.
+5. Check the ZIP before sending anything. For changes, close the handoff and use the editor. On reopening a session, **Use saved speech** restores timings for included markers. You can also attach an edited SRT. Edits to SRT do not retain word estimates. Private ranges disable speech and media exports. Earlier local exports remain unchanged.
+
+Speech can contain recognition errors. Inspect the phrases that matter. Full local captions and timing data are unencrypted. Keep the session folder private. For troubleshooting and a handoff example, see [sharing with an assistant](CODEX-CLAUDE.md).
+
 ## Review as you work
 
 [Choose a window or screen](#choose-a-source), enable your microphone and start recording. Once the timer starts, use the app as usual and describe what you see. Keep talking as you mark each point.
@@ -108,7 +120,7 @@ While drawing, the overlay intercepts the drag and keeps a Stop button available
 - Press **M** or use the marker button to add a marker. Choose its row or timeline diamond to seek. Adjust in 50 ms steps and move the marker to the playhead. Time steps do not guarantee frame accuracy.
 - Pause at a marker to add an arrow or box. Undo the latest stroke, edit the category and write what happened and what you expected. Set the reported outcome after checking it.
 - Clear a marker's inclusion checkbox to keep its card and drawings out of the report. Its pixels and speech can still appear in overlapping clips.
-- Add project, build, commit and environment context if useful. Attach a UTF-8 SRT aligned to the full recording and optional [diagnostic traces](INTEGRATIONS.md). Reattach them when reopening a session. The app does not transcribe speech.
+- Add project, build, commit and environment context if useful. Attach a UTF-8 SRT aligned to the full recording and optional [diagnostic traces](INTEGRATIONS.md). Reattach them when reopening a session. RC5 needs manual captions. RC6 also supports local speech after Stop.
 - Choose 1–60 seconds on each side. Defaults are eight seconds before and twelve after. Extend the trailing interval for a longer comment. Nearby clips may overlap.
 - With traces attached, press **Ctrl+J** to [search events](INTEGRATIONS.md#find-an-event-and-mark-it). Look for a status such as `HTTP 503` or narrow the list to a source. Go to the moment or add a blank marker there.
 - Type an optional **Library name** under the video. This label is stored in the local session and excluded from reports. The draft beside it stays local until you check **Include context in export**. On reopening, ClueTape restores the selected marker, playhead and draft with sharing off. Event filters return after you reattach traces. Private intervals clear the draft and filter history.

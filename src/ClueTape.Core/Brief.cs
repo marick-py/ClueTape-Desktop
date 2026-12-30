@@ -25,7 +25,12 @@ internal sealed class Assigned(Segment clip)
         foreach (var signal in options.Web ?? [])
             Nearest(items, signal.Ms, signal.Ms + 1, signal.Ms)?.Signals.Add(signal);
         foreach (var cue in (options.Captions ?? []).Distinct())
-            Nearest(items, cue.From, cue.Until, cue.From + (cue.Until - cue.From) / 2)?.Speech.Add(cue);
+        {
+            var owner = cue.Owner is Guid id
+                ? items.FirstOrDefault(i => i.Clip.Marker.Id == id && i.Clip.From < cue.Until && i.Clip.Until > cue.From)
+                : Nearest(items, cue.From, cue.Until, cue.From + (cue.Until - cue.From) / 2);
+            owner?.Speech.Add(cue);
+        }
         return items;
     }
 
@@ -115,7 +120,7 @@ public static class Brief
     }
 
     internal static string Describe(Session session, Assigned evidence, BriefStyle style, string? image,
-        bool forAgent = false, int noteLimit = 900, int groupLimit = 6, int speechLimit = 500)
+        bool forAgent = false, int noteLimit = 900, int groupLimit = 6, int speechLimit = 500, bool words = false, List<Cue>? speech = null, List<long>? events = null)
     {
         var text = new StringBuilder();
         var clip = evidence.Clip;
@@ -137,6 +142,7 @@ public static class Brief
         foreach (var group in groups.Take(groupLimit))
         {
             var longest = group.MaxBy(e => e.DurationMs)!;
+            events?.Add(longest.Ms);
             text.Append($"- ~{TimeText.Format(longest.Ms)} {longest.Description}");
             if (group.Count() > 1) text.Append($" ×{group.Count()}" + (longest.DurationMs > 0 ? " (longest duration)" : ""));
             text.AppendLine();
@@ -152,7 +158,20 @@ public static class Brief
             left -= cue.Text.Length + 1;
             if (left <= 0) break;
         }
-        if (chosen.Count > 0)
+        speech?.AddRange(chosen.Select(c=>c.Text.Length<=speechLimit ? c :
+            c with { Text=Limit(c.Text,speechLimit), Words=null }));
+        if (chosen.Any(c=>c.Owner != null))
+        {
+            foreach (var cue in chosen.OrderBy(c=>c.From))
+            {
+                var range = $"~{TimeText.Format(cue.From)}–{TimeText.Format(cue.Until)}";
+                if (words && cue.Words is { Length: > 0 } timed && cue.Text.Length <= speechLimit)
+                    text.AppendLine($"    {range} · estimated words (source ms) · " +
+                        string.Join(" ", timed.Select(w=>w.From == null ? $"? {w.Text}" : $"{w.From}–{w.Until} {w.Text}")));
+                else text.AppendLine($"    {range} · speech estimate · {Limit(cue.Text,speechLimit)}");
+            }
+        }
+        else if (chosen.Count > 0)
             text.AppendLine("    SRT · " + string.Join(" ", chosen.OrderBy(c => c.From).Select(c => Limit(c.Text, speechLimit))));
         if (chosen.Count != candidates.Length)
             text.AppendLine($"    Omitted cues · {candidates.Length - chosen.Count}");

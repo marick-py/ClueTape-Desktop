@@ -149,6 +149,8 @@
      <CheckBox Name="External" Content="FFmpeg" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Optional backend. Set CLUETAPE_FFMPEG to the full path of ffmpeg.exe before launching."/>
      </StackPanel>
      <Button Name="Sub" Content="Attach SRT" Padding="10,6" Click="SubClick"/>
+     <Button Name="SavedSpeech" Content="Use saved speech" Visibility="Collapsed" Padding="10,6" Margin="6,0,0,0"
+       ToolTip="Restore the original timed phrases for included markers. This adds them to the review." Click="SpeechClick"/>
    </WrapPanel>
    <TextBlock Name="DeliveryHint" Style="{StaticResource Hint}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
   </StackPanel>

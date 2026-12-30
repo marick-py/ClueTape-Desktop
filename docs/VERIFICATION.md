@@ -6,6 +6,14 @@ The in-progress build uses fragmented MP4. The earlier window tests below used a
 
 A synthetic 12 s fragmented file was cut through a data block. Windows reported 12 s from the original header. The complete prefix contained 7,800 ms. The recovery command saved a new session of that duration and decoded a frame at both ends. The original file and later note stayed intact. An eight-second audio and video fixture cut inside its last data block recovered 7,021 ms. Flash and audio events both landed at 2,021 ms and 6,021 ms. There was no live input or playback in these recovery tests.
 
+### Voice, timing and Smart Review
+
+The updated Release build passed 197 portable checks and four web test groups. A deterministic fixture placed 450 phrases on a 30-minute timeline with one manual marker. The Review profile produced 150 cards, 1,971 bytes on the first page and 183,942 bytes of text across the package. Another fixture included 160 markers and 20,000 events. The first HTTP 500 appeared after 389 bytes of a 981-byte Smart index. These are reading costs in bytes. No billing or inference measurement was made.
+
+Windows setup downloaded and verified the pinned CPU engine and multilingual model in an isolated test folder. Short synthetic Italian and English narration yielded three phrases each. Some tokens had zero-length intervals. Only reconstructable words with valid times receive estimates. The input file digest matched after cancellation, missing runtime files and successful transcription. The SRT and word checks use artificial speech. No microphone or system output was recorded.
+
+The frame table matched ffprobe within 0.355 ms for all 360 native fragmented frames, 325 synthetic speech frames and 240 audio timing frames. This tests the source table and the time requested from the renderer. Windows does not report the returned thumbnail's actual PTS. Some fragmented inputs without finalized duration metadata have a shorter Windows editing range than their last packet. The selected speech ends at the readable interval. The local SRT and original recording are retained. The recovery tests above also passed after sharing the fragment reader with the frame table.
+
 Open checks include live capture under the new settings, real devices and physical input. The [release checklist](https://github.com/marick-py/ClueTape-Desktop/issues/6) tracks these separately.
 
 ## Published RC5

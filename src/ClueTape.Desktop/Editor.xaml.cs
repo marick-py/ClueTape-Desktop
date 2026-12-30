@@ -21,11 +21,16 @@ public partial class Editor : Window
     private (long From, long Until)? loop;
     private ReviewState resume;
     private Allowance Limit => (Allowance)ExportLimit.SelectedIndex;
-    internal Editor(string folder, Session data)
+    internal Editor(string folder, Session data, IReadOnlyList<Cue>? speech = null)
     {
         this.folder = folder;
         this.data = data;
         InitializeComponent();
+        if (speech?.Count > 0 && !data.NotesOnly)
+        {
+            captions = speech;
+            Sub.Content = "Remove SRT";
+        }
         resume = ReviewState.Load(folder,data) ?? new(data.Id,0,null,"");
         ContextBox.Text = resume.Draft;
         ContextBox.TextChanged += (_,_) => { autosave.Stop(); autosave.Start(); };
@@ -466,6 +471,8 @@ public partial class Editor : Window
     private void UpdateDelivery()
     {
         if (data.Protected && Delivery.SelectedIndex != (int)Package.Text) Delivery.SelectedIndex = (int)Package.Text;
+        SavedSpeech.Visibility = !data.NotesOnly && captions==null && File.Exists(Path.Combine(folder,SpeechTiming.Filename))
+            ? Visibility.Visible : Visibility.Collapsed;
         Delivery.IsEnabled = ShareDraft.IsEnabled = ContextBox.IsEnabled = Sub.IsEnabled = !data.Protected;
         Web.IsEnabled = !data.Protected;
         if (data.Protected)
@@ -560,12 +567,25 @@ public partial class Editor : Window
         }
         catch (Exception ex) { Status.Text = App.Describe(ex); }
     }
+    private void SpeechClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            captions = SpeechTiming.Load(folder,data);
+            Sub.Content = "Remove SRT";
+            UpdateDelivery();
+            Status.Text = $"Restored {captions.Count} local phrases. Check them before sharing.";
+        }
+        catch (Exception ex) { Status.Text = App.Describe(ex); }
+    }
+
     private void SubClick(object sender, RoutedEventArgs e)
     {
         if (captions != null)
         {
             captions = null;
             Sub.Content = "Attach SRT";
+            UpdateDelivery();
             Status.Text = "Captions removed.";
             return;
         }
@@ -578,6 +598,7 @@ public partial class Editor : Window
                 throw new InvalidDataException("Captions must be 8 MB or smaller.");
             captions = Captions.Read(File.ReadAllText(picker.FileName));
             Sub.Content = "Remove SRT";
+            UpdateDelivery();
             Status.Text = $"SRT attached · {captions.Count} cues included where they overlap clips.";
         }
         catch (Exception ex) { Status.Text = App.Describe(ex); }
