@@ -118,16 +118,41 @@ public static class FragmentRecovery
         return bytes;
     }
 
+    private static long Trailer(Stream file)
+    {
+        if (file.Length<24) return -1;
+        file.Position=file.Length-16;
+        if (Read32(file)!=16 || FourCC(file)!="mfro" || Read32(file)!=0) return -1;
+        long size=Read32(file);
+        if (size<24 || size>file.Length) return -1;
+        file.Position=file.Length-size;
+        return Read32(file)==size ? file.Position : -1;
+    }
+
     public static bool ClosedIndex(string path)
     {
         using var file=File.OpenRead(path);
-        if (file.Length<24) return false;
-        file.Position=file.Length-16;
-        if (Read32(file)!=16 || FourCC(file)!="mfro" || Read32(file)!=0) return false;
-        long size=Read32(file);
-        if (size<24 || size>file.Length) return false;
-        file.Position=file.Length-size;
-        return Read32(file)==size && FourCC(file)=="mfra";
+        return Trailer(file)>=0 && FourCC(file) is "mfra" or "free";
+    }
+
+    // Only the writer of a new capture calls this, before handing it to the library.
+    // Media Foundation can treat the last random-access point as the movie end.
+    // Keep the entire optional index as padding. Read duration from the finalized
+    // movie header. No sample, audio, offset or fragment is moved or rewritten.
+    public static void FinishNewCapture(string path)
+    {
+        using var file=new FileStream(path,FileMode.Open,FileAccess.ReadWrite,FileShare.Read);
+        long tag=Trailer(file);
+        if (tag<0 || FourCC(file)!="mfra") return;
+        var movie=Children(file,0,file.Length).FirstOrDefault(b=>b.Type=="moov");
+        if (movie.End==0) return;
+        var header=Child(file,movie,"mvhd");
+        if (HeaderField(file,header)==0) return;
+        bool wide=file.Position-header.Start==24;
+        if (file.Position+(wide?8:4)>header.End || (wide?Read64(file):Read32(file))<=0) return;
+        file.Position=tag;
+        file.Write("free"u8);
+        file.Flush(true);
     }
 
     // The sample table is independent of nominal FPS. Unsupported edit lists and

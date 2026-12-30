@@ -63,6 +63,12 @@ Skipping events avoids the channel and file entirely. Click and sampled profiles
 
 The ZIP closes before the temporary directory is renamed. On failure or cancellation, cleanup targets only the temporary export. A forced process exit can leave incomplete data. Never overwrite the original or an earlier successful export.
 
+## Windows playback duration
+
+On the validation machine, Windows Media Foundation treated the final random access point as the movie duration on native fragmented recordings. A 600.500 s movie appeared to end at 600.000 s, hiding the lead-in that the marker clock must compensate for. A 5.500 s restart appeared to end at 4.000 s.
+
+For a newly completed recording with a finalized movie duration, the capture writer marks the optional trailing random access table as MP4 padding after the native encoder releases the file. The four-byte type changes from `mfra` to `free`. The table bytes and completion footer stay in place, sample data stays intact and Windows uses the movie header. The reader accepts both types with a matching footer. Existing recordings, imports and recovery sources are never finalized by the reader. Speech processing starts later and never writes to the original.
+
 ## Post-stop speech
 
 Only the explicit setup confirmation downloads the [whisper.cpp CPU runtime](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.2) and the [multilingual base model](https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin). They are optional and distributed separately. `SpeechKit` pins both hashes and rechecks them before local execution. The session path is never a download argument. Setup stores the ZIP and weights under the user's local ClueTape application data.

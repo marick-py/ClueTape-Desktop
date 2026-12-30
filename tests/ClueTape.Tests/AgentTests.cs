@@ -40,6 +40,23 @@ internal static class AgentTests
             return Task.CompletedTask;
         },"unsupported settings cannot replace the last setup");
         check(StartupSetup.Load(settings) == startup, "last setup is intact");
+        // Minimal movie header, payload and optional random-access trailer.
+        byte[] fixture = Convert.FromHexString(
+            "000000246D6F6F760000001C6D766864000000000000000000000000000003E80000157C" +
+            "0000000C6D64617411223344000000186D667261000000106D66726F0000000000000018");
+        var fresh=Path.Combine(folder,"synthetic-finish.mp4");
+        File.WriteAllBytes(fresh,fixture);
+        FragmentRecovery.FinishNewCapture(fresh);
+        var finishedBytes=File.ReadAllBytes(fresh);
+        "free"u8.CopyTo(fixture.AsSpan(fixture.Length-20));
+        check(finishedBytes.SequenceEqual(fixture) && FragmentRecovery.ClosedIndex(fresh),
+            "new recording retains all payload bytes and its completion footer");
+        FragmentRecovery.FinishNewCapture(fresh);
+        check(File.ReadAllBytes(fresh).SequenceEqual(fixture),"repeated finalization is inert");
+        File.WriteAllBytes(fresh,fixture[..^1]);
+        FragmentRecovery.FinishNewCapture(fresh);
+        check(!FragmentRecovery.ClosedIndex(fresh) && File.ReadAllBytes(fresh).SequenceEqual(fixture[..^1]),
+            "unfinished tail cannot be finalized");
         var damaged = Path.Combine(folder,"damaged.mp4");
         File.WriteAllBytes(damaged, [0,0,0,20,109,111,111,102,0,1,2]);
         var destination = Path.Combine(folder,"recovered.mp4");

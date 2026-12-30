@@ -261,6 +261,8 @@ internal sealed class CaptureJob : IAsyncDisposable
                     r.OnRecordingFailed -= Failed;
                     await Task.Run(() => r.Dispose());
                     Released = true;
+                    if (Info.Fragmented && Frames>0 && Finished.IsCompletedSuccessfully && Finished.Result==null)
+                        await Task.Run(()=>FragmentRecovery.FinishNewCapture(Path.Combine(Folder,Disk.Video)));
                 }
             }
         }
