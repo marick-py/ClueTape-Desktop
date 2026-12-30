@@ -2,6 +2,8 @@
 
 [Guide](GUIDE.md) · [Session and export format](FORMAT.md)
 
+**Choose the evidence you need.** For a website you control, [watch the development module](https://marick-py.github.io/ClueTape-Desktop/#web). For another site you have permission to test, use the HAR instructions below. If a program produces text output, [watch the terminal walkthrough](https://marick-py.github.io/ClueTape-Desktop/#terminal). Review files before attaching them.
+
 ## Network requests without changing a website
 
 Use **Data and AI → Traces → Browser network log** when you can test the site but cannot change its code. A HAR file is an HTTP Archive. Treat even a sanitized copy as private. It can contain URLs, query strings, response bodies and form data.

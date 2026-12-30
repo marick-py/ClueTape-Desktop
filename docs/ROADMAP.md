@@ -2,6 +2,8 @@
 
 [Follow progress toward 1.0](https://github.com/marick-py/ClueTape-Desktop/issues/6) · [Suggest an idea](https://github.com/marick-py/ClueTape-Desktop/discussions/categories/ideas)
 
+**[See the 10 priorities for 1.0 and 65 ideas for later](https://github.com/marick-py/ClueTape-Desktop/issues/9)** · Use the CT number to discuss a proposal. Approval and verification are tracked separately.
+
 The current candidate is RC5. The [approved 1.0 scope](https://github.com/marick-py/ClueTape-Desktop/issues/9) tracks ten improvements separately from the release checks. Preserve explicit selection and local processing. A normal text handoff should require no image decoding or scan of the mouse log.
 
 | Need | Available in RC5 | Next check |
@@ -17,4 +19,4 @@ The current candidate is RC5. The [approved 1.0 scope](https://github.com/marick
 | Reuse a report | Tickets, chronological checklists and test proposals with optional evidence | Validate instructional steps from real workflows with permission |
 | Combine evidence | One video source, six optional traces, manual synchronization, estimated uncertainty and optional scrcpy mirroring | Measure clock drift and device timing on authorized hardware |
 
-Measure losses, timing and resource use for recording changes. For reports, track bytes before evidence, characters, images, pixels, seconds and omissions. Keep the [demo gallery](DEMO.md) as placeholders until the owner supplies approved material.
+Measure losses, timing and resource use for recording changes. For reports, track bytes before evidence, characters, images, pixels, seconds and omissions. The [demo gallery](DEMO.md) uses fictional data. Keep new examples reproducible and include the version, transcript and accessible images.

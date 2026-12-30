@@ -4,6 +4,8 @@ Use [Discussions](https://github.com/marick-py/ClueTape-Desktop/discussions) for
 
 ## Your first contribution
 
+Browse the [prioritized backlog](https://github.com/marick-py/ClueTape-Desktop/issues/9). Mention the CT number and the workflow you want to improve. For a documentation change, try a [walkthrough](docs/DEMO.md) and check the instructions against the current version.
+
 Pick a [good first issue](https://github.com/marick-py/ClueTape-Desktop/labels/good%20first%20issue), repeat a test on a different display, or clarify a step in the guide. Use fictional data. Keep personal recordings, desktop screenshots and raw logs private. For vulnerabilities follow [SECURITY.md](SECURITY.md).
 
 ## From fork to pull request

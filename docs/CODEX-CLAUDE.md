@@ -4,6 +4,10 @@
 
 Start with **one problem**. Choose a window, mark the problem, then describe what happened and what you expected. ClueTape assembles the evidence on this PC. It does not open a chat, call a model or upload your session.
 
+**Watch a handoff** · [Create a ticket for one ID](https://marick-py.github.io/ClueTape-Desktop/#ticket) · [Limit images](https://marick-py.github.io/ClueTape-Desktop/#limits) · [Send only changes](https://marick-py.github.io/ClueTape-Desktop/#changes)
+
+If the recipient can only read your chat, start with **Copy for chat**. If an assistant has access to a local folder, create the export and use **Copy request**. Pick the attachment option when sharing a ZIP so local paths stay on your machine.
+
 ## Try it in under a minute
 
 1. Open the **Quick guide** with **F1** and load the sample. Pause near two seconds and press **M**.

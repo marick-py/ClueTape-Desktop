@@ -24,7 +24,7 @@ Versions ending in `-rc.N` are release candidates. [Windows downloads](https://g
 - The source list expands with the window. Larger live thumbnails with Ctrl+L, searchable multi-selection for handoffs, themed scrolling, menus and confirmations. Destructive confirmations default to Cancel.
 - English interface, commands, accessibility labels and generated reports. Existing libraries and legacy trace formats remain readable.
 - Film Detective is the ClueTape logo. The repository and community resources now use English.
-- Contribution guides, issue forms and a gallery of twelve planned demos.
+- Contribution guides and issue forms. [Watch the 12 RC5 walkthroughs](docs/DEMO.md).
 - Automated Windows checks and ZIP packaging with an internal manifest and external SHA-256 checksum.
 
 [Verification record and remaining hardware checks](docs/VERIFICATION.md)
