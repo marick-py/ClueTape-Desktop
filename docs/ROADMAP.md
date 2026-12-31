@@ -6,20 +6,27 @@
 
 ## Review as you work
 
-The goal for 1.0 is to document a problem while using the app and leave a teammate enough evidence to reproduce it. Open **Start review**, capture what matters, and write the case as you go. The default manual mode starts with recording off.
+The goal for 1.0 is to document a problem while using an app and leave a teammate enough evidence to reproduce it. Open **Start review**. Move or collapse the floating card to keep the app in view. Finish a case and keep going, or reopen it later to edit or share it.
+
+| RC7 mode | When to use it | What stays on your PC |
+| --- | --- | --- |
+| **Manual · default** | Take a screenshot, mark it up and write a comment such as “Compare @1 with @2”. A case can contain just text. | Recording is off until you start a clip or independent voice note. The library keeps the originals. |
+| **Replay · experimental** | Turn on **History** before a hard-to-repeat problem. Use **Save last** to attach a recent moment. | A silent rolling buffer holds up to 96 MiB of encoded video. A save can temporarily retain one additional interval. Stopping releases unsaved history. |
+| **Continuous · experimental** | Keep a full private recording while saving individual moments to cases. | The same silent buffer plus a private MP4 on disk. Only selected clips can enter the package. |
+
+### Smart Review Package
+
+Select cases and attachments, then review the preview. Voice transcription runs locally on request. **Trace** can add selected diagnostic summaries. Audio and video start unchecked each time you open **Review & share**.
+
+Save a folder and matching ZIP. A teammate or assistant starts with `START-HERE.md` and `REVIEW.md`, opens a case by ID and follows its references to the selected evidence. The exported `timeline.json` links evidence and timestamps. Keep original sessions private.
+
+### Version status
 
 | Version | Status and scope |
 | --- | --- |
-| **RC5** | Published Windows x64 candidate. Record and mark a timeline, attach an SRT, and select evidence for a handoff. |
-| **RC6** | Earlier validation build for local post-stop speech, timeline alignment, recovery and Smart Review packages. |
-| **RC7** | [Case review candidate](https://github.com/marick-py/ClueTape-Desktop/blob/v1/case-review/docs/CASES.md) on `v1/case-review`. Preserves the timeline workflow. Physical capture and device checks are pending. |
-
-### Case review in RC7
-
-- **Manual capture.** Use the floating card to capture a still, a region clip or an independent voice note. Edit a photo with crop, arrow, pen, box and mask tools. Add a comment and cite numbered attachments with `@mentions`.
-- **Optional history.** Experimental Replay holds recent silent video in a buffer of up to 96 MiB. Continuous also keeps a full private silent MP4 on disk. Save a separate moment to a case on request.
-- **Optional context.** Transcribe a voice note locally on request. Use **Trace** to attach selected diagnostic summaries. Recording and transcription are separate operations.
-- **Review and share.** Choose cases and attachments, preview the exact handoff, copy a request for a teammate or assistant, and save a folder and ZIP. Originals stay local. The recipient can start with the index and open the relevant reports and evidence as needed.
+| **RC5** | The Windows timeline build shown in the [12 demos](https://marick-py.github.io/ClueTape-Desktop/#gallery). Speech excerpts require an external SRT. |
+| **RC6** | Earlier [review and recovery branch](https://github.com/marick-py/ClueTape-Desktop/tree/v1/review-and-recovery) for local post-stop speech, timeline alignment, recovery and Smart Review packages. |
+| **RC7** | [Windows pre-release](https://github.com/marick-py/ClueTape-Desktop/releases/tag/v1.0.0-rc.7) with [case review](https://github.com/marick-py/ClueTape-Desktop/blob/v1.0.0-rc.7/docs/CASES.md) and the existing timeline workflow. Physical capture and device checks are pending. |
 
 ## Release checks and improvements
 

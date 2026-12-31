@@ -4,9 +4,9 @@
 
 # ClueTape Desktop
 
-**Capture the evidence. Explain what needs to change.**
+**Review a Windows app as you use it.**
 
-Review a Windows app while you use it. Capture a screenshot, a short clip or an independent voice note, then keep the evidence and comments together in a case. Preview a focused handoff for a teammate, Codex or Claude.
+Keep screenshots, short clips, voice notes and comments together in a case. Choose what to share with a teammate, Codex or Claude.
 
 [![Windows build](https://github.com/marick-py/ClueTape-Desktop/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/marick-py/ClueTape-Desktop/actions/workflows/windows.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-7CE8CC?labelColor=242238)](LICENSE)
@@ -26,18 +26,22 @@ Review a Windows app while you use it. Capture a screenshot, a short clip or an 
 
 ### Case review in RC7
 
+Try one case without recording. In **Manual**, capture a screenshot before and after a change. Type “Compare @1 with @2” on the floating card. You can finish the case, move on and reopen it later to edit a comment or add evidence.
+
 | Step | What you do |
 | --- | --- |
-| **Start review** | Open or create a case session, and choose a window or screen when you need capture. The floating card opens with recording off. Notes and imports also work without a capture source. |
+| **Start review** | Choose a window or screen, open **Start review** and select **Start Manual review**. Recording is off. You can also write notes or import files without a capture source. |
 | **Capture** | Take a photo and crop it or add arrows, pen strokes, boxes and masks. Start and stop short clips and independent voice notes on their own controls. Transcribe a voice note locally on request. |
 | **Explain** | Post a comment and type `@` to cite one or more numbered attachments, such as `@1` and `@2`. Use **Trace** to attach a selected diagnostic summary. |
-| **Share** | Select cases and evidence, check the package preview and copy the request if needed. Save a local review folder and ZIP to share yourself. |
+| **Share** | Select cases and evidence, check the preview and save a matching folder and ZIP. Copy the request if needed. You decide when to share. |
 
-**History** is optional. Experimental **Replay** retains recent silent video in a buffer of up to 96 MiB and saves a selected moment on request. **Continuous** captures a private silent MP4 for choosing moments later. Review the [scope and remaining checks](docs/ROADMAP.md#review-as-you-work).
+**Need the last few seconds?** Turn on **History** before reproducing the issue. Choose **Replay** for recent silent video or **Continuous** to keep a full private recording as well. Both modes are experimental. [Compare capture modes](docs/ROADMAP.md#review-as-you-work).
+
+**Reading a Smart Review Package** · Start with `START-HERE.md` and the short `REVIEW.md` index. Open the relevant case by ID, then only the attachments you need. Share the verified export and keep the original session private.
 
 ### Timeline review in RC5
 
-Choose a source, record and add markers as you work. After stopping, jump straight to a marker and select a note, annotated PNG or clip. If you have a transcript, attach it as an SRT. The timeline workflow and existing recordings remain available in the candidate. [Recording shortcuts](docs/GUIDE.md#record-and-annotate) · [Review a recording](docs/GUIDE.md#review-a-recording) · [Watch the window picker](https://marick-py.github.io/ClueTape-Desktop/#source)
+Choose a source, record and add markers as you work. After stopping, jump straight to a marker and select a note, annotated PNG or clip. For speech excerpts in RC5, attach an SRT generated separately. RC7 keeps the timeline workflow and can open existing recordings. [Recording shortcuts](docs/GUIDE.md#record-and-annotate) · [Review a recording](docs/GUIDE.md#review-a-recording) · [Watch the window picker](https://marick-py.github.io/ClueTape-Desktop/#source)
 
 ### Optional editing and practice
 
