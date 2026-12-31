@@ -8,6 +8,7 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
    <StackPanel Margin="24,20,24,0">
     <DockPanel>
+     <Button Content="Preview ZIP" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Tag="&#xE890;" Click="PreviewZip" ToolTip="See the actual documents and attachments inside review.zip"/>
      <TextBlock Style="{StaticResource Glyph}" Text="&#xE73E;" Margin="0,0,10,0" FontSize="26"/>
      <TextBlock Text="Handoff ready" FontSize="24" FontWeight="SemiBold"/>
     </DockPanel>

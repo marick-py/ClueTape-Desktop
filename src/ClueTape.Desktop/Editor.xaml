@@ -65,6 +65,7 @@
          <ComboBoxItem>Arrow</ComboBoxItem><ComboBoxItem>Box</ComboBoxItem>
         </ComboBox>
         <Button Content="Undo stroke" Click="Undo" Margin="6,0" Padding="9,6"/>
+        <Button Name="Loop" Content="Loop ±2 s" Click="LoopClick" Padding="9,6" Margin="0,0,6,0" ToolTip="Play two seconds before and after the selected marker. Stop with Ctrl+L, Pause or a seek." AutomationProperties.AcceleratorKey="Ctrl+L"/>
         <Button Content="Move marker here" Click="MoveClick" Padding="9,6"/>
       </WrapPanel>
     </StackPanel>
@@ -77,8 +78,8 @@
           <TextBox Name="LibraryName" MaxLength="100" ToolTip="Optional. Saved with this session on your PC. Excluded from exports." AutomationProperties.Name="Local library name"/>
         </StackPanel>
         <StackPanel Grid.Column="2">
-          <TextBlock Text="Review context  ·  shared" Style="{StaticResource Label}" Margin="0,9,0,5"/>
-          <TextBox Name="ContextBox" MaxLength="2000" ToolTip="Optional project, environment, version or commit. Included in this export." AutomationProperties.Name="Context for assistants"/>
+          <CheckBox Name="ShareDraft" Content="Include context in export" Margin="0,5,0,4" IsChecked="False" ToolTip="Off on every reopen. Your draft stays on this PC unless you include it."/>
+          <TextBox Name="ContextBox" MaxLength="2000" ToolTip="Draft saved locally. Check Include context to share it." AutomationProperties.Name="Context for assistants"/>
         </StackPanel>
       </Grid>
     </StackPanel>
@@ -148,6 +149,8 @@
      <CheckBox Name="External" Content="FFmpeg" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Optional backend. Set CLUETAPE_FFMPEG to the full path of ffmpeg.exe before launching."/>
      </StackPanel>
      <Button Name="Sub" Content="Attach SRT" Padding="10,6" Click="SubClick"/>
+     <Button Name="SavedSpeech" Content="Use saved speech" Visibility="Collapsed" Padding="10,6" Margin="6,0,0,0"
+       ToolTip="Restore the original timed phrases for included markers. This adds them to the review." Click="SpeechClick"/>
    </WrapPanel>
    <TextBlock Name="DeliveryHint" Style="{StaticResource Hint}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"/>
   </StackPanel>

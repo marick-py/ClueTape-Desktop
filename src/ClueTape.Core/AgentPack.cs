@@ -3,16 +3,16 @@ using System.Text;
 
 namespace ClueTape.Core;
 
-public enum AgentMedia { Text, Important, Images, Clips, Box }
+public enum AgentMedia { Text, Important, Images, Clips, Box, Pair }
 public enum AgentSignals { Off, Errors, Context, Groups }
 
 public sealed record AgentOptions(
     AgentProfile Profile = AgentProfile.Quick, AgentSignals Signals = AgentSignals.Errors,
     AgentMedia Media = AgentMedia.Text, int MaxSide = 768, bool Audio = false,
     bool IncludeContext = true, bool IncludeSpeech = true, IReadOnlyList<string>? Only = null,
-    BriefStyle Style = BriefStyle.Review, Revision? Since = null, IReadOnlyList<string>? Hide = null);
+    BriefStyle Style = BriefStyle.Review, Revision? Since = null, IReadOnlyList<string>? Hide = null, bool WordTimes = false, long[]? FrameTimes = null, bool Smart = false);
 
-public sealed record AgentExport(string Folder, Delivery Size, int Reused, Revision? Reference);
+public sealed record AgentExport(string Folder, Delivery Size, int Reused, Revision? Reference, string Scope = "");
 
 // A bounded summary per marker. The event file is opened only on explicit request.
 public sealed class ClickMap
@@ -39,6 +39,9 @@ public sealed class ClickMap
         return result;
     }
 
+    internal long[]? Times(Guid marker) => clicks.TryGetValue(marker,out var item) ?
+        item.Last.Select(c=>c.Ms).ToArray() : null;
+
     internal string Describe(Guid marker)
     {
         if (!clicks.TryGetValue(marker, out var item)) return "- No left click assigned to this interval.\n";
@@ -48,7 +51,7 @@ public sealed class ClickMap
     }
 }
 
-public sealed class AgentPack
+public sealed partial class AgentPack
 {
     private sealed record Card(Segment Clip, string Line, string Body, string Prior, int Rank, bool Visual, int Signals, Bounds? Crop, long Pixels);
     private readonly List<Card> cards = [];
@@ -60,6 +63,8 @@ public sealed class AgentPack
     public IReadOnlyDictionary<string,string> Files => files;
     public string Index => files["REVIEW.md"];
     public string? Chat { get; private set; }
+    public int TextBytes => files.Values.Sum(Encoding.UTF8.GetByteCount);
+    private bool Pair => options.Media == AgentMedia.Pair;
     public int FirstBytes => Encoding.UTF8.GetByteCount(Index);
     public int PageLimit => 1024 << (int)options.Profile;
     public int ChatLimit => Math.Min(PageLimit, Delivery.Maximum(inputs.Allowance)?.Characters ?? int.MaxValue);
@@ -81,12 +86,35 @@ public sealed class AgentPack
         Marks = session.Markers.Where(session.Shared)
     }, Disk.Compact));
 
-    public (Segment Clip, Bounds? Crop)? PictureFor(string page)
+    public (Segment Clip, Bounds? Crop)? PictureFor(string page, bool after = false)
     {
-        var card = cards.Find(c => c.Visual && c.Clip.Id + ".md" == page);
+        var card = cards.Find(c => c.Visual && Observation(c.Clip.Id) == page);
         if (card == null) return null;
         ValidateSelection();
-        return (card.Clip, card.Crop);
+        return (Sample(card.Clip,after), card.Crop);
+    }
+    private Segment Sample(Segment clip, bool after)
+    {
+        long offset = !Pair ? clip.Position : after ? Math.Min(clip.Length-1,clip.Position+2000) : Math.Max(0,clip.Position-2000);
+        if (options.FrameTimes is { Length: > 0 } times)
+        {
+            long target = clip.From + offset;
+            int n = Array.BinarySearch(times,target);
+            if (n < 0)
+            {
+                n = ~n;
+                if (n > 0 && (n == times.Length || target-times[n-1] <= times[n]-target)) n--;
+            }
+            if (clip.Contains(times[n])) offset = times[n] - clip.From;
+        }
+        return clip with { Position=offset };
+    }
+    private string PictureTime(Segment sample)
+    {
+        long at = sample.From + sample.Position;
+        var kind = options.FrameTimes is {Length: > 0} pts && Array.BinarySearch(pts,at) >= 0
+            ? "source PTS" : "requested source time";
+        return $"{kind} {TimeText.Format(at)}";
     }
 
     public static AgentPack Prepare(Session session, ExportOptions inputs, AgentOptions options,
@@ -147,7 +175,7 @@ public sealed class AgentPack
             inputs = inputs with
             {
                 Context = Hide(inputs.Context),
-                Captions = inputs.Captions?.Select(c => c with { Text=Hide(c.Text) }).ToArray(),
+                Captions = inputs.Captions?.Select(c => c with { Text=Hide(c.Text), Words=null }).ToArray(),
                 Web = inputs.Web?.Select(e => e.Label == null ? e : e with { Label=Hide(e.Label) }).ToArray()
             };
         }
@@ -170,6 +198,9 @@ public sealed class AgentPack
             if (only.Count == 0 || assigned.Length != only.Count)
                 throw new InvalidOperationException("Choose distinct, included markers.");
         }
+        if (Pair && (assigned.Length != 1 || assigned[0].Clip.Position < 1 ||
+            assigned[0].Clip.Length - assigned[0].Clip.Position < 2))
+            throw new InvalidOperationException("Choose one marker with video before and after it.");
         int level = (int)options.Profile;
         var (noteLimit, groupLimit, speechLimit) = options.Profile switch
         {
@@ -219,21 +250,25 @@ public sealed class AgentPack
                 excluded = item.Signals.RemoveAll(e => e.Severity < 2) - preceding;
             peak = item.Peak;
             int errors = item.Signals.Count(e => e.Severity >= 2);
-            var crop = options.Media == AgentMedia.Box ? Delivery.FirstBox(m, session.VideoWidth, session.VideoHeight) : null;
+            var crop = options.Media is AgentMedia.Box or AgentMedia.Pair ? Delivery.FirstBox(m, session.VideoWidth, session.VideoHeight) : null;
             bool picture = options.Media switch
             {
                 AgentMedia.Important => errors > 0 || m.Kind == Category.Bug || m.Shapes.Count > 0,
                 AgentMedia.Images or AgentMedia.Clips => true,
-                AgentMedia.Box => crop != null,
+                AgentMedia.Box or AgentMedia.Pair => crop != null,
                 _ => false
             };
+            var extra = options.Smart ? new Extras([],[],clicks?.Times(m.Id)) : null;
             var detail = Brief.Describe(session, item, options.Style, null, true,
-                noteLimit, groupLimit, speechLimit);
+                noteLimit, groupLimit, speechLimit, options.WordTimes && assigned.Length == 1 && options.Since == null && !options.Smart,
+                extra?.Speech, extra?.Signals);
             detail += prior;
             if (excluded > 0) detail += $"- Other events omitted · {excluded}\n";
             if (clicks != null) detail += clicks.Describe(m.Id);
+            if (item.Speech.Any(s=>s.Owner != null) || options.Media == AgentMedia.Clips)
+                detail += $"- Source interval {TimeText.Format(clip.From)}–{TimeText.Format(clip.Until)} · all times on the original unless marked as clip time\n";
             if (options.Media == AgentMedia.Clips)
-                detail += $"- Video {clip.Id}.mp4 · marker at {TimeText.Format(clip.Position)} in the clip\n";
+                detail += $"- Video {Relative(Movie(clip.Id))} · marker at {TimeText.Format(clip.Position)} in the clip\n";
 
             var label = "";
             if (!session.NotesOnly && options.Only == null && options.Media == AgentMedia.Text && options.Hide is not { Count: > 0 })
@@ -248,6 +283,7 @@ public sealed class AgentPack
                     else label = " · changed from " + previous.Id;
                 }
             }
+            if (extra != null) evidence.Add(clip.Id,extra);
             var headline = $"- {clip.Id}.md · {TimeText.Format(clip.From + clip.Position)} · {TimeText.Title(m.Kind)}" + label;
             if (peak?.Problem == true)
             {
@@ -255,10 +291,12 @@ public sealed class AgentPack
                 headline += $" · {peak.Description} ~{TimeText.Format(peak.Ms)}";
             }
             if (m.Outcome != Outcome.Unchecked) headline += $" · {TimeText.Result(m.Outcome)}";
-            if (picture) headline += options.Media == AgentMedia.Clips ? " · PNG + MP4" : crop != null ? " · cropped PNG" : " · PNG";
+            if (picture) headline += Pair ? " · before + after crops" : options.Media == AgentMedia.Clips ? " · PNG + MP4" : crop != null ? " · cropped PNG" : " · PNG";
             int excerpt = 56 + level * 24;
             if (!string.IsNullOrWhiteSpace(m.Note)) headline += "\n    " + Brief.Limit(m.Note, excerpt);
             else if (!string.IsNullOrWhiteSpace(m.Expected)) headline += "\n    Expected · " + Brief.Limit(m.Expected, excerpt);
+            else if (item.Speech.FirstOrDefault(c=>c.Owner != null) is { } spoken)
+                headline += "\n    ~" + TimeText.Format(spoken.From) + " · " + Brief.Limit(spoken.Text, excerpt);
             var (w, h) = Delivery.FitImage(crop?.Width ?? session.VideoWidth, crop?.Height ?? session.VideoHeight,
                 options.Media == AgentMedia.Clips ? int.MaxValue : options.MaxSide);
             cards.Add(new(clip, headline + "\n", detail, prior, rank, picture, item.Signals.Count + preceding,
@@ -266,7 +304,7 @@ public sealed class AgentPack
         }
         if (marks.Count > 0 && basis == null) Reference = new(session.Id, common, marks);
         if (cards.Count == 0 && basis == null) throw new InvalidOperationException("Marker not found.");
-        if (options.Media == AgentMedia.Box && !cards.Any(c => c.Visual))
+        if ((Pair || options.Media == AgentMedia.Box) && !cards.Any(c => c.Visual))
             throw new InvalidOperationException("Draw a box on a selected marker or choose another evidence type.");
         if (basis != null && cards.Count == 0 && common == basis.Common && same == basis.Items.Count)
             throw new InvalidOperationException("No visible changes at this detail level since baseline " + basis.Code + ".");
@@ -283,6 +321,7 @@ public sealed class AgentPack
             (clicks == null ? " · no mouse log" : " · click summary");
         if (!session.NotesOnly && (session.EventsLost > 0 || inputs.DiagnosticsLost > 0))
             facts += $" · lost {session.EventsLost} events, omitted {inputs.DiagnosticsLost} in traces";
+        if (session.Recovered && !session.NotesOnly) facts += " · recovered part only, timing approximate";
         if (session.FewUpdates) facts += " · " + Session.UpdateWarning;
         if (inputs.Web != null && assigned.All(a => a.Signals.Count == 0))
             facts += options.Signals == AgentSignals.Groups ? " · no matching events" : " · no matching errors";
@@ -296,7 +335,7 @@ public sealed class AgentPack
             facts += " · reuse shared data from the baseline";
             tracks = context = "";
         }
-        if (tracks.Length > 0) facts += " · see TRACES.md";
+        if (tracks.Length > 0) facts += " · see " + Diagnostics;
         if (context.Length > 0) facts += " · see CONTEXT.md";
         if (basis != null && common != basis.Common) facts += " · context or shared data changed";
         bool chronological = options.Style == BriefStyle.Checklist;
@@ -304,10 +343,11 @@ public sealed class AgentPack
         var order = chronological ? cards.ToArray() : cards.OrderByDescending(c => c.Rank).ToArray();
         Paginate(header, order);
         if (options.Media == AgentMedia.Text && basis == null) Chat = ChatMessage(order, chatFacts, context);
-        if (tracks.Length > 0) files["TRACES.md"] = "# Sources · times on the video timeline\n" + tracks + "\n";
+        if (tracks.Length > 0) files[Diagnostics] = "# Sources · times on the video timeline\n" + tracks + "\n";
         if (context.Length > 0) files["CONTEXT.md"] = "    " + context + "\n";
-        foreach (var card in order) files[card.Clip.Id + ".md"] = Body(card, card.Clip.Id + ".png");
-        Size = new(files.Values.Sum(f => f.Length), cards.Count(c => c.Visual), cards.Sum(c => c.Pixels),
+        foreach (var card in order) files[Observation(card.Clip.Id)] = Body(card, Screenshot(card.Clip.Id + ".png"));
+        SmartFiles(files);
+        Size = new(files.Values.Sum(f => f.Length), cards.Count(c => c.Visual) * (Pair ? 2 : 1), cards.Sum(c => c.Pixels) * (Pair ? 2 : 1),
             options.Media == AgentMedia.Clips ? cards.Sum(c => c.Clip.Length) : 0, cards.Sum(c => c.Signals));
     }
 
@@ -369,8 +409,19 @@ public sealed class AgentPack
         return text.ToString();
     }
 
-    private static string Body(Card card, string picture) =>
-        card.Body + (card.Visual ? $"- {(card.Crop == null ? "Annotated image" : "First box only")} [{picture}]({picture})\n" : "");
+    private string Body(Card card, string picture, string? second = null)
+    {
+        if (!card.Visual) return card.Body;
+        if (!Pair) return card.Body + $"- {(card.Crop == null ? "Annotated image" : "First box only")} [{Path.GetFileName(picture)}]({Relative(picture)}) · {PictureTime(Sample(card.Clip,false))}\n";
+        string Link(bool after, string file)
+        {
+            var sample = Sample(card.Clip,after);
+            return $"- {(after ? "After" : "Before")} · {PictureTime(sample)} · first box [{Path.GetFileName(file)}]({Relative(file)})\n";
+        }
+        return card.Body + Link(false,second == null ? Screenshot(BeforeName(card)) : picture) + Link(true,second ?? Screenshot(AfterName(card)));
+    }
+    private static string BeforeName(Card card) => card.Clip.Id + "-before.png";
+    private static string AfterName(Card card) => card.Clip.Id + "-after.png";
 
     private void Paginate(string header, IEnumerable<Card> order)
     {
@@ -380,7 +431,7 @@ public sealed class AgentPack
         int number = 1;
         foreach (var card in order)
         {
-            var line = card.Line;
+            var line = options.Smart ? card.Line.Insert(2,"observations/") : card.Line;
             var bytes = Encoding.UTF8.GetByteCount(line);
             if (size + bytes + 40 > PageLimit && page.Length == header.Length && number == 1)
             {
@@ -425,17 +476,27 @@ public sealed class AgentPack
         var dest = await Exporter.PublishAsync(folder, false, progress, token, async stage =>
         {
             var pictures = new Dictionary<string, string>();
+            var duplicates = new Dictionary<string,string>();
             var documents = new Dictionary<string,string>(files);
             int i = 0;
             foreach (var card in cards.Where(c => c.Visual))
             {
+                var picture = await Render(card,false);
+                var second = Pair ? await Render(card,true) : null;
+                documents[Observation(card.Clip.Id)] = Body(card,picture,second);
+            }
+            async Task<string> Render(Card card, bool after)
+            {
                 token.ThrowIfCancellationRequested();
-                var clip = card.Clip;
+                var clip = Sample(card.Clip,after);
                 progress?.Report($"Visual evidence {++i}/{Size.Images} · {clip.Id}");
-                string picture = clip.Id + ".png", path = Path.Combine(stage, picture);
+                string picture = Screenshot(Pair ? (after ? AfterName(card) : BeforeName(card)) : clip.Id + ".png");
+                string path = Path.Combine(stage, picture);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 if (options.Media == AgentMedia.Clips)
                 {
-                    string movie = Path.Combine(stage, clip.Id + ".mp4");
+                    string movie = Path.Combine(stage, Movie(clip.Id));
+                    Directory.CreateDirectory(Path.GetDirectoryName(movie)!);
                     await renderer.WriteAsync(clip, movie, path, options.Audio, token);
                     if (new FileInfo(movie).Length == 0) throw new IOException("Empty clip.");
                 }
@@ -450,17 +511,31 @@ public sealed class AgentPack
                 }
                 if (!pictures.TryAdd(digest, picture))
                 {
-                    documents[clip.Id + ".md"] = Body(card, pictures[digest]);
                     File.Delete(path);
+                    duplicates[picture] = pictures[digest];
                     savedPixels += card.Pixels;
                     reused++;
                 }
+                return pictures[digest];
             }
             ValidateSelection();
+            if (duplicates.Count>0) SmartFiles(documents,duplicates);
             foreach (var (name, text) in documents)
-                await File.WriteAllTextAsync(Path.Combine(stage, name), text, token);
+            {
+                string path = Path.Combine(stage,name);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllTextAsync(path,text,token);
+            }
         });
-        return new(dest, Size with { Images = Size.Images - reused, Pixels = Size.Pixels - savedPixels }, reused, Reference);
+        var actual = Size with { Images = Size.Images - reused, Pixels = Size.Pixels - savedPixels };
+        string scope = session.NotesOnly ? $"{Count} shared notes only" :
+            $"{Count} cards · {session.Markers.Count(session.Shared)-Count} other included IDs omitted" +
+            (options.Since == null ? "" : $" · update to {options.Since.Code}");
+        scope += $" · {actual.Images} PNG" + (options.Media == AgentMedia.Clips ?
+            $" · {Count} clips · audio {(options.Audio ? "requested" : "off")}" : " · no video or audio") +
+            $" · {actual.Signals} diagnostic events · no raw logs or full recording";
+        if (options.Hide is { Count: > 0 }) scope += " · text masks applied";
+        return new(dest,actual,reused,Reference,scope);
     }
 
     private void ValidateSelection()

@@ -13,7 +13,10 @@ public partial class AgentWindow : Window
     private string[]? customSelection;
     private Revision? basis;
     private ClickMap? clicks;
+    private long[]? frameTimes;
     private AgentPack? pack;
+    private (int Bytes, Delivery Size)? previous;
+    private bool PairMode => Media.SelectedIndex == (int)AgentMedia.Pair;
     private string? currentPage;
     private readonly List<string> hidden = [];
     private const string ChatPage = "Chat message · copy only";
@@ -151,7 +154,7 @@ public partial class AgentWindow : Window
     private AgentOptions Selection() => new((AgentProfile)Level.SelectedIndex, (AgentSignals)Signals.SelectedIndex,
         (AgentMedia)Media.SelectedIndex, (ImageSize.SelectedIndex + 2) * 256, Audio.IsChecked == true,
         Context.IsChecked == true, Speech.IsChecked == true, SelectedIds(),
-        (BriefStyle)Purpose.SelectedIndex, Delta.IsChecked == true ? basis : null, hidden.ToArray());
+        (BriefStyle)Purpose.SelectedIndex, Delta.IsChecked == true ? basis : null, hidden.ToArray(), WordTimes.IsChecked == true && WordTimes.IsEnabled, Smart:Smart.IsChecked==true);
 
     private async void Changed(object sender, RoutedEventArgs e)
     {
@@ -159,6 +162,9 @@ public partial class AgentWindow : Window
         if (ReferenceEquals(sender, Signals)) customSignals = true;
         if (currentMarker > 0)
             JustThis.Content = Scope.SelectedIndex == currentMarker ? "All included" : "Only " + clips[currentMarker - 1].Id;
+        WordTimes.Visibility = inputs.Captions?.Any(c=>c.Words?.Length > 0) == true ? Visibility.Visible : Visibility.Collapsed;
+        WordTimes.IsEnabled = Speech.IsChecked == true && hidden.Count == 0 && Delta.IsChecked != true &&
+            (SelectedIds()?.Length ?? clips.Length) == 1;
         var settings = inputs with { Allowance = CurrentLimit };
         refresh?.Cancel();
         using var source = new CancellationTokenSource();
@@ -170,7 +176,8 @@ public partial class AgentWindow : Window
         Create.IsEnabled = Copy.IsEnabled = false;
         Pages.ItemsSource = null;
         Body.Clear();
-        Totals.Text = "";
+        Totals.Text = Difference.Text = "";
+        AfterPicture.Visibility = Visibility.Collapsed;
         Bytes.Text = "Calculating…";
         bool video = Media.SelectedIndex == (int)AgentMedia.Clips;
         Audio.Visibility = video ? Visibility.Visible : Visibility.Collapsed;
@@ -184,12 +191,22 @@ public partial class AgentWindow : Window
         if (!Delta.IsEnabled) Delta.IsChecked = false;
         var limited = CurrentLimit switch { Allowance.Small => "Small limit on. ", Allowance.Medium => "Medium limit on. ", _ => "" };
         Caution.Text = limited + (video ? $"Clips at original resolution · {inputs.Before} s before and {inputs.After} s after. Check for overlapping clips." :
+            PairMode ? "Choose one ID with a box. Open its card to preview the same area up to two seconds before and after. No audio or video." :
             Media.SelectedIndex == (int)AgentMedia.Box ? "Inside the first box only, without drawings. Select a card and click View PNG. Markers without boxes get text only." :
             Media.SelectedIndex > 0 ? "Select a card to check its PNG. Identical images are reused." :
             "No images, video or raw logs. Review notes and excerpts before sharing.");
         try
         {
             var choice = Selection();
+            bool needsImages = choice.Media == AgentMedia.Important
+                ? inputs.Web?.Count > 0 || data.Markers.Any(m=>data.Shared(m) && (m.Kind==Category.Bug || m.Shapes.Count>0))
+                : choice.Media != AgentMedia.Text;
+            if (needsImages && !data.NotesOnly && data.Fragmented)
+            {
+                frameTimes ??= await Task.Run(()=>FragmentRecovery.FrameTimes(Path.Combine(folder,Disk.Video),token),token);
+                token.ThrowIfCancellationRequested();
+                choice = choice with { FrameTimes=frameTimes };
+            }
             bool includeClicks = Mouse.IsChecked == true;
             if (includeClicks && clicks == null)
             {
@@ -204,7 +221,16 @@ public partial class AgentWindow : Window
             Pages.ItemsSource = pack.Chat == null ? pack.Files.Keys.ToArray() : pack.Files.Keys.Prepend(ChatPage).ToArray();
             Pages.SelectedIndex = currentPage != null && Pages.Items.Contains(currentPage) ? Pages.Items.IndexOf(currentPage) : 0;
             Totals.Text = $"Folder · {pack.Count} {(pack.Count == 1 ? "marker" : "markers")} · {pack.Size.Summary}";
+            var size = pack.Size;
+            int bytes = pack.TextBytes;
+            Totals.Text += $" · {bytes:N0} B text";
+            if (previous is { } prior)
+            {
+                Difference.Text = $"Change · {bytes-prior.Bytes:+#,0;-#,0;0} B text  ·  {size.Images-prior.Size.Images:+0;-0;0} PNG  ·  " +
+                    $"{(size.Pixels-prior.Size.Pixels)/1e6:+0.###;-0.###;0} MP  ·  {(size.VideoMs-prior.Size.VideoMs)/1000d:+0.###;-0.###;0} s";
+            }
             pack.Check();
+            previous = (bytes,size);
             Create.IsEnabled = true;
             Message.Text = choice.Since != null ? "Partial update. Keep the baseline available." :
                 "Check the preview before copying or sharing.";
@@ -235,6 +261,7 @@ public partial class AgentWindow : Window
         Intro.Text = chat ? "Paste this message into a chat. No folder or attachment required." :
             "Check each card before sharing. Creating a ZIP saves files locally.";
         See.Visibility = pack.PictureFor(key) != null ? Visibility.Visible : Visibility.Collapsed;
+        AfterPicture.Visibility = PairMode ? See.Visibility : Visibility.Collapsed;
         currentPage = key;
         var text = PageText(key);
         Body.Text = text;
@@ -253,19 +280,22 @@ public partial class AgentWindow : Window
         Copy.Content = Pages.SelectedItem as string == ChatPage ? "Copy for chat" : "Copy page";
         Picture.Visibility = Visibility.Collapsed;
         Body.Visibility = Visibility.Visible;
-        See.Content = "View PNG";
+        See.Content = PairMode ? "Before" : "View PNG";
+        AfterPicture.Content = "After";
     }
 
     private async void PictureClick(object sender, RoutedEventArgs e)
     {
-        if (showing != null || Picture.Source != null) { ClearPicture(); return; }
+        var clicked = (Button)sender;
+        if (showing != null || clicked.Content as string == "View text") { ClearPicture(); return; }
+        ClearPicture();
         if (pack == null || writing != null || Pages.SelectedItem is not string key) return;
         using var source = new CancellationTokenSource();
         showing = source;
-        See.Content = "Cancel";
+        clicked.Content = "Cancel";
         try
         {
-            if (pack.PictureFor(key) is not { } target) return;
+            if (pack.PictureFor(key,clicked == AfterPicture) is not { } target) return;
             var maxSide = Media.SelectedIndex == (int)AgentMedia.Clips ? int.MaxValue : Selection().MaxSide;
             var writer = new MediaWriter(Path.Combine(folder, Disk.Video));
             var image = await writer.Picture(target.Clip, maxSide, target.Crop, source.Token);
@@ -273,7 +303,8 @@ public partial class AgentWindow : Window
             Picture.Source = image;
             Picture.Visibility = Visibility.Visible;
             Body.Visibility = Visibility.Collapsed;
-            See.Content = "View text";
+            clicked.Content = "View text";
+            if (PairMode) Message.Text = $"{(clicked == AfterPicture ? "After" : "Before")} · {TimeText.Format(target.Clip.From+target.Clip.Position)} · first box only";
             Copy.Content = "Copy PNG";
         }
         catch (OperationCanceledException) { }
@@ -281,7 +312,7 @@ public partial class AgentWindow : Window
         finally
         {
             showing = null;
-            if (Picture.Source == null) See.Content = "View PNG";
+            if (Picture.Source == null) ClearPicture();
         }
     }
 
@@ -362,7 +393,7 @@ public partial class AgentWindow : Window
         var settings = Selection();
         using var source = new CancellationTokenSource();
         writing = source;
-        Config.IsEnabled = Budget.IsEnabled = Pages.IsEnabled = See.IsEnabled = Mask.IsEnabled = Masks.IsEnabled = Create.IsEnabled = Copy.IsEnabled = false;
+        Config.IsEnabled = Budget.IsEnabled = Pages.IsEnabled = See.IsEnabled = AfterPicture.IsEnabled = Mask.IsEnabled = Masks.IsEnabled = Create.IsEnabled = Copy.IsEnabled = false;
         Dismiss.Content = "Cancel";
         try
         {
@@ -379,7 +410,7 @@ public partial class AgentWindow : Window
         finally
         {
             writing = null;
-            Config.IsEnabled = Budget.IsEnabled = Pages.IsEnabled = See.IsEnabled = Mask.IsEnabled = Masks.IsEnabled = Create.IsEnabled = Copy.IsEnabled = true;
+            Config.IsEnabled = Budget.IsEnabled = Pages.IsEnabled = See.IsEnabled = AfterPicture.IsEnabled = Mask.IsEnabled = Masks.IsEnabled = Create.IsEnabled = Copy.IsEnabled = true;
             Dismiss.Content = "Close";
         }
     }

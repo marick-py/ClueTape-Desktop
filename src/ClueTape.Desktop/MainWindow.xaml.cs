@@ -12,7 +12,9 @@ public partial class MainWindow : Window
     private CaptureJob? job;
     private InputSession? input;
     private long started, stopping;
-    private bool busy;
+    private bool busy, sampling;
+    private long? freeSpace;
+    private readonly DispatcherTimer storageTimer = new() { Interval = TimeSpan.FromSeconds(10) };
     public MainWindow() : this(null) { }
     private readonly Func<List<Target>> listSources;
     private readonly string? settingsFolder;
@@ -62,8 +64,18 @@ public partial class MainWindow : Window
             }
         };
         Viewport.SizeChanged += (_, e) => SourceHeading.Text = e.NewSize.Width < 840
-            ? "Choose a source" : "What would you like to record?";
-        Mic.Checked += (_, _) => RefreshMicrophones();
+            ? "Choose a source" : "What would you like to review?";
+        SpeechStatus();
+        Mic.Checked += (_, _) => { AutoPack.IsChecked = true; RefreshMicrophones(); };
+        foreach (var toggle in new[] { Mic, Loopback })
+        {
+            toggle.Checked += (_,_) => SpeechStatus();
+            toggle.Unchecked += (_,_) => SpeechStatus();
+            toggle.Checked += StorageChanged;
+            toggle.Unchecked += StorageChanged;
+        }
+        storageTimer.Tick += (_, _) => { if (!busy && IsVisible) SampleStorage(); };
+        Closed += (_, _) => storageTimer.Stop();
         Viewport.SizeChanged += FitSources;
         SetupPane.SizeChanged += FitSources;
         thumbnails.Tick += (_, _) => UpdatePreviews();
@@ -84,6 +96,8 @@ public partial class MainWindow : Window
         Loaded += (_, _) =>
         {
             Refresh();
+            SampleStorage();
+            storageTimer.Start();
             if (setupError) Status.Text = "Could not read startup settings. Thumbnails and event logging are off.";
         };
     }
@@ -359,6 +373,7 @@ public partial class MainWindow : Window
         Hardware.IsChecked = settings.Hardware;
         ShowCursor.IsChecked = settings.Cursor;
         Shortcuts.IsChecked = settings.Shortcuts;
+        Reserve.SelectedIndex = settings.ReserveMb switch { 500 => 0, 5000 => 2, 10000 => 3, _ => 1 };
         Detail.SelectedIndex = (int)settings.Detail;
         FirstRead.SelectedIndex = (int)settings.FirstRead;
         Miniatures.IsChecked = settings.Thumbnails;
@@ -375,7 +390,7 @@ public partial class MainWindow : Window
         {
             new StartupSetup(Value(Fps),Value(Rate),Hardware.IsChecked == true,ShowCursor.IsChecked == true,
                 (LogDetail)Detail.SelectedIndex,(AgentProfile)FirstRead.SelectedIndex,
-                Miniatures.IsChecked == true,LargeTiles.IsChecked == true,Shortcuts.IsChecked == true).Save(settingsFolder);
+                Miniatures.IsChecked == true,LargeTiles.IsChecked == true,Shortcuts.IsChecked == true,Value(Reserve)).Save(settingsFolder);
             SetupHint.Text = "Saved for next launch.";
         }
         catch (Exception) { SetupHint.Text = "Could not save. Check local storage."; }
@@ -427,8 +442,49 @@ public partial class MainWindow : Window
         LogDetail.Frames => "Frame times without mouse events.",
         _ => "Mouse events and frame times. Largest logs."
     };
-    private void UpdateEstimate() => Estimate.Text = (Preset.SelectedIndex == 3 ? $"{Value(Fps)} fps  ·  " : "") +
-        $"{Value(Rate)} Mbit/s   ·   about {Value(Rate) * 7.5:0.#} MB/min of video";
+    private void StorageChanged(object sender, RoutedEventArgs e)
+    {
+        if (IsLoaded && !updating) UpdateEstimate();
+    }
+
+    private long Minutes(long bytes) => Session.MinutesLeft(bytes, Value(Reserve), Value(Rate),
+        Mic.IsChecked == true || Loopback.IsChecked == true);
+
+    private void UpdateEstimate()
+    {
+        string left = freeSpace is long bytes ? $"~{Minutes(bytes):N0} min to reserve" : "Time unavailable";
+        Estimate.Text = $"{Value(Rate) * 7.5:0.#} MB/min  ·  {left}";
+        Estimate.ToolTip = $"{Value(Fps)} fps · {Value(Rate)} Mbit/s · stop before {Value(Reserve):N0} MB free. Actual file sizes vary.\n{root}";
+    }
+
+    private long nextSample;
+    private async void SampleStorage()
+    {
+        if (sampling) return;
+        sampling = true;
+        var current = job;
+        var path = current?.Folder ?? root;
+        try
+        {
+            var state = await Task.Run(() =>
+            {
+                var space = Native.AvailableSpace(path);
+                long? size = null;
+                if (current != null)
+                {
+                    try { size = new FileInfo(Path.Combine(path,Disk.Video)).Length; }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                }
+                return (space,size);
+            });
+            if (job != current || !IsLoaded) return;
+            freeSpace = state.space;
+            if (current == null) UpdateEstimate();
+            else hud?.Progress(current.Frames,state.size,current.SavedMarkers,freeSpace,Value(Reserve),
+                Minutes(freeSpace ?? 0), stopping != 0);
+        }
+        finally { sampling = false; }
+    }
     private void Expand(bool show)
     {
         Advanced.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
@@ -437,7 +493,118 @@ public partial class MainWindow : Window
     }
     private void AdvancedClick(object sender, RoutedEventArgs e) => Expand(!Advanced.IsVisible);
 
+    private async Task<IReadOnlyList<Cue>?> PrepareHandoff(string dir, Session info, bool voice)
+    {
+        using var stop = new CancellationTokenSource();
+        var progress = new Preparation(this,stop,"Reading local markers…");
+        IReadOnlyList<Cue>? cues = null;
+        AgentExport? result = null;
+        string? warning = null;
+        try
+        {
+            var token = stop.Token;
+            if (voice)
+            {
+                progress.Detail.Text = "Transcribing the recorded mix locally. This can take several minutes…";
+                try
+                {
+                    var raw = await LocalSpeech.ReadInstalled(dir,SpeechKit.Folder,token);
+                    token.ThrowIfCancellationRequested();
+                    cues = LiveReview.Link(info,raw);
+                    Disk.Save(dir,info);
+                    await Task.Run(()=>SpeechTiming.Save(dir,info,cues),token);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    warning = "Check local speech. " + App.Describe(ex);
+                }
+            }
+            if (AutoPack.IsChecked == true && info.Markers.Any(info.Shared))
+            {
+                progress.Detail.Text = "Linking notes and recorded clicks…";
+                result = await LocalSpeech.Handoff(dir, info, cues,
+                    new Progress<string>(message => progress.Detail.Text = message),token);
+            }
+        }
+        catch (OperationCanceledException) { Status.Text = "Preparation canceled. The recording is saved."; }
+        catch (Exception ex) { warning = App.Describe(ex); }
+        finally { progress.Dispose(); }
+        if (warning != null)
+            Notice.ShowFor(this,"Review preparation paused",warning + "\nThe recording is saved. Check the markers or attach an SRT in the editor.");
+        if (result != null)
+            new ShareWindow(result,dir,info,BriefStyle.Review,null) { Owner = this }.ShowDialog();
+        return cues;
+    }
+
+    private void SpeechStatus()
+    {
+        bool installed = SpeechKit.Present(SpeechKit.Folder);
+        SpeechSetup.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
+        SpeechHint.Text = Loopback.IsChecked == true && Mic.IsChecked == true
+            ? "Includes voice and PC audio in one mix. Original preserved."
+            : installed ? "Ready offline with the microphone. Original preserved."
+                        : "Set up once for microphone recordings. Original preserved.";
+    }
+
+    private async void ChooseSpeech(object sender, RoutedEventArgs e) => await SetupSpeech();
+
+    private async Task SetupSpeech()
+    {
+        if (SpeechKit.Present(SpeechKit.Folder)) { SpeechStatus(); return; }
+        if (!Notice.ShowFor(this,"Set up offline speech?",
+            "Download whisper.cpp for CPU from GitHub and a multilingual model from Hugging Face (68 MB). No recording is sent. ClueTape checks both downloads before use.\n\nAfter Stop, local speech processes the entire recorded mix. Transcripts stay beside the original. Turn off Transcribe on Stop to skip this step.", "Download")) return;
+        using var cancel = new CancellationTokenSource(TimeSpan.FromMinutes(8));
+        using var progress = new Preparation(this,cancel,"Downloading and verifying local speech files…");
+        try
+        {
+            await SpeechKit.Install(SpeechKit.Folder,cancel.Token);
+            SpeechStatus();
+            Status.Text = "Offline speech ready. Choose Record when you are ready.";
+        }
+        catch (OperationCanceledException) { Status.Text = "Setup canceled. Turn off Transcribe on Stop to record without it."; }
+        catch (Exception) { Status.Text = "Setup failed. Check your connection and free space, or turn off Transcribe on Stop."; }
+    }
+
     private bool trial;
+    private void StartCases(object sender, RoutedEventArgs e)
+    {
+        if (busy) return;
+        var target = SourceList.SelectedItem as Target;
+        CaseStore? store = null;
+        try
+        {
+            var home = new CaseHome(Path.Combine(root,"Reviews"), settingsFolder, target, Value(Rate), Value(Reserve),
+                Loopback.IsChecked == true, Shortcuts.IsChecked == true) { Owner=this };
+            if (home.ShowDialog() != true || home.Store == null) return;
+            store = home.Store;
+            var options = new Session { TargetFps=Value(Fps), VideoMbps=Value(Rate), HideCursor=ShowCursor.IsChecked!=true,
+                SystemAudio=Loopback.IsChecked==true, HardwareRequested=Hardware.IsChecked==true,
+                FirstRead=(AgentProfile)FirstRead.SelectedIndex };
+            var studio = new CaseStudio(store, target, options, Mic.IsChecked==true ? Mics.SelectedItem as Microphone : null,
+                home.Keys, Value(Reserve));
+            studio.Closed += (_,_) =>
+            {
+                store.Dispose();
+                busy=false;
+                Show();
+                Refresh();
+                Status.Text="Review saved locally. Start review to reopen it.";
+            };
+            ClearPreview();
+            SourceList.SelectedIndex=-1;
+            busy=true;
+            Hide();
+            studio.Show();
+            Native.ReturnFocus(target);
+        }
+        catch (Exception ex)
+        {
+            store?.Dispose();
+            busy=false;
+            Show();
+            Status.Text=App.Describe(ex);
+        }
+    }
     private async void StartClick(object sender, RoutedEventArgs e)
     {
         if (busy || SourceList.SelectedItem is not Target target || target.IsDisplay != (DisplaysTab.IsChecked == true))
@@ -453,6 +620,12 @@ public partial class MainWindow : Window
             Status.Text = "Choose a microphone or turn it off before recording.";
             return;
         }
+        if (Mic.IsChecked == true && Transcribe.IsChecked == true && !ReferenceEquals(sender,Trial) &&
+            !SpeechKit.Present(SpeechKit.Folder))
+        {
+            await SetupSpeech();
+            return;
+        }
         var s = new Session
         {
             Source = target.IsDisplay ? "monitor" : "window",
@@ -465,14 +638,11 @@ public partial class MainWindow : Window
             HardwareRequested = Hardware.IsChecked == true
         };
         s.SetDetail((LogDetail)Detail.SelectedIndex);
-        try
-        {
-            var disk = new DriveInfo(Path.GetPathRoot(root)!);
-            if (disk.AvailableFreeSpace < 500_000_000 &&
-                !Notice.ShowFor(this, "Low disk space", "Less than 500 MB remaining. The recording may stop early.", "Record anyway")) return;
-        }
-        catch (IOException) { Status.Text = "Disk space unavailable."; }
-        catch (UnauthorizedAccessException) { Status.Text = "Disk space unavailable."; }
+        freeSpace = Native.AvailableSpace(root);
+        UpdateEstimate();
+        if (freeSpace <= Value(Reserve) * 1_000_000L &&
+            !Notice.ShowFor(this,"Low disk space","The drive is below your free space reserve. The recording may stop early.", "Record anyway")) return;
+        nextSample = 0;
         trial = ReferenceEquals(sender, Trial);
         ClearPreview();
         SourceList.SelectedIndex = -1;
@@ -520,6 +690,7 @@ public partial class MainWindow : Window
                 }
                 try { await job.DisposeAsync(); }
                 catch (Exception ex) { failure ??= App.Describe(ex); }
+                if (job.Released && hud != null) hud.Feedback.Text = "Source and shortcuts released · checking video…";
                 job = null;
             }
             timer.Stop();
@@ -528,6 +699,7 @@ public partial class MainWindow : Window
             Show();
             Activate();
             busy = false;
+            if (capture?.Released == true) Status.Text = "Source and shortcuts released. Checking video…";
             UpdatePreviews();
         }
         if (failure != null || dir == null)
@@ -633,7 +805,7 @@ public partial class MainWindow : Window
         hud.Feedback.Text = $"✓  {job.Info.Markers.Count}   ·   {marker.Caption}   ·   {marker.Time}";
         try
         {
-            Disk.Save(job.Folder, job.Info);
+            job.SaveMarkers();
         }
         catch (Exception ex) { hud.Warn(App.Describe(ex)); }
     }
@@ -641,6 +813,11 @@ public partial class MainWindow : Window
     {
         if (job == null || hud == null)
             return;
+        if (Environment.TickCount64 >= nextSample)
+        {
+            nextSample = Environment.TickCount64 + 3000;
+            SampleStorage();
+        }
         if (stopping != 0)
         {
             long elapsed = Environment.TickCount64 - stopping;
@@ -741,14 +918,30 @@ public partial class MainWindow : Window
             bool hasAudio;
             try
             {
+                if (info.Fragmented && !FragmentRecovery.ClosedIndex(video))
+                    throw new InvalidDataException("The recording did not finish writing its index.");
                 hasAudio = await MediaWriter.Inspect(video, info);
+                if (info.PendingVideo) await MediaWriter.ReadBack(video,info);
                 if (capture != null) capture.AlignToVideo();
                 else info.VerifyDuration(previous);
             }
-            catch (Exception ex) when (File.Exists(Path.Combine(dir, Disk.Manifest)) && info.Markers.Any(info.Shared))
+            catch (Exception ex) when (File.Exists(Path.Combine(dir, Disk.Manifest)) && (info.CanRecoverVideo || info.Markers.Any(info.Shared)))
             {
                 IsEnabled = true;
                 Status.Text = "Video unavailable. Original files and marker times preserved.";
+                if (info.CanRecoverVideo && File.Exists(video) &&
+                    Notice.ShowFor(this,"Recover the playable part?",
+                    "Save complete fragments in a separate session. Later markers and raw logs stay in the original. Check timing and audio before sharing. The copy may need as much space as the original.", "Recover a copy"))
+                {
+                    IsEnabled = false;
+                    Status.Text = "Reading complete fragments into a new session…";
+                    string? recovered = null;
+                    try { recovered = await MediaWriter.RecoverCopy(dir,root,default); }
+                    catch (Exception error) { Status.Text = "Recovery failed. " + App.Describe(error); }
+                    IsEnabled = true;
+                    if (recovered != null) { await Review(recovered,null); return; }
+                }
+                if (!info.Markers.Any(info.Shared)) { Notice.ShowFor(this,"Incomplete recording",Status.Text); return; }
                 if (Notice.ShowFor(this, "Recover markers", Status.Text + "\n" + App.Describe(ex), "Review saved notes"))
                     Recover(dir);
                 return;
@@ -757,7 +950,7 @@ public partial class MainWindow : Window
                 m.AtMs = Math.Min(m.AtMs, info.DurationMs - 1);
             Disk.Save(dir, info);
             IsEnabled = true;
-            Status.Text = "Local session   ·   " + Path.GetFileName(dir);
+            Status.Text = (capture != null ? "Video read-back passed · " : "Local session · ") + Path.GetFileName(dir);
             if (capture != null && (info.Microphone || info.SystemAudio))
             {
                 var warnings = new List<string>();
@@ -771,7 +964,11 @@ public partial class MainWindow : Window
                 if (warnings.Count > 0)
                     Notice.ShowFor(this, "Check audio", string.Join("\n", warnings) + "\nPlay the recording back and check the sources.");
             }
-            new Editor(dir, info) { Owner = this }.ShowDialog();
+            IReadOnlyList<Cue>? speechCues = null;
+            bool voice = info.Microphone && hasAudio && Transcribe.IsChecked == true;
+            if (capture != null && !trial && (AutoPack.IsChecked == true || voice) && !info.NotesOnly)
+                speechCues = await PrepareHandoff(dir, info, voice);
+            new Editor(dir, info, speechCues) { Owner = this }.ShowDialog();
         }
         catch (Exception ex)
         {

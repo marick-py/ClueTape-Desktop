@@ -8,6 +8,10 @@ public partial class App : Application
         var english = System.Globalization.CultureInfo.GetCultureInfo("en-US");
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = english;
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = english;
+        // A popup can open without keyboard focus. Refresh command availability
+        // after its placement target has been bound, even without a key or click.
+        EventManager.RegisterClassHandler(typeof(ContextMenu), ContextMenu.OpenedEvent,
+            new RoutedEventHandler((_,_) => System.Windows.Input.CommandManager.InvalidateRequerySuggested()));
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
             new RoutedEventHandler((sender, _) => Native.StyleCaption((Window)sender)));
     }

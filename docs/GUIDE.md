@@ -2,6 +2,22 @@
 
 [Home](../README.md) · [Demo scenarios](DEMO.md) · [Release notes](../CHANGELOG.md) · [Troubleshooting](TESTING.md)
 
+## Start a case review in RC7
+
+Select one window or screen and choose **Start review**. [Follow the case walkthrough](CASES.md) to create a silent report, add optional voice and export a selected package. Choose **Record timeline** for the separate workflow below.
+
+## From voice to a review in RC6
+
+The following workflow is in the validation build. The published RC5 walkthroughs use manual captions.
+
+1. Choose a window or display. Turn on **Microphone** only when you want to record your voice. **Transcribe on Stop** starts checked and only applies to microphone sessions. Disable it for a recording without speech analysis. The five-second test skips processing.
+2. Select **Set up local speech** once. Confirm the 68 MB download of the CPU runtime and a multilingual model. If prompted when starting a recording, choose Record again after setup. Nothing records during setup. After installation, processing runs offline.
+3. Speak naturally. Mark a bug, a performance issue or a suggestion. Use an arrow or box to point at the relevant part. Unmarked speech can also create a timed note. With **PC audio** enabled, the recognizer hears the entire mix, including other apps.
+4. **Review on Stop** saves a local Smart Review Package after video verification. Microphone selection enables this switch. Turn it off before recording to apply exclusions before creating any ZIP. Transcription can still run independently. Canceling processing leaves the original in your library.
+5. Check the ZIP before sending anything. For changes, close the handoff and use the editor. On reopening a session, **Use saved speech** restores timings for included markers. You can also attach an edited SRT. Edits to SRT do not retain word estimates. Private ranges disable speech and media exports. Earlier local exports remain unchanged.
+
+Speech can contain recognition errors. Inspect the phrases that matter. Full local captions and timing data are unencrypted. Keep the session folder private. For troubleshooting and a handoff example, see [sharing with an assistant](CODEX-CLAUDE.md).
+
 ## Review as you work
 
 [Choose a window or screen](#choose-a-source), enable your microphone and start recording. Once the timer starts, use the app as usual and describe what you see. Keep talking as you mark each point.
@@ -54,7 +70,9 @@ These shortcuts do not start a recording. Use **Tab** and **Shift+Tab** to move 
 
 **Windows** lists open, visible windows. Restore a minimized window before selecting it. Search by title with **Ctrl+F**. Choose **Large** or press **Ctrl+L** to enlarge the thumbnails beside the names in either list. Select a row to see a larger preview. Maximize the window to see more sources at once. Refresh the list if needed. ClueTape will not switch to a display if window capture fails.
 
-**More settings → Save setup** remembers the video rate, bitrate, cursor, hardware preference, global shortcuts, thumbnail visibility and size, event detail and initial assistant profile for this Windows user. It never saves a window, search, microphone or audio setting. **Use defaults** changes the controls here. Save again to use them at next launch. If startup settings are unreadable, previews and event logs start off.
+The time estimate below the video profile uses the destination drive, selected bitrate, optional audio and a 5% allowance for overhead. **More settings → Warn below** sets a reserve from 500 MB to 10 GB. The estimate ends at that reserve. Free space can change and the recording can continue beyond it. A low-space warning on the panel does not take focus.
+
+**More settings → Save setup** remembers the free space warning, the video rate, bitrate, cursor, hardware preference, global shortcuts, thumbnail visibility and size, event detail and initial assistant profile for this Windows user. It never saves a window, search, microphone or audio setting. **Use defaults** changes the controls here. Save again to use them at next launch. If startup settings are unreadable, previews and event logs start off.
 
 **Screens** records an entire monitor, including notifications and other apps. When thumbnails are enabled, display previews refresh about once a second in the foreground. Turn thumbnails off before opening this tab during a screen share. Previews stay in memory and stop before recording. Protected content can appear black.
 
@@ -79,6 +97,10 @@ Try a **five-second test** first. It stops about five seconds after the first fr
 
 For a longer recording, start capture, wait for the elapsed timer and confirm the audio source. Drag the floating panel by its top edge if necessary. A static window may produce a short black lead-in. Reproduce the action before marking it. Use Stop and allow the MP4 to close before editing.
 
+The recording panel separates received updates, bytes on disk and saved markers. Windows buffers writes. Seeing a nonempty file does not establish that the video is readable. Stop releases the shortcuts while Windows finishes writing. ClueTape checks the duration and samples near both ends before opening a new recording for review.
+
+After a failed save, reopen the original from the library. **Recover a copy** can keep the complete part of a new fragmented recording in a separate session. Check timing, audio and marker placement. Only earlier markers travel with it. All markers, original media and logs stay in the original folder. Recovery needs free space and at least one complete fragment. Private ranges block this option. Older recordings without fragments may only have saved notes.
+
 **Few video updates** can be normal with a still window. If the overall update rate was low, the report and chat draft also warn the reader to check playback. If movement looks frozen, stop, check playback and try 30 or 15 fps with fewer other programs using the encoder. Try the other hardware setting. A stalled video may be unreadable. You can reopen saved notes from the library even if the video fails. See the [encoder test results](VERIFICATION.md#native-encoder-regression).
 
 | During recording | Action |
@@ -102,10 +124,11 @@ While drawing, the overlay intercepts the drag and keeps a Stop button available
 - Press **M** or use the marker button to add a marker. Choose its row or timeline diamond to seek. Adjust in 50 ms steps and move the marker to the playhead. Time steps do not guarantee frame accuracy.
 - Pause at a marker to add an arrow or box. Undo the latest stroke, edit the category and write what happened and what you expected. Set the reported outcome after checking it.
 - Clear a marker's inclusion checkbox to keep its card and drawings out of the report. Its pixels and speech can still appear in overlapping clips.
-- Add project, build, commit and environment context if useful. Attach a UTF-8 SRT aligned to the full recording and optional [diagnostic traces](INTEGRATIONS.md). Reattach them when reopening a session. The app does not transcribe speech.
+- Add project, build, commit and environment context if useful. Attach a UTF-8 SRT aligned to the full recording and optional [diagnostic traces](INTEGRATIONS.md). Reattach them when reopening a session. RC5 needs manual captions. RC6 also supports local speech after Stop.
 - Choose 1–60 seconds on each side. Defaults are eight seconds before and twelve after. Extend the trailing interval for a longer comment. Nearby clips may overlap.
 - With traces attached, press **Ctrl+J** to [search events](INTEGRATIONS.md#find-an-event-and-mark-it). Look for a status such as `HTTP 503` or narrow the list to a source. Go to the moment or add a blank marker there.
-- Type an optional **Library name** under the video. This label is stored in the local session and excluded from reports. **Review context** is separate and can be shared.
+- Type an optional **Library name** under the video. This label is stored in the local session and excluded from reports. The draft beside it stays local until you check **Include context in export**. On reopening, ClueTape restores the selected marker, playhead and draft with sharing off. Event filters return after you reattach traces. Private intervals clear the draft and filter history.
+- Use **Loop ±2 s** or **Ctrl+L** to replay the four seconds around a marker. The loop stays inside the video. Press it again to return to the marker. Pausing or seeking also ends the loop.
 - Press **Ctrl+O** on the home screen to open **Library**. Search by label, date (`YYYY-MM-DD`) or folder ID. Filter by source or status. **Load older** adds another 24 sessions to the search. Use **Ctrl+F** to focus any search field and **Esc** to clear it.
 - Double-click a session or press **Enter** to resume. **Session folder** opens the selected folder and **Library folder** opens the full archive. A damaged manifest will not hide the rest of the library.
 - To open a moved or older folder, choose **Open session…** on the home screen. Select `session.json` beside `recording.mp4` and any `events.jsonl`. Import an existing MP4 if it has no session. The native reader does not import OBS chapters.

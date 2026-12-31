@@ -36,6 +36,21 @@ internal static class Native
     }
     private delegate bool EnumProc(nint hwnd, nint arg);
     private delegate bool MonitorProc(nint monitor, nint dc, nint rc, nint arg);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool GetDiskFreeSpaceEx(string folder, out long available, nint total, nint free);
+
+    internal static long? AvailableSpace(string path)
+    {
+        try
+        {
+            var dir = new DirectoryInfo(path);
+            while (dir != null && !dir.Exists) dir = dir.Parent;
+            if (dir != null && GetDiskFreeSpaceEx(Path.EndsInDirectorySeparator(dir.FullName) ? dir.FullName : dir.FullName + Path.DirectorySeparatorChar,
+                out var bytes, 0, 0)) return bytes;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
+        return null;
+    }
     [DllImport("user32")] private static extern bool EnumWindows(EnumProc callback, nint arg);
     [DllImport("user32")] private static extern bool EnumDisplayMonitors(nint hdc, nint clip, MonitorProc callback, nint data);
     [DllImport("user32", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
@@ -160,8 +175,8 @@ internal sealed class InputSession : IDisposable
     }
     [DllImport("user32", SetLastError = true)] private static extern bool RegisterRawInputDevices(RawDevice[] devices, uint count, uint size);
     [DllImport("user32")] private static extern uint GetRawInputData(nint raw, uint command, out Packet result, ref uint size, uint header);
-    [DllImport("user32")] private static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint key);
-    [DllImport("user32")] private static extern bool UnregisterHotKey(nint hwnd, int id);
+    [DllImport("user32")] internal static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint key);
+    [DllImport("user32")] internal static extern bool UnregisterHotKey(nint hwnd, int id);
     private readonly HwndSource source;
     private readonly Action<Command> action;
     private readonly CaptureJob job;

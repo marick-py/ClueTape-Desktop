@@ -158,7 +158,7 @@ internal static partial class Program
         CheckIcons(scrollMenu);
         var page = scrollMenu.Items.OfType<MenuItem>().Single(i => i.Command == System.Windows.Controls.Primitives.ScrollBar.PageDownCommand);
         RenderElement(scrollMenu, "scroll-menu");
-        Check(page.CommandTarget == bar && page.IsEnabled, "Menu targets its own scroll area");
+        Check(page.CommandTarget == bar && page.IsEnabled, $"Menu targets its own scroll area · target={page.CommandTarget==bar} enabled={page.IsEnabled} bar={bar.IsEnabled} visible={bar.IsVisible} range={main.Viewport.ScrollableHeight} can={System.Windows.Controls.Primitives.ScrollBar.PageDownCommand.CanExecute(null,bar)}");
         scrollMenu.IsOpen = false;
         ((System.Windows.Input.RoutedCommand)page.Command).Execute(null,bar);
         await WaitUntil(() => main.Viewport.VerticalOffset > 0);
@@ -491,7 +491,11 @@ internal static partial class Program
         Check(!hud.Quiet.IsVisible, "Regular updates clear a slow recording warning");
         Check(!Session.SparseUpdates(1, 2000, 60) && !Session.SparseUpdates(60, 8000, 30)
             && Session.SparseUpdates(59, 8000, 30), "Rate check allows short tests and motionless intervals");
+        hud.Progress(37,3_000_000,2,900_000_000,1000,0,false);
+        Check(hud.SpaceWarning.IsVisible && hud.ProgressLine.Text.Contains("37 updates") &&
+            hud.ProgressLine.Text.Contains("2 markers saved"), "Recording progress distinguishes data and warns without a dialog");
         hud.Saving();
+        Check(!hud.SpaceWarning.IsVisible && hud.Feedback.Text.Contains("released"),"Stop exposes shortcut release before save");
         hud.SlowSave(root, false);
         Check(hud.Recovery.IsVisible && !hud.Exit.IsVisible && !hud.Controls.IsVisible, "Slow save can be minimized");
         hud.SlowSave(root, true);
@@ -583,12 +587,14 @@ internal static partial class Program
         await WaitUntil(() => agent.Create.IsEnabled && agent.Totals.Text.Contains("2 PNG"));
         await Task.Delay(150);
         Render(agent,"agent");
-        agent.Pages.SelectedItem = "R002.md";
+        Check(agent.Pages.Items.Contains("START-HERE.md") && agent.Pages.Items.Contains("timeline.json"),
+            "Smart package metadata in the preview");
+        agent.Pages.SelectedItem = "observations/R002.md";
         Check(agent.Body.Text.Contains("click Save") && agent.Body.Text.Contains("R002.png"), "Details include context preceding the error");
         agent.Query.Text = "click Save";
         agent.Pages.SelectedIndex = 0;
         Click(agent, "Find");
-        Check(agent.Pages.SelectedItem?.ToString() == "R002.md" && agent.Body.SelectedText == "click Save", "Search across preview pages");
+        Check(agent.Pages.SelectedItem?.ToString() == "observations/R002.md" && agent.Body.SelectedText == "click Save", "Search across preview pages");
         agent.Query.Clear();
         agent.Width = 750; agent.Height = 500;
         await Task.Delay(250);
@@ -611,6 +617,19 @@ internal static partial class Program
         await WaitUntil(() => Open<ShareWindow>() != null);
         var share = Open<ShareWindow>()!;
         var files = share.Attachment().GetFileDropList();
+        _ = share.Dispatcher.InvokeAsync(()=>Click(share,"Preview ZIP"));
+        await WaitUntil(()=>Open<Recipient>() != null);
+        var recipient = Open<Recipient>()!;
+        using (var zip = System.IO.Compression.ZipFile.OpenRead(files[0]!))
+        {
+            using var index = new StreamReader(zip.GetEntry("REVIEW.md")!.Open());
+            Check(zip.GetEntry("observations/R002.md") != null && zip.GetEntry("timeline.json") != null &&
+                zip.GetEntry("START-HERE.md") != null && share.Request.Text.Contains("START-HERE.md"),
+                "Copy request starts with the Smart Review instructions in the export");
+            Check(recipient.Page.Text.ReplaceLineEndings() == index.ReadToEnd().ReplaceLineEndings() && recipient.Files.Items.Count == zip.Entries.Count &&
+                recipient.Contents.Text.Contains("no video or audio"), "Recipient sees exact archived index and file count");
+        }
+        recipient.Close();
         Check(files.Count == 1 && files[0]!.EndsWith("review.zip") && File.Exists(files[0]) &&
             share.Request.Text.Contains(Path.GetDirectoryName(files[0])!) && share.Request.Text.Contains("REVIEW.md"),
             "Only ZIP in attachments and handoff path in local instructions");

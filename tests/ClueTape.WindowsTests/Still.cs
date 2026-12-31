@@ -51,7 +51,9 @@ internal static partial class Program
             await FinishCapture(job);
         }
         var file = Path.Combine(job.Folder,Disk.Video);
+        Check(FragmentRecovery.ClosedIndex(file),"Closed fragment index");
         Check(!await MediaWriter.Inspect(file,info), "No audio from a still image");
+        await MediaWriter.ReadBack(file,info);
         job.AlignToVideo();
         Disk.Save(job.Folder,info);
         Console.WriteLine($"{info.DurationMs} ms · {info.FramesObserved} callbacks · {new FileInfo(file).Length} B · " +

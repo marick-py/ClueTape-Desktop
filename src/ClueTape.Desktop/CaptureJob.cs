@@ -34,6 +34,13 @@ internal sealed class CaptureJob : IAsyncDisposable
         get;
     }
     internal Bounds OutputArea { get; private set; }
+    internal int SavedMarkers { get; private set; }
+    internal bool Released { get; private set; }
+    internal void SaveMarkers()
+    {
+        Disk.Save(Folder, Info);
+        SavedMarkers = Info.Markers.Count;
+    }
     public long Frames => Interlocked.Read(ref frames);
     public DateTimeOffset Anchor
     {
@@ -58,6 +65,7 @@ internal sealed class CaptureJob : IAsyncDisposable
         try
         {
             Info.PendingVideo = true;
+            Info.Fragmented = true;
             Disk.Save(Folder, Info);
             detail = info.Recording;
             if (detail != LogDetail.Markers)
@@ -82,16 +90,7 @@ internal sealed class CaptureJob : IAsyncDisposable
         var o = RecorderOptions.Default;
         o.SourceOptions.RecordingSources = [src];
         o.OutputOptions.RecorderMode = RecorderMode.Video;
-        o.VideoEncoderOptions = new VideoEncoderOptions
-        {
-            Framerate = Info.TargetFps,
-            Bitrate = (Info.VideoMbps == 0 ? (Info.TargetFps == 60 ? 18 : 10) : Info.VideoMbps) * 1_000_000,
-            IsFixedFramerate = true,
-            IsHardwareEncodingEnabled = Info.HardwareRequested,
-            IsFragmentedMp4Enabled = false,
-            IsMp4FastStartEnabled = false,
-            Encoder = new H264VideoEncoder { BitrateMode = H264BitrateControlMode.CBR, EncoderProfile = H264Profile.Main }
-        };
+        o.VideoEncoderOptions = VideoSettings(Info, Info.Fragmented);
         if (Info.Microphone)
         {
             ValidateMicrophone(mic);
@@ -109,6 +108,16 @@ internal sealed class CaptureJob : IAsyncDisposable
         requested = Stopwatch.GetTimestamp();
         recorder.Record(Path.Combine(Folder, Disk.Video));
     }
+    internal static VideoEncoderOptions VideoSettings(Session info, bool fragmented) => new()
+    {
+        Framerate = info.TargetFps,
+        Bitrate = (info.VideoMbps == 0 ? (info.TargetFps == 60 ? 18 : 10) : info.VideoMbps) * 1_000_000,
+        IsFixedFramerate = true,
+        IsHardwareEncodingEnabled = info.HardwareRequested,
+        IsFragmentedMp4Enabled = fragmented,
+        IsMp4FastStartEnabled = false,
+        Encoder = new H264VideoEncoder { BitrateMode = H264BitrateControlMode.CBR, EncoderProfile = H264Profile.Main }
+    };
     internal static void ValidateMicrophone(Microphone? selected)
     {
         if (selected == null || selected.Id != null && !Devices().Any(d => d.Id == selected.Id))
@@ -227,7 +236,7 @@ internal sealed class CaptureJob : IAsyncDisposable
         finally
         {
             Info.EventsLost = writer?.Lost ?? 0;
-            Disk.Save(Folder, Info);
+            SaveMarkers();
         }
     }
 
@@ -252,6 +261,9 @@ internal sealed class CaptureJob : IAsyncDisposable
                     r.OnRecordingComplete -= Complete;
                     r.OnRecordingFailed -= Failed;
                     await Task.Run(() => r.Dispose());
+                    Released = true;
+                    if (Info.Fragmented && Frames>0 && Finished.IsCompletedSuccessfully && Finished.Result==null)
+                        await Task.Run(()=>FragmentRecovery.FinishNewCapture(Path.Combine(Folder,Disk.Video)));
                 }
             }
         }

@@ -1,8 +1,23 @@
 # Windows test plan
 
+## RC7 cases
+
+- The portable suite covers leases, moved libraries, pending operations, late completions, edits, conservative privacy bounds, digest mismatch, unsupported evidence, archive parity, UTF-8 limits, synthetic trace priority and byte/time eviction.
+- Run `dotnet run --project tests/ClueTape.WindowsTests -c Release -- --offline` to exercise the WPF case card, photo rendering, mentions, delivery preview, preview invalidation and a real two-PNG ZIP without opening any window.
+- Run the same command with `--case-source` on a Windows machine with a supported local encoder. It uses a generated 320 × 192 image, a 180 × 120 crop, a software video stream, overlapping saves, an imported clip and a generated silent WAV. No screen, speaker or microphone input is requested.
+- For interactive qualification, use an authorized test window. Check a covered window, a screen with the card excluded, redraw after changing display scale, source closure, conflicts, shortcuts after End, low space, interrupted saves, native microphone selection and PC audio separately. Verify a 30-minute session against decoded timestamps and matched RC6 measurements. Record required consent and skipped checks without claiming a pass.
+
 [Recorded results](VERIFICATION.md) · [Test summary](results.txt) · [Data format](FORMAT.md)
 
 Use a synthetic test window and the included pattern video. Keep private recordings outside the repository. Record the build, Windows version, display scale, source size, driver, profile and audio choices for each run. Report skipped checks separately.
+
+## RC6 speech and Smart Review validation
+
+Run the portable suite first. It includes a 30-minute logical timeline, overlapping owners, unknown token boundaries, privacy rules, word masks, restoration, selected evidence and a folder/ZIP comparison. No speech runtime, account or audio device is needed for those checks.
+
+Use the Windows test executable for optional integration tests. Point it only at synthetic fixtures. `--install-voice` downloads and verifies the pinned CPU runtime and model into a new test folder, outside the user's speech installation. This is the only network step. Use `--voice <synthetic.mp4> <kit-folder> <expected-word>` with a fragmented video, a nonuniform frame timeline and a spoken phrase. It checks the input digest across cancellation, missing files and transcription, reopens saved phrases and prepares an annotated Smart ZIP. Inspect the selected words and actual media. `--frame-table <fragmented.mp4>` writes sorted presentation times in milliseconds for comparison with video packet PTS from ffprobe.
+
+For the desktop flow, verify that audio starts off. Cancel setup and confirm that recording has not begun. Test the separate speech and handoff switches, privacy changes, reopening and ZIP inspection. Require consent before audio device tests. A synthetic transcript is not evidence that a microphone works.
 
 ## Check the downloaded package
 
@@ -61,6 +76,12 @@ dotnet run --project tests/ClueTape.WindowsTests -c Release -- --file-long
 ```
 
 Record whether other encoders were running, CPU affinity, priority and the stop time. A file with repeated frames may decode at the requested rate even when the recorder sends few updates. A still cannot verify motion, Windows Graphics Capture, cursor visibility or live audio.
+
+### Recovery and review
+
+The file-only audio test also cuts an MP4 inside a data block and verifies the recovered timeline, both flash and audio events and the original files. Use `--recover partial.mp4 expectedMs` only with a synthetic fixture between one and eleven seconds long. Test with and without audio. Check that the library only publishes the recovered copy after read-back. The new fragmented files may omit the declared frame count. Check decoded frames against target rate and duration even when that count is absent.
+
+On a synthetic session, seek away from a selected marker, save a draft and reopen. Check both the marker and playhead, sharing off, filters after reattaching test traces, loop boundaries at the first and last marker, and pause. Compare both previews of a first-box follow-up against the two saved PNGs. Open Preview ZIP, compare each entry against the archive and check that masking, missing evidence and scope changes are accurately described.
 
 ### Interactive window checks
 

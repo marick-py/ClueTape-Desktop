@@ -1,5 +1,13 @@
 # Architecture
 
+## Case review in RC7
+
+`MainWindow` preserves the timeline recorder. `CaseHome` selects a project, library root and explicit session. `CaseStudio` owns the floating card, session-only hotkeys, draft commits and independent recording lifetimes. `CaseStore` owns immutable media IDs, pending work and the session lease. Reopening restores drafts without restarting capture. `CasePhoto` edits normalized marks and an original-pixel crop. Windows Graphics Capture targets the selected source. A source change never switches to desktop capture.
+
+`CaseVideo` crops before encoding. `CaseVoice` pins a microphone and writes PCM independently. `CaseHistory` supplies only silent encoded fragments to `ReplayBuffer`. The latter accepts a narrowly validated H.264 layout and keeps a bounded set of complete runs. Saving starts at an in-range IDR and pins immutable fragment references while writing outside the encoder lock. Continuous additionally writes a private original. A hardware encoder using another layout can fail closed. Only one save runs at a time.
+
+`CasePackage` projects one immutable selection into an isolated folder. The preview and ZIP share those bytes. The renderer flattens approved crops and masks. Explicit imported media is transcoded. Pending writes, replaced originals, unlisted files and changed previews block delivery. No assistant API is required.
+
 [Home](../README.md) · [Session format](FORMAT.md) · [Verification](VERIFICATION.md)
 
 ## Boundaries
@@ -36,6 +44,10 @@ Summary generation, grouping and image selection happen after capture. Optional 
 5. The UI creates markers. Drawing and text tools retain their opening timestamp. `DrawWindow` covers the source in physical coordinates, requests exclusion from capture and stores normalized geometry. `StrokeView` shares geometry between preview and PNG.
 6. A stop request or the native finalizing state releases the shortcuts and raw input handler. An eight-second window without updates, or with fewer than one quarter of the target number of callbacks, raises a warning. A static surface can also produce few callbacks. Stop starts a checkpoint of marker times and the event queue before requesting native MP4 finalization. A delayed save can be minimized. MediaClip checks duration and dimensions before enabling normal editing. Truncated or unreadable recordings offer text recovery without moving saved marker times. The editor saves after 350 ms of inactivity and again on close.
 
+New recordings use fragmented MP4. The recorder samples on-disk length and available space every three seconds off the UI thread, separate from the frame callback. The application distinguishes releasing input hooks from releasing the native source. A completed index and actual frame reads gate review of a new capture.
+
+For interrupted files, `FragmentRecovery` reads length-delimited metadata, keeps complete fragment/data pairs and copies the prefix into a staging directory. It recalculates the movie duration from the video track. Missing tracks, inconsistent sizes, discontinuous decode times and unsupported layouts can prevent recovery. The copy enters the library only after Windows can open both ends. Seek samples cannot guarantee every frame or live audio quality.
+
 ## Clocks and performance
 
 The first recorder callback establishes zero for the private log. Stopwatch measures callback, input and marker times. UTC links external diagnostics to the recording. Observed times can differ from encoder presentation timestamps. Events from distinct producers can arrive out of order.
@@ -59,7 +71,21 @@ Skipping events avoids the channel and file entirely. Click and sampled profiles
 
 The ZIP closes before the temporary directory is renamed. On failure or cancellation, cleanup targets only the temporary export. A forced process exit can leave incomplete data. Never overwrite the original or an earlier successful export.
 
+## Windows playback duration
+
+On the validation machine, Windows Media Foundation treated the final random access point as the movie duration on native fragmented recordings. A 600.500 s movie appeared to end at 600.000 s, hiding the lead-in that the marker clock must compensate for. A 5.500 s restart appeared to end at 4.000 s.
+
+For a newly completed recording with a finalized movie duration, the capture writer marks the optional trailing random access table as MP4 padding after the native encoder releases the file. The four-byte type changes from `mfra` to `free`. The table bytes and completion footer stay in place, sample data stays intact and Windows uses the movie header. The reader accepts both types with a matching footer. Existing recordings, imports and recovery sources are never finalized by the reader. Speech processing starts later and never writes to the original.
+
+## Post-stop speech
+
+Only the explicit setup confirmation downloads the [whisper.cpp CPU runtime](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.2) and the [multilingual base model](https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin). They are optional and distributed separately. `SpeechKit` pins both hashes and rechecks them before local execution. The session path is never a download argument. Setup stores the ZIP and weights under the user's local ClueTape application data.
+
+The recorder owns video finalization. After read-back, `LocalSpeech` decodes the recorded mix into a temporary 16 kHz mono WAV. It runs the CPU CLI on the temporary file, consumes local SRT and token JSON, and removes the working directory. Interruption of the entire process may leave temporary files. `SpeechTiming` combines token fragments and preserves unknown times. `LiveReview` associates phrases with stable marker IDs or creates timed notes for unmarked comments. Processing never rewrites the input movie.
+
 ## Assistant workflow
+
+Smart packaging uses the filtered cards to generate the reading instructions, timeline and selected captions. Content limits include those files. When identical images share a path, both the card and the timeline point to it. Native fragmented video uses a bounded metadata pass for visual evidence. Text-only packages skip frame indexing and rendering.
 
 `AgentPack.Prepare` uses the same nearest-marker assignment as the short report. It filters scope, masks selected text before truncation, groups diagnostics and constructs bounded index pages plus a standalone chat draft. It checks the current selection before publishing. The normal text path requires no media access. `ClickMap` is opt-in and streams just the relevant left clicks. `Revision` persists only local identifiers and hashes when the user explicitly saves a baseline.
 

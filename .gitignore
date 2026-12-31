@@ -30,6 +30,12 @@ ormaloop-web*.json
 .ormaloop.lock
 .ormaloop-base.json
 .cluetape-base.json
+CT-*/
+case-session.json
+reviews.json
+*.partial.wav
+*.partial.png
+*.partial.mp4
 .env
 .env.*
 *.pfx

@@ -1,6 +1,14 @@
 # ClueTape Desktop maintainer handoff
 
+## RC7 case review candidate
+
+Read [case review](docs/CASES.md), [case storage](docs/FORMAT.md) and [the candidate results](docs/VERIFICATION.md). Keep the established timeline download available while qualifying the new manual and history workflows. Current screen, keyboard, voice and long-duration behavior need live checks with consent. Use a separate installation and leave all legacy sessions untouched. Keep the release marked as a candidate while verification is incomplete.
+
 [Quick start](README.md) · [Test plan](docs/TESTING.md) · [Verification record](docs/VERIFICATION.md) · [Release process](docs/RELEASE.md) · [Open work](https://github.com/marick-py/ClueTape-Desktop/issues/6)
+
+## RC6 validation branch
+
+Keep the published RC5 baseline until live validation is complete. RC6 prepares Smart Review Packages and supports offline speech after Stop. Test setup, cancellation and reattachment with synthetic files before requesting device access. Keep the private video and local speech files outside every assistant handoff. Verify actual media timing, filtered contents and folder/ZIP parity. Review [the current results](docs/VERIFICATION.md) before repeating a long test.
 
 ## Product
 
@@ -14,6 +22,10 @@ English is the primary language for the app, generated reports, accessibility la
 2. Keep the downloaded Windows ZIP as a baseline. Its `portable` folder contains a ready-to-run build. A source checkout requires compilation. Always test the new copy under `artifacts/win-x64` after edits.
 3. Check native startup, the chat draft and all three sample exports before recording anything. Verify ScreenRecorderLib x64, Visual C++ and Windows media dependencies. Review exit code, check.txt and the actual files.
 4. Reproduce one failure at a time using a fictional test window. Record environment, exact steps, expected behavior, result and relevant measurements. Add a regression test before closing a defect. Keep personal sessions, account details and raw logs outside the repository.
+
+## Current validation branch
+
+`v1/review-and-recovery` starts at RC5. Version 1.0.0-rc.6 identifies the test build. The ten [approved changes](https://github.com/marick-py/ClueTape-Desktop/issues/9) are subject to validation before stable release. Do not copy candidate results from a previous encoder configuration. Test the final package with the current recording format.
 
 ## Baseline and next checks
 

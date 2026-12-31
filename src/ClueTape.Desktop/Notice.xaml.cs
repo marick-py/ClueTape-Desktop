@@ -1,5 +1,35 @@
 namespace ClueTape.Desktop;
 
+internal sealed class Preparation : IDisposable
+{
+    private readonly Notice window;
+    private bool done;
+    internal TextBlock Detail => window.Detail;
+    internal Preparation(Window owner, CancellationTokenSource stop, string message)
+    {
+        window = new Notice("Local processing",message) { Owner=owner };
+        window.Dismiss.IsCancel = false;
+        window.Dismiss.Content = "Cancel";
+        window.Dismiss.Click += (_,_) => window.Close();
+        window.Closing += (_, e) =>
+        {
+            if (done) return;
+            e.Cancel = true;
+            window.Dismiss.IsEnabled = false;
+            window.Detail.Text = "Canceling…";
+            stop.Cancel();
+        };
+        owner.IsEnabled = false;
+        window.Show();
+    }
+    public void Dispose()
+    {
+        done = true;
+        window.Owner.IsEnabled = true;
+        window.Close();
+    }
+}
+
 internal partial class Notice : Window
 {
     internal Notice(string heading, string detail, string? action = null)

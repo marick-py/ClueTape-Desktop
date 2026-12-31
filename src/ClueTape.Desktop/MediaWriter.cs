@@ -26,6 +26,58 @@ internal sealed class MediaWriter(string path) : IMediaWriter, IFrameWriter
             throw new InvalidDataException("No readable video in this file.");
         return video.EmbeddedAudioTracks.Count != 0;
     }
+    // Metadata alone can report the original duration even for a truncated file.
+    internal static async Task ReadBack(string file, Session info)
+    {
+        var reader = new MediaWriter(file);
+        long margin = Math.Min(200, info.DurationMs/4);
+        foreach (long time in new[] { margin, info.DurationMs-1-margin })
+        {
+            var frame = await reader.Frame(time,160,default);
+            if (frame.PixelWidth < 1 || frame.PixelHeight < 1)
+                throw new InvalidDataException("This video did not pass the playback check.");
+        }
+    }
+
+    // The caller holds the session lock. A recovered prefix gets a separate library
+    // entry. Never change the original manifest or move later markers into the prefix.
+    internal static async Task<string> RecoverCopy(string source,string library,CancellationToken cancel)
+    {
+        var original=Disk.Load(source);
+        var media=new FileInfo(Path.Combine(source,Disk.Video));
+        if (!original.CanRecoverVideo || !media.Exists || media.LinkTarget != null)
+            throw new InvalidOperationException("Video recovery unavailable for this session.");
+        var stage=Path.Combine(library,".recover-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(stage);
+        var path=Path.Combine(stage,Disk.Video);
+        try
+        {
+            long length=await Task.Run(()=>FragmentRecovery.CopyAsync(media.FullName,path,cancel),cancel);
+            var recovered=original.PartialCopy(length);
+            var hasAudio=await Inspect(path,recovered);
+            if (Math.Abs(recovered.DurationMs-length)>100 || ((original.Microphone || original.SystemAudio) && !hasAudio))
+                throw new InvalidDataException("Recovered duration or audio could not be verified.");
+            recovered.Markers.RemoveAll(m=>m.AtMs>=recovered.DurationMs);
+            await ReadBack(path,recovered);
+            cancel.ThrowIfCancellationRequested();
+            Disk.Save(stage,recovered);
+            var dest=Path.Combine(library,$"RK-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..8]}");
+            Directory.Move(stage,dest);
+            return dest;
+        }
+        catch
+        {
+            try
+            {
+                File.Delete(path);
+                File.Delete(Path.Combine(stage,Disk.Manifest));
+                Directory.Delete(stage);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+    }
+
     internal static async Task<int> DarkFrames(string path, CancellationToken token)
     {
         var clip = await MediaClip.CreateFromFileAsync(await StorageFile.GetFileFromPathAsync(path));
@@ -126,7 +178,27 @@ internal sealed class MediaWriter(string path) : IMediaWriter, IFrameWriter
         int maxSide = 1024, Bounds? crop = null) =>
         Save(await Picture(segment, maxSide, crop, token), image);
 
-    public async Task WriteAsync(Segment segment, string movie, string image, bool audio, CancellationToken token)
+    internal static async Task CleanImport(CaseAsset item,string source,string target,CancellationToken token)
+    {
+        if(item.Kind==EvidenceKind.Voice)
+        {
+            await LocalSpeech.Decode(source,target,token);
+            var clean=await BackgroundAudioTrack.CreateFromFileAsync(await StorageFile.GetFileFromPathAsync(target));
+            if(Math.Abs(clean.OriginalDuration.TotalMilliseconds-item.Duration)>150)
+                throw new InvalidDataException("Imported audio timing could not be verified.");
+            return;
+        }
+        var cut=new Segment($"@{item.Number}",new Marker(),0,item.Duration,0);
+        await new MediaWriter(source).RenderClip(cut,target,null,item.HasAudio,token);
+        var info=new Session();
+        if(await Inspect(target,info)!=item.HasAudio || Math.Abs(info.DurationMs-item.Duration)>150)
+            throw new InvalidDataException("Check the imported clip and audio before sharing.");
+        await ReadBack(target,info);
+    }
+
+    public Task WriteAsync(Segment segment, string movie, string image, bool audio, CancellationToken token)
+        => RenderClip(segment,movie,image,audio,token);
+    private async Task RenderClip(Segment segment,string movie,string? image,bool audio,CancellationToken token)
     {
         var input = await StorageFile.GetFileFromPathAsync(path);
         var clip = await MediaClip.CreateFromFileAsync(input);
@@ -141,6 +213,7 @@ internal sealed class MediaWriter(string path) : IMediaWriter, IFrameWriter
         token.ThrowIfCancellationRequested();
         var sample = TimeSpan.FromMilliseconds(Math.Clamp(segment.Position, 0, Math.Max(0, segment.Length - 1)));
         int w = (int)source.Width, h = (int)source.Height;
+        if (image!=null)
         using (var picture = await composition.GetThumbnailAsync(sample, w, h, VideoFramePrecision.NearestFrame))
         using (var stream = picture.AsStreamForRead())
         {

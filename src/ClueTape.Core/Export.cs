@@ -18,7 +18,8 @@ public record Evidence(string Id, Category Kind, string Note, long SourceMs, lon
 public record IndexFile(int Schema, string Context, string Source, int TargetFps, int Width, int Height,
     long EventsLost, bool AudioRequested, bool IncludesFullVideo, List<Evidence> Items, long DiagnosticsLost = 0, Guid? SessionId = null, IReadOnlyList<TraceInfo>? Sources = null,
     LogDetail? Detail = null, bool MouseUnavailable = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FewUpdates = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FewUpdates = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Recovered = false);
 
 public static class Exporter
 {
@@ -26,7 +27,7 @@ public static class Exporter
     {
         if (session.NotesOnly) throw new InvalidOperationException("Media index unavailable in notes-only mode.");
         var index = new IndexFile(1, options.Context, session.Source, session.TargetFps, session.VideoWidth,
-            session.VideoHeight, session.EventsLost, options.WithSound, options.CopyFullVideo, [], options.DiagnosticsLost, session.Id, options.Sources, session.Recording, session.MouseUnavailable, session.FewUpdates);
+            session.VideoHeight, session.EventsLost, options.WithSound, options.CopyFullVideo, [], options.DiagnosticsLost, session.Id, options.Sources, session.Recording, session.MouseUnavailable, session.FewUpdates, session.Recovered);
         foreach (var clip in clips)
         {
             var m = clip.Marker;
@@ -123,13 +124,15 @@ public static class Exporter
                     await using var dst = File.Create(Path.Combine(stage, "full.mp4"));
                     await src.CopyToAsync(dst, token);
                 }
-                var files = Directory.GetFiles(stage);
+                var files = Directory.GetFiles(stage, "*",new EnumerationOptions {
+                    RecurseSubdirectories=true, AttributesToSkip=FileAttributes.ReparsePoint, IgnoreInaccessible=false
+                });
                 using var archive = ZipFile.Open(Path.Combine(stage, "review.zip"), ZipArchiveMode.Create);
                 foreach (var f in files.Order())
                 {
                     token.ThrowIfCancellationRequested();
                     var level = Path.GetExtension(f) is ".mp4" or ".png" ? CompressionLevel.NoCompression : CompressionLevel.Fastest;
-                    var entry = archive.CreateEntry(Path.GetFileName(f), level);
+                    var entry = archive.CreateEntry(Path.GetRelativePath(stage,f).Replace(Path.DirectorySeparatorChar, '/'), level);
                     await using var input = File.OpenRead(f);
                     await using var output = entry.Open();
                     await input.CopyToAsync(output, token);
@@ -225,6 +228,7 @@ public static class Exporter
         }
         Line($"Total markers · {index.Items.Count}. Event times are relative to the clip. Coordinates are normalized from the top left.");
         if (index.Detail is { } level) Line("Capture detail · " + TimeText.Detail(level));
+        if (index.Recovered) Line("Recovered part only. Check approximate times.");
         if (index.FewUpdates) Line(Session.UpdateWarning);
         if (index.MouseUnavailable) Line("Mouse capture unavailable for this recording.");
         if (index.Detail is null or LogDetail.Frames or LogDetail.Full)

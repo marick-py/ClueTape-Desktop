@@ -85,11 +85,23 @@ public partial class Hud : Window
         Quiet.Visibility = stalled || sparse ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    internal void Progress(long frames, long? bytes, int saved, long? free, int threshold, long minutes, bool saving)
+    {
+        string written = bytes is long size ? $"{size / 1e6:0.##} MB on disk" : "File size unknown";
+        ProgressLine.Text = $"{frames:N0} updates  ·  {written}  ·  {saved} markers saved";
+        if (!saving && free != null) ProgressLine.Text += $"  ·  ~{minutes:N0} min to reserve";
+        ProgressLine.Visibility = Visibility.Visible;
+        bool low = !saving && free <= threshold * 1_000_000L;
+        SpaceWarning.Text = low ? $"Low space · {free / 1e6:0} MB left. Stop soon to keep room for saving." : "";
+        SpaceWarning.Visibility = low ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     internal void Saving()
     {
         Phase.Text = "SAVING";
         Modifiers.Visibility = Quiet.Visibility = AudioLevels.Visibility = Controls.Visibility = Visibility.Collapsed;
-        Feedback.Text = "Finalizing the video…";
+        Feedback.Text = "Shortcuts released · finishing video…";
+        SpaceWarning.Visibility = Visibility.Collapsed;
         Show();
     }
     internal void SlowSave(string dir, bool allowExit)

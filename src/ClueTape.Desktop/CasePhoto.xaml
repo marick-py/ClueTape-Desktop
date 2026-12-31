@@ -1,0 +1,44 @@
+<Window x:Class="ClueTape.Desktop.CasePhoto" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource Shell}" Title="ClueTape · Edit photo" Width="1000" Height="720"
+        MinWidth="440" MinHeight="350" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rule}"
+                BorderThickness="0,0,0,1" Padding="18,12,18,8">
+            <StackPanel>
+                <TextBlock Name="Heading" Text="Edit photo" FontSize="21" FontWeight="SemiBold"/>
+                <WrapPanel Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,8,5">
+                        <RadioButton Name="SelectCrop" Style="{StaticResource Tab}" GroupName="Tool" Content="Crop"
+                                     Tag="&#xE7A8;" Padding="0" Click="SelectTool"/>
+                        <RadioButton Name="Arrow" Style="{StaticResource Tab}" GroupName="Tool" Content="Arrow"
+                                     Tag="&#xE72A;" Click="SelectTool"/>
+                        <RadioButton Name="Box" Style="{StaticResource Tab}" GroupName="Tool" Content="Box"
+                                     Tag="&#xE739;" Click="SelectTool"/>
+                        <RadioButton Name="PenTool" Style="{StaticResource Tab}" GroupName="Tool" Content="Pen"
+                                     Tag="&#xED63;" Click="SelectTool"/>
+                        <RadioButton Name="Mask" Style="{StaticResource Tab}" GroupName="Tool" Content="Redact"
+                                     Tag="&#xE72E;" Click="SelectTool"
+                                     ToolTip="Draw an opaque mask for the exported photo. The private original keeps its pixels."/>
+                    </StackPanel>
+                    <Button Name="Context" Content="Show full source" Click="ToggleContext" Padding="10,5" Margin="0,0,6,5"/>
+                    <Button Name="UndoButton" Content="Undo" Click="UndoClick" Padding="10,5" Margin="0,0,6,5" ToolTip="Undo (Ctrl+Z)"/>
+                    <Button Name="ResetButton" Content="Reset edits" Click="ResetClick" Padding="10,5" Margin="0,0,0,5"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rule}"
+                BorderThickness="0,1,0,0" Padding="18,10">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="12,0,0,0">
+                    <Button Content="Cancel" IsCancel="True" Margin="0,0,8,0"/>
+                    <Button Name="Accept" Content="Use full source" Style="{StaticResource Action}" IsDefault="True" Click="AcceptClick"/>
+                </StackPanel>
+                <TextBlock Name="Details" Style="{StaticResource Hint}" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </Border>
+        <Border Name="Surface" Margin="16" Background="#090A10" ClipToBounds="True"/>
+    </DockPanel>
+</Window>

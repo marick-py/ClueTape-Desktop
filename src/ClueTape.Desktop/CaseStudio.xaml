@@ -1,0 +1,99 @@
+<Window x:Class="ClueTape.Desktop.CaseStudio" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ClueTape  ·  Manual" Style="{StaticResource Shell}" Width="458" Height="754" MinWidth="420" ShowActivated="False" Topmost="True" ResizeMode="CanResize" WindowStartupLocation="Manual">
+ <Window.Resources>
+  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Padding" Value="10,7"/><Setter Property="Margin" Value="2"/><Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style x:Key="Small" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Foreground" Value="#C8BEFE"/><Setter Property="Padding" Value="5,4"/>
+  </Style>
+ </Window.Resources>
+ <Border Background="{StaticResource Ground}" Padding="13,9,13,12">
+ <DockPanel>
+  <StackPanel DockPanel.Dock="Top">
+   <DockPanel Background="Transparent" MouseLeftButtonDown="DragBar">
+    <Button DockPanel.Dock="Right" Content="End" Click="End" ToolTip="Save the session and release its shortcuts"/>
+    <Button DockPanel.Dock="Right" x:Name="Fold" Content="Expand" Click="Collapse"/>
+    <Button DockPanel.Dock="Right" x:Name="Arm" Content="History…" Click="ArmClick" ToolTip="Optional Replay or Continuous recording"/>
+    <Image DockPanel.Dock="Left" Source="FilmDetective.png" Width="26" Height="26" Margin="4,0,9,0"/>
+    <TextBlock x:Name="Badge" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource Lime}" TextTrimming="CharacterEllipsis" Text="Manual · Ready"/>
+   </DockPanel>
+   <UniformGrid Rows="1" Margin="0,6,0,0">
+    <Button x:Name="Photo" Content="Photo" Click="Snap" Style="{StaticResource Action}" Padding="6,7" Margin="2"/>
+    <Button x:Name="Video" Content="Video" Click="Film"/>
+    <Button x:Name="Voice" Content="Voice" Click="Speak"/>
+    <Button Content="＋ Case" Click="Add"/>
+   </UniformGrid>
+   <StackPanel x:Name="Tools" Visibility="Collapsed">
+    <UniformGrid Rows="1">
+     <Button Content="Arrow" Tag="Arrow" Click="Draw"/>
+     <Button Content="Box" Tag="Box" Click="Draw"/>
+     <Button Content="Pen" Tag="Pen" Click="Draw"/>
+    </UniformGrid>
+    <WrapPanel Margin="2,4">
+     <CheckBox x:Name="Halo" Content="Cursor" Click="Effects" Margin="0,0,9,0"/>
+     <CheckBox x:Name="Clicks" Content="Clicks" Click="Effects" Margin="0,0,9,0"/>
+     <CheckBox x:Name="Spotlight" Content="Spotlight" Click="Effects" Margin="0,0,9,0"/>
+     <CheckBox x:Name="Laser" Content="Laser" Click="Effects"/>
+    </WrapPanel>
+   </StackPanel>
+   <TextBlock x:Name="Status" Style="{StaticResource Hint}" Text="Ready" Margin="4,5,4,4" AutomationProperties.LiveSetting="Polite" MaxHeight="55" TextTrimming="CharacterEllipsis"/>
+  </StackPanel>
+  <DockPanel x:Name="Body">
+   <StackPanel DockPanel.Dock="Bottom">
+    <Border BorderBrush="#49495F" Background="#191B29" Padding="9" CornerRadius="10" BorderThickness="1" Margin="0,6,0,8" x:Name="Composer">
+     <StackPanel>
+      <TextBox x:Name="Draft" AcceptsReturn="True" MinHeight="52" MaxHeight="94" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" TextChanged="Typing" PreviewKeyDown="DraftKey" SelectionChanged="CursorChanged" AutomationProperties.Name="Case comment. Type at to mention an attachment." ToolTip="Type @ to reference evidence. Ctrl+Enter saves the comment."/>
+      <DockPanel Margin="0,6,0,0">
+       <Button DockPanel.Dock="Right" Content="Add note" x:Name="Post" Style="{StaticResource Action}" Padding="10,6" Click="Submit"/>
+       <Button DockPanel.Dock="Right" x:Name="CancelEdit" Style="{StaticResource Small}" Content="Cancel edit" Click="CancelEditing"/>
+       <Button DockPanel.Dock="Left" x:Name="Suggest" Style="{StaticResource Small}" Content="@ Mention" Click="Mention"/>
+       <TextBlock Text="Ctrl+Enter" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource Soft}"/>
+      </DockPanel>
+     </StackPanel>
+    </Border>
+    <DockPanel>
+     <Button DockPanel.Dock="Right" Content="Review &amp; share" Click="Share"/>
+     <Button DockPanel.Dock="Left" x:Name="Finish" Content="Finish case" Click="Complete"/>
+     <Button Content="Attach…" Click="Attach" ToolTip="Import a PNG, JPEG, MP4 or WAV file"/>
+    </DockPanel>
+   </StackPanel>
+   <DockPanel DockPanel.Dock="Top" Margin="0,6">
+    <Button DockPanel.Dock="Right" Content="Undo" x:Name="Undo" Click="RestoreNote" Visibility="Collapsed"/>
+    <Button DockPanel.Dock="Right" Content="Folder" Click="ShowLocal" ToolTip="Open the private session folder. Never send this folder."/>
+    <ComboBox x:Name="Cases" SelectionChanged="Switch" AutomationProperties.Name="Current case. Choose any case to reopen."/>
+   </DockPanel>
+   <Grid>
+    <ScrollViewer x:Name="History" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel Margin="2,2,6,5" x:Name="Details">
+      <DockPanel>
+       <ComboBox DockPanel.Dock="Right" Width="128" x:Name="Kind" Margin="6,0,0,0" SelectionChanged="Metadata" AutomationProperties.Name="Type of feedback"/>
+       <TextBox x:Name="Headline" TextChanged="Metadata" MaxLength="200" AutomationProperties.Name="Optional case title" ToolTip="Optional case title"/>
+      </DockPanel>
+      <DockPanel Margin="0,6,0,2">
+       <ComboBox DockPanel.Dock="Right" Width="164" x:Name="OutcomeBox" SelectionChanged="Metadata" AutomationProperties.Name="Verification result"/>
+       <TextBlock Text="Fix verification" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DockPanel Margin="2,8,0,2">
+       <Button DockPanel.Dock="Right" Content="Trace…" Click="Trace" Style="{StaticResource Small}" ToolTip="Attach selected errors near the latest capture in this case"/>
+       <TextBlock x:Name="EvidenceTitle" Text="EVIDENCE" Foreground="{StaticResource Soft}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center"/>
+      </DockPanel>
+      <WrapPanel x:Name="Assets"/>
+      <TextBlock x:Name="Empty" Style="{StaticResource Hint}" Text="Take a photo, add a clip or just write a note. Nothing is shared automatically."/>
+      <TextBlock Text="COMMENTS" Foreground="{StaticResource Soft}" FontWeight="SemiBold" FontSize="11" Margin="2,14,0,4"/>
+      <StackPanel x:Name="Notes"/>
+     </StackPanel>
+    </ScrollViewer>
+    <Border x:Name="Choices" VerticalAlignment="Bottom" Background="#25263C" CornerRadius="10" BorderBrush="#8E7CE9" BorderThickness="1" Padding="10" Visibility="Collapsed">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Bottom" Text="↑ ↓   Choose     Tab   Insert     Esc   Close" Foreground="#C3B4FF" FontSize="12" Margin="4,8,0,0"/>
+      <Image x:Name="LargePreview" Width="150" MaxHeight="120" DockPanel.Dock="Right" Stretch="Uniform" Margin="8,0,0,0"/>
+      <ListBox x:Name="Suggestions" MaxHeight="128" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Ink}" AutomationProperties.Name="Matching attachments" SelectionChanged="SelectMention" PreviewMouseLeftButtonUp="InsertMention" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+     </DockPanel>
+    </Border>
+   </Grid>
+  </DockPanel>
+ </DockPanel>
+ </Border>
+</Window>

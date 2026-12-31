@@ -2,6 +2,25 @@
 
 Versions ending in `-rc.N` are release candidates. [Windows downloads](https://github.com/marick-py/ClueTape-Desktop/releases) · [Release process](docs/RELEASE.md)
 
+## 1.0.0-rc.7 · Case review candidate
+
+- Add manual sessions, a floating case card, numbered attachments, inline mentions and editable comments.
+- Keep original photos private and export flattened crops, masks and drawings. Record a clip or independent voice note on demand.
+- Add experimental silent Replay and Continuous history, opt-in local speech and selected trace summaries.
+- Preview a verified case package and copy a request for a local agent or chat. Keep existing timeline sessions and startup defaults.
+- Physical device qualification is pending. See [the case review guide](docs/CASES.md).
+
+## In progress · 1.0 validation
+
+- Prepare an optional local handoff on Stop. Use guided CPU speech setup, timed voice notes, targeted images and restore local speech without rerunning recognition.
+- Start assistant reviews with the Smart Review Package. Read a bounded index, follow relative card links and inspect selected speech, presentation timestamps, clicks and diagnostics on one timeline.
+- Enable scroll commands on menu opening, decode image previews from the ZIP and point local review requests at the exported folder.
+- Use the finalized movie duration for new fragmented captures so Windows can seek through the last fragment and compensate for the initial lead-in.
+- Estimate remaining time, choose a low-space warning and track updates, disk writes and saved notes independently.
+- Verify a new video on read-back. Offer a separate recovery copy for incomplete fragmented recordings.
+- Resume review locally with sharing off. Use Ctrl+L to loop around a marker.
+- Compare the first box at two labeled times, see incremental evidence sizes and inspect the actual ZIP before sharing.
+
 ## [1.0.0-rc.5](https://github.com/marick-py/ClueTape-Desktop/releases/tag/v1.0.0-rc.5) · ClueTape and focused handoffs
 
 - OrmaLoop is now ClueTape. Launch `portable/ClueTape.exe` or use `Add to Start.cmd`. Existing recordings stay in place.

@@ -1,5 +1,13 @@
 # Session and export format
 
+## Case sessions in RC7
+
+The case library is separate from the timeline archive. A generated `CT-<id>` directory contains a `case-session.json` manifest with schema `cluetape-case/1`. A text-only review has no required MP4. CaseStore checks the schema, obtains an exclusive lease, saves pending evidence before finalization, and replaces the manifest through a flushed same-directory temporary file. Interrupted evidence stays private. Keep the whole directory together when moving a closed library.
+
+Each case has a stable GUID and a human-readable C-number. Evidence numbers are local, monotonically allocated and independent of list order. A comment belongs to the case and resolves its numbered mentions to immutable attachment IDs. A draft can be incomplete. Voice links are explicit. Source files have generated names, lengths in milliseconds where applicable and a digest checked before use in a handoff. Source dimensions and normalized strokes refer to the full still or recorded video region. Crops use original pixel coordinates. Reopening starts a new monotonic segment. Imported media uses its import time. Capture intervals conservatively include uncertain startup and shutdown boundaries for exclusion.
+
+The `cluetape-case-export/1` timeline contains only the selected case projection. Times are session-relative. Clip offset is relative to the history source. Stroke and speech timings are relative to the attached media. Edited speech phrases lose their word timing. Private intervals suppress intersecting items and all diagnostic summaries. Omission of an attachment suppresses linked comments. Text-only and budgeted exports may describe an included item without a file. Identical rendered images share a path. The recipient needs only the new Review folder or its matching ZIP. See [case review](CASES.md).
+
 JSON uses UTF-8, camelCase field names and integer milliseconds. See Model.cs, Timeline.cs, Export.cs and WebTrace.cs for the canonical types. The RC5 clip index uses schema 1. Session schema depends on private intervals.
 
 ## Private intervals
@@ -40,6 +48,12 @@ The local editor uses the same `.ormaloop.lock` lease as RC4. It reads a previou
 - Trace attachments include optional `sources` with per-source code, filtering, dropped counts, supported channels, offset and uncertainty. `relativeToFirst` denotes a manual anchor for imported video. `hasSummary` describes terminal counts. A missing final summary may indicate a legacy file, a live trace or an interrupted write. Raw paths, hostnames and absolute trace origins are excluded.
 - Sources use a letter and selection number. `W` indicates a web module, `T` a terminal and `H` a browser HTTP archive. A HAR source has `level: "HAR"` and unknown coverage. Zero counters mean no declared counts for that file. Each `http` entry keeps only the aligned start, duration rounded to the nearest millisecond (0–3,600,000) and HTTP status (100–599 or unknown). The start needs an explicit time zone. The source archive is never bundled.
 
+### Local review and interrupted captures
+
+`.cluetape-review.json` holds the session ID, playhead, selected marker ID, unshared context draft and local event filters. Treat the entire folder as private. This file is excluded from all handoffs. The startup setting `reserveMb` defaults to 1000.
+
+New recordings set `fragmented` in the session. A pending session remains unverified until the video index, duration and two frame samples pass. A separate recovered copy sets `recovered`, uses a new session ID and keeps only markers strictly inside the playable prefix. It has no input log. Recipients should check timing. The original, including later notes, stays intact.
+
 ## Timing compatibility
 
 Schema 1 accepts optional `eventOffsetMs` between zero and `durationMs`. Older 0.1.0 sessions default to zero without rewriting the video or log. Saves omit a zero offset. On new sessions, `startUtc` and `markers[].atMs` already include the adjustment. Add `eventOffsetMs` to `ms` **only when reading the private events.jsonl directly**. Exported logs, clips and indexes are already aligned. Older writers could discard the optional field.
@@ -62,9 +76,17 @@ Text-only ZIPs contain `REVIEW.md`. Visual summaries add an annotated PNG per in
 
 For overlapping windows, events are assigned to the nearest included marker. Subtitle matching uses the cue midpoint and breaks ties in favor of the first marker. The nearest cues are selected first and displayed chronologically. Diagnostic groups are ordered by severity and maximum duration, using the timestamp of the longest event. Omissions are shown in the text.
 
+## Smart Review Package
+
+RC6 uses the same relative paths in the folder and ZIP. `START-HERE.md` links the workflow to `REVIEW.md` and its numbered continuation pages. Cards live under `observations/`. Optional files use `screenshots/`, `clips/` and `diagnostics/TRACES.md`. A duplicate image refers to an earlier file. A clip has its own source start and marker offset. The full recording stays local.
+
+`timeline.json` version 1 records the time basis and chronological items. Each item contains its display ID, original marker time in milliseconds and relative card path. Optional fields link the source interval, selected SRT cue numbers, up to three recent click times, representative diagnostic times, images and clips. Image times identify the nearest source presentation timestamp (PTS) used for the Windows thumbnail request when supported. Otherwise they identify the requested time only. Decoding can round to a nearby frame. The timeline never infers time from the nominal capture rate.
+
+`transcript.srt` holds only excerpts selected by the same budget as the cards. With a single ID and explicit word detail, `transcript.words.json` records estimates for available words. A missing boundary means unknown. Local `speech-*.local.srt` and `.cluetape-speech.json` stay beside the original. The latter binds local speech to the session and marker IDs. Excluded markers cannot give automatic captions to an overlapping neighbor. Text masks suppress word details. Protected sessions omit speech, media, click and trace data.
+
 ## Assistant handoff
 
-The [assistant workflow](CODEX-CLAUDE.md) creates a separate export. `REVIEW.md` is an index, with `INDEX-02.md` and later pages as needed. Index pages and the independent chat draft are bounded in UTF-8 bytes. The draft is for copying only. Each selected ID gets a file such as `R002.md` pointing to its own evidence. A narrow selection retains its ID and assigned observations. `CONTEXT.md` and `TRACES.md` are optional. No raw event log, structured clip index or full video is included.
+The [assistant workflow](CODEX-CLAUDE.md) creates a separate export. `REVIEW.md` is an index, with `INDEX-02.md` and later pages as needed. Index pages and the independent chat draft are bounded in UTF-8 bytes. The draft is for copying only. In the flat format each selected ID gets a file such as `R002.md` pointing to its own evidence. A narrow selection retains its ID and assigned observations. `CONTEXT.md` and `TRACES.md` are optional. No raw event log, technical clip index or full video is included in an assistant handoff.
 
 A PNG may share the filename of an earlier marker when its encoded bytes are identical. A cropped image covers only the inward-rounded first box. Its card preserves the marker time and coordinates in the original frame. Clip positions are relative to the beginning of each clip. Optional mouse summaries contain assigned counts and at most three left clicks per marker.
 

@@ -60,7 +60,7 @@ internal partial class LibraryWindow : Window
             int count = session.Markers.Count;
             string detail = $"{date}   ·   {TimeText.Format(session.DurationMs)[..^4]}   ·   {count} {(count == 1 ? "marker" : "markers")}";
             string state = session.PendingVideo || !File.Exists(Path.Combine(folder,Disk.Video)) ? "Check video" :
-                session.Protected ? "Private ranges" : "";
+                session.Protected ? "Private ranges" : session.Recovered ? "Recovered part" : "";
             return new(folder,label,source,detail,state,true);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
