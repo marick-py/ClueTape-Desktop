@@ -6,19 +6,28 @@
 
 ## Review as you work
 
-The goal for 1.0 is a single pass through the app. Speak naturally, point at the screen and flag issues as they happen. Editing afterward stays optional.
+The goal for 1.0 is to document a problem while using the app and leave a teammate enough evidence to reproduce it. Open **Start review**, capture what matters, and write the case as you go. The default manual mode starts with recording off.
 
-**Available in RC5** — Record a microphone, bookmark speech, draw arrows and boxes, type notes and classify issues during capture. You can add an external SRT and choose evidence manually.
+| Version | Status and scope |
+| --- | --- |
+| **RC5** | Published Windows x64 candidate. Record and mark a timeline, attach an SRT, and select evidence for a handoff. |
+| **RC6** | Earlier validation build for local post-stop speech, timeline alignment, recovery and Smart Review packages. |
+| **RC7** | [Case review candidate](https://github.com/marick-py/ClueTape-Desktop/blob/v1/case-review/docs/CASES.md) on `v1/case-review`. Preserves the timeline workflow. Physical capture and device checks are pending. |
 
-**Planned after Stop** — Process speech locally, align it with markers, drawings and clicks, and keep useful observations even when there is no marker. Suggest a concise report with relevant screenshots and fewer duplicates. Let the reviewer inspect exclusions and choose what leaves the PC. Keep transcription and model calls out of the recording path.
+### Case review in RC7
 
-A useful test is a 30-minute spoken review with several marked issues and one unmarked comment. Check recording quality, speech alignment, privacy and the size of the suggested handoff. The reviewer should be able to share the result without replaying the session or retyping comments.
+- **Manual capture.** Use the floating card to capture a still, a region clip or an independent voice note. Edit a photo with crop, arrow, pen, box and mask tools. Add a comment and cite numbered attachments with `@mentions`.
+- **Optional history.** Experimental Replay holds recent silent video in a buffer of up to 96 MiB. Continuous also keeps a full private silent MP4 on disk. Save a separate moment to a case on request.
+- **Optional context.** Transcribe a voice note locally on request. Use **Trace** to attach selected diagnostic summaries. Recording and transcription are separate operations.
+- **Review and share.** Choose cases and attachments, preview the exact handoff, copy a request for a teammate or assistant, and save a folder and ZIP. Originals stay local. The recipient can start with the index and open the relevant reports and evidence as needed.
 
 ## Release checks and improvements
 
-The current candidate is RC5. The [approved 1.0 scope](https://github.com/marick-py/ClueTape-Desktop/issues/9) tracks ten improvements separately from the release checks. Preserve explicit selection and local processing. A normal text handoff should require no image decoding or scan of the mouse log.
+Before a stable release, verify case recovery after an interrupted save, photo crops and masks in the exported pixels, source changes and the actual intervals in clips. Exercise microphone input, long recordings, mixed-DPI displays and device loss on physical hardware with consent. Check that the folder and ZIP contain the same approved evidence and that text-only review can be prepared without decoding video or scanning raw input logs.
 
-| Need | Available in RC5 | Next check |
+The [earlier 1.0 tracker](https://github.com/marick-py/ClueTape-Desktop/issues/9) records ongoing improvements to the timeline workflow.
+
+| Need | Available in the RC5 timeline | Next check |
 | --- | --- | --- |
 | I marked a problem late | Find the last click, labeled web click or error in 15 seconds and move the marker manually | Validate responsiveness on long logs |
 | I clicked repeatedly | Flag repeated clicks and compare four frames around a click on request | Check brief menus, animations and dark scenes. Never infer a cause from movement alone |
