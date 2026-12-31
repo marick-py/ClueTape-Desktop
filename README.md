@@ -18,7 +18,9 @@ Review a Windows app while you use it. Capture a screenshot, a short clip or an 
 
 </div>
 
-> **Release status** · RC5 is the published Windows build. RC6 was a timeline and local speech validation build. The [RC7 source](https://github.com/marick-py/ClueTape-Desktop/tree/v1/case-review) and [case review guide](https://github.com/marick-py/ClueTape-Desktop/blob/v1/case-review/docs/CASES.md) are available for testing. Physical capture and device checks are pending.
+> **[Try case review on Windows · RC7 pre-release](https://github.com/marick-py/ClueTape-Desktop/releases/tag/v1.0.0-rc.7)** · [Two-screenshot guide](https://github.com/marick-py/ClueTape-Desktop/blob/v1.0.0-rc.7/docs/CASES.md) · [Test results and limits](https://github.com/marick-py/ClueTape-Desktop/blob/v1.0.0-rc.7/docs/VERIFICATION.md)
+>
+> Use a separate folder for RC7. Live capture, device and long-session checks are pending. The RC5 download above keeps the earlier timeline workflow available.
 
 ## Quick start
 
