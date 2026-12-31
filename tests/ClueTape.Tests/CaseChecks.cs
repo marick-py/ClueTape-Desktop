@@ -34,6 +34,9 @@ internal static class CaseChecks
         check(a.Draft=="unsent" && a.Notes.Single().References.Length==0, "relocate case drafts and preserve email addresses");
         var one = s.Begin(a,EvidenceKind.Photo);
         var two = s.Begin(a,EvidenceKind.Photo);
+        // Match the synthetic timeline below regardless of startup and disk latency.
+        one.Item.Time=10;
+        two.Item.Time=11;
         var b = s.Data.NewCase();
         foreach (var p in new[] {two,one})
         {
@@ -115,7 +118,9 @@ internal static class CaseChecks
             check(withTrace.Files.Contains("diagnostics/C001.json") && withTrace.Index.Contains("HTTP 500") && withTrace.Index.Contains("47 ms")
                 && a.Signals.Events.Length==12 && a.Signals.Omitted==9,"case HTTP error survives warning noise and index limit");
         s.Data.Private.Add(new(400,450));
-        one.Item.CheckedUntil=999;
+        one.Item.CheckedUntil=400;
+        check(!s.Data.Protected(one.Item),"an envelope ending at a private boundary does not overlap");
+        one.Item.CheckedUntil=401;
         check(s.Data.Protected(one.Item),"capture envelope includes the uncertain start and stop edges");
         one.Item.CheckedUntil=0;
         File.WriteAllText(s.Original(one.Item),"changed file");

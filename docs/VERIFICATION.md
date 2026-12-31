@@ -2,7 +2,7 @@
 
 ## 1.0.0-rc.7 · Case review candidate
 
-Local Windows validation used synthetic files. The portable suite passed 220 checks. Offscreen WPF checks covered inline photo references, source-independent notes, crop and mask pixels, metadata removal, pen strokes, a real preview, its invalidation on a selection change, and two annotated case references in the generated folder and ZIP. Both isolated timeline scenarios passed. Four web groups and the 20,006-line terminal scenario passed. Six entries were omitted at the configured 20,000-event limit. Terminal output remained intact.
+Local Windows validation used synthetic files. The portable suite passed 221 checks, including a one-millisecond overlap at a private boundary. Offscreen WPF checks covered inline photo references, source-independent notes, crop and mask pixels, metadata removal, pen strokes, a real preview, its invalidation on a selection change, and two annotated case references in the generated folder and ZIP. Both isolated timeline scenarios passed. Four web groups and the 20,006-line terminal scenario passed. Six entries were omitted at the configured 20,000-event limit. Terminal output remained intact.
 
 A software encoder processed a 320 × 192 synthetic still at 15 fps. The still and video region decoded at 180 × 120. Two overlapping Replay saves were readable while recording. A four-second buffer later retained playable intervals from 3,000 to 5,467 ms and from 3,000 to 5,867 ms. Decoded durations were 2,466 and 2,866 ms. Encoded data arrived late enough that a save could be shorter than requested. The generated clip and a synthetic silent WAV passed the import rendering checks. These are fixture results, not a guarantee of live source timing.
 
