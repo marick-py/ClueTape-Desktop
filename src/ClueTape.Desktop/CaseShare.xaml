@@ -1,0 +1,106 @@
+<Window x:Class="ClueTape.Desktop.CaseShare" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource Shell}" Title="ClueTape · Share review" Width="1120" Height="790"
+        MinWidth="720" MinHeight="460" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rule}"
+                BorderThickness="0,0,0,1" Padding="22,16">
+            <StackPanel>
+                <TextBlock Text="Share review" FontSize="24" FontWeight="SemiBold"/>
+                <TextBlock Name="ReviewName" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rule}"
+                BorderThickness="0,1,0,0" Padding="22,10">
+            <StackPanel>
+                <WrapPanel>
+                    <Button Name="PrepareButton" Content="Build preview" Click="PrepareClick" Margin="0,0,8,7"/>
+                    <Button Name="SaveButton" Content="Save folder and ZIP" Click="PublishClick" Style="{StaticResource Action}" Margin="0,0,8,7"/>
+                    <Button Name="ChatButton" Content="Copy for chat" Click="CopyChatClick" Margin="0,0,8,7"/>
+                    <Button Name="LocalButton" Content="Copy local request" Click="CopyLocalClick" Margin="0,0,8,7"/>
+                    <Button Name="FolderButton" Content="Open saved folder" Click="OpenFolderClick" Margin="0,0,8,7"/>
+                    <Button Name="StopButton" Content="Cancel operation" Click="StopClick" Visibility="Collapsed" Margin="0,0,8,7"/>
+                    <Button Content="Close" IsCancel="True" Margin="0,0,0,7"/>
+                </WrapPanel>
+                <TextBlock Name="Status" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+        </Border>
+        <Grid Margin="20,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" MinWidth="250"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Name="Settings" Margin="15,4,15,16">
+                        <TextBlock Text="Cases and attachments" Style="{StaticResource Label}"/>
+                        <TextBlock Text="Select audio and video individually." Style="{StaticResource Hint}" Margin="0,0,0,5"/>
+                        <StackPanel Name="Scope"/>
+                        <TextBlock Text="Request" Style="{StaticResource Label}"/>
+                        <ComboBox Name="Intention" AutomationProperties.Name="Choose a request preset" SelectionChanged="ChooseIntent" Margin="0,0,0,6">
+                            <ComboBoxItem IsSelected="True">Custom request</ComboBoxItem>
+                            <ComboBoxItem>Investigate bugs</ComboBoxItem>
+                            <ComboBoxItem>Review the interface</ComboBoxItem>
+                            <ComboBoxItem>Write reproduction steps</ComboBoxItem>
+                            <ComboBoxItem>Verify fixes</ComboBoxItem>
+                        </ComboBox>
+                        <TextBox Name="Objective" AutomationProperties.Name="Review objective" MaxLength="512"
+                                 TextChanged="SettingsChanged"/>
+                        <TextBlock Text="Reply language" Style="{StaticResource Label}"/>
+                        <TextBox Name="ReplyLanguage" AutomationProperties.Name="Reply language" MaxLength="80"
+                                 TextChanged="SettingsChanged"/>
+                        <TextBlock Text="Additional instructions" Style="{StaticResource Label}"/>
+                        <TextBox Name="Instructions" AutomationProperties.Name="Additional instructions" AcceptsReturn="True"
+                                 TextWrapping="Wrap" Height="65" MaxLength="4000" VerticalScrollBarVisibility="Auto"
+                                 TextChanged="SettingsChanged"/>
+                        <TextBlock Text="Private ranges (session ms)" Style="{StaticResource Label}"/>
+                        <TextBlock Text="One range per line, such as 1000-2500. Overlapping items are excluded." Style="{StaticResource Hint}" Margin="0,0,0,5"/>
+                        <TextBox Name="PrivateRanges" AutomationProperties.Name="Private ranges in session milliseconds" AcceptsReturn="True"
+                                 Height="65" MaxLength="4000" VerticalScrollBarVisibility="Auto" TextChanged="SettingsChanged"/>
+                        <TextBlock Text="Package options" Style="{StaticResource Label}"/>
+                        <ComboBox Name="Profile" AutomationProperties.Name="Package profile" SelectionChanged="SettingsChanged"/>
+                        <CheckBox Name="TextOnly" Content="Text only" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
+                        <CheckBox Name="Speech" Content="Include selected transcripts" Checked="SettingsChanged" Unchecked="SettingsChanged"/>
+                        <CheckBox Name="Diagnostics" Content="Include attached trace summaries" Checked="SettingsChanged" Unchecked="SettingsChanged" ToolTip="Omitted if any time range is private"/>
+                        <TextBlock Text="Maximum photos" Style="{StaticResource Label}"/>
+                        <TextBox Name="Photos" Text="12" MaxLength="4" AutomationProperties.Name="Maximum photos"
+                                 TextChanged="SettingsChanged"/>
+                        <TextBlock Text="Maximum audio and video seconds" Style="{StaticResource Label}"/>
+                        <TextBox Name="MediaSeconds" Text="120" MaxLength="7" AutomationProperties.Name="Maximum audio and video seconds"
+                                 TextChanged="SettingsChanged"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="Package preview" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Name="Cost" Style="{StaticResource Hint}" Foreground="{StaticResource Lime}" Margin="0,6,0,4"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock Name="Delta" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
+                        <ComboBox Name="Entries" AutomationProperties.Name="Preview file or request" SelectionChanged="EntryChanged"/>
+                    </StackPanel>
+                    <Grid Margin="0,10,0,0">
+                        <TextBox Name="Detail" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                                 AutomationProperties.Name="Preview content" VerticalScrollBarVisibility="Auto"/>
+                        <ScrollViewer Name="ImageScroll" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                            <Image Name="ImagePreview" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top"
+                                   AutomationProperties.Name="Photo included in the package"/>
+                        </ScrollViewer>
+                        <DockPanel Name="MediaPreview" Visibility="Collapsed">
+                            <TextBlock Name="MediaInfo" DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,0,0,12"/>
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                                <Button Content="Play locally" Click="PlayClick" Margin="0,0,8,0"/>
+                                <Button Content="Stop playback" Click="StopPlaybackClick"/>
+                            </StackPanel>
+                            <MediaElement Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Uniform"
+                                          MediaFailed="PlaybackFailed"/>
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

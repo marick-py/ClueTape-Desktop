@@ -64,7 +64,7 @@ public partial class MainWindow : Window
             }
         };
         Viewport.SizeChanged += (_, e) => SourceHeading.Text = e.NewSize.Width < 840
-            ? "Choose a source" : "What would you like to record?";
+            ? "Choose a source" : "What would you like to review?";
         SpeechStatus();
         Mic.Checked += (_, _) => { AutoPack.IsChecked = true; RefreshMicrophones(); };
         foreach (var toggle in new[] { Mic, Loopback })
@@ -566,6 +566,45 @@ public partial class MainWindow : Window
     }
 
     private bool trial;
+    private void StartCases(object sender, RoutedEventArgs e)
+    {
+        if (busy) return;
+        var target = SourceList.SelectedItem as Target;
+        CaseStore? store = null;
+        try
+        {
+            var home = new CaseHome(Path.Combine(root,"Reviews"), settingsFolder, target, Value(Rate), Value(Reserve),
+                Loopback.IsChecked == true, Shortcuts.IsChecked == true) { Owner=this };
+            if (home.ShowDialog() != true || home.Store == null) return;
+            store = home.Store;
+            var options = new Session { TargetFps=Value(Fps), VideoMbps=Value(Rate), HideCursor=ShowCursor.IsChecked!=true,
+                SystemAudio=Loopback.IsChecked==true, HardwareRequested=Hardware.IsChecked==true,
+                FirstRead=(AgentProfile)FirstRead.SelectedIndex };
+            var studio = new CaseStudio(store, target, options, Mic.IsChecked==true ? Mics.SelectedItem as Microphone : null,
+                home.Keys, Value(Reserve));
+            studio.Closed += (_,_) =>
+            {
+                store.Dispose();
+                busy=false;
+                Show();
+                Refresh();
+                Status.Text="Review saved locally. Start review to reopen it.";
+            };
+            ClearPreview();
+            SourceList.SelectedIndex=-1;
+            busy=true;
+            Hide();
+            studio.Show();
+            Native.ReturnFocus(target);
+        }
+        catch (Exception ex)
+        {
+            store?.Dispose();
+            busy=false;
+            Show();
+            Status.Text=App.Describe(ex);
+        }
+    }
     private async void StartClick(object sender, RoutedEventArgs e)
     {
         if (busy || SourceList.SelectedItem is not Target target || target.IsDisplay != (DisplaysTab.IsChecked == true))

@@ -178,7 +178,27 @@ internal sealed class MediaWriter(string path) : IMediaWriter, IFrameWriter
         int maxSide = 1024, Bounds? crop = null) =>
         Save(await Picture(segment, maxSide, crop, token), image);
 
-    public async Task WriteAsync(Segment segment, string movie, string image, bool audio, CancellationToken token)
+    internal static async Task CleanImport(CaseAsset item,string source,string target,CancellationToken token)
+    {
+        if(item.Kind==EvidenceKind.Voice)
+        {
+            await LocalSpeech.Decode(source,target,token);
+            var clean=await BackgroundAudioTrack.CreateFromFileAsync(await StorageFile.GetFileFromPathAsync(target));
+            if(Math.Abs(clean.OriginalDuration.TotalMilliseconds-item.Duration)>150)
+                throw new InvalidDataException("Imported audio timing could not be verified.");
+            return;
+        }
+        var cut=new Segment($"@{item.Number}",new Marker(),0,item.Duration,0);
+        await new MediaWriter(source).RenderClip(cut,target,null,item.HasAudio,token);
+        var info=new Session();
+        if(await Inspect(target,info)!=item.HasAudio || Math.Abs(info.DurationMs-item.Duration)>150)
+            throw new InvalidDataException("Check the imported clip and audio before sharing.");
+        await ReadBack(target,info);
+    }
+
+    public Task WriteAsync(Segment segment, string movie, string image, bool audio, CancellationToken token)
+        => RenderClip(segment,movie,image,audio,token);
+    private async Task RenderClip(Segment segment,string movie,string? image,bool audio,CancellationToken token)
     {
         var input = await StorageFile.GetFileFromPathAsync(path);
         var clip = await MediaClip.CreateFromFileAsync(input);
@@ -193,6 +213,7 @@ internal sealed class MediaWriter(string path) : IMediaWriter, IFrameWriter
         token.ThrowIfCancellationRequested();
         var sample = TimeSpan.FromMilliseconds(Math.Clamp(segment.Position, 0, Math.Max(0, segment.Length - 1)));
         int w = (int)source.Width, h = (int)source.Height;
+        if (image!=null)
         using (var picture = await composition.GetThumbnailAsync(sample, w, h, VideoFramePrecision.NearestFrame))
         using (var stream = picture.AsStreamForRead())
         {

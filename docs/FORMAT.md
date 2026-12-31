@@ -1,5 +1,13 @@
 # Session and export format
 
+## Case sessions in RC7
+
+The case library is separate from the timeline archive. A generated `CT-<id>` directory contains a `case-session.json` manifest with schema `cluetape-case/1`. A text-only review has no required MP4. CaseStore checks the schema, obtains an exclusive lease, saves pending evidence before finalization, and replaces the manifest through a flushed same-directory temporary file. Interrupted evidence stays private. Keep the whole directory together when moving a closed library.
+
+Each case has a stable GUID and a human-readable C-number. Evidence numbers are local, monotonically allocated and independent of list order. A comment belongs to the case and resolves its numbered mentions to immutable attachment IDs. A draft can be incomplete. Voice links are explicit. Source files have generated names, lengths in milliseconds where applicable and a digest checked before use in a handoff. Source dimensions and normalized strokes refer to the full still or recorded video region. Crops use original pixel coordinates. Reopening starts a new monotonic segment. Imported media uses its import time. Capture intervals conservatively include uncertain startup and shutdown boundaries for exclusion.
+
+The `cluetape-case-export/1` timeline contains only the selected case projection. Times are session-relative. Clip offset is relative to the history source. Stroke and speech timings are relative to the attached media. Edited speech phrases lose their word timing. Private intervals suppress intersecting items and all diagnostic summaries. Omission of an attachment suppresses linked comments. Text-only and budgeted exports may describe an included item without a file. Identical rendered images share a path. The recipient needs only the new Review folder or its matching ZIP. See [case review](CASES.md).
+
 JSON uses UTF-8, camelCase field names and integer milliseconds. See Model.cs, Timeline.cs, Export.cs and WebTrace.cs for the canonical types. The RC5 clip index uses schema 1. Session schema depends on private intervals.
 
 ## Private intervals

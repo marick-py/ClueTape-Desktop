@@ -20,8 +20,8 @@
   <Border DockPanel.Dock="Bottom" Background="#161B21" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Rule}" Padding="28,14">
    <DockPanel MaxWidth="1600">
     <Button x:Name="Trial" DockPanel.Dock="Right" Content="Test 5 s" Margin="9,0,0,0" IsEnabled="{Binding IsEnabled,ElementName=Start}" Click="StartClick" ToolTip="Record 5 seconds from the first frame with the selected sources. The test stays in your library."/>
-    <Button x:Name="Start" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="●   Start recording" FontSize="15" MinWidth="218" Padding="23,12" Click="StartClick" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="Choose a video source to start"/>
-    <TextBlock Style="{StaticResource Glyph}" Text="&#xE72E;" Margin="0,0,12,0"/>
+    <Button x:Name="Start" DockPanel.Dock="Right" Content="Record timeline" Padding="12,10" Click="StartClick" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="Choose a video source to start"/>
+    <Button DockPanel.Dock="Right" Style="{StaticResource Action}" Content="Start review   →" FontSize="15" Margin="0,0,10,0" Padding="18,11" Click="StartCases" ToolTip="Open or create a case session. Capture only when you choose."/>
     <TextBlock Style="{StaticResource Hint}" x:Name="Status" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center" Margin="0,0,18,0"/>
    </DockPanel>
   </Border>

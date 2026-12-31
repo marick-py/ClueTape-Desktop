@@ -119,6 +119,9 @@ internal static partial class Program
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         Application.Current.Resources = new ResourceDictionary { Source = new Uri("/ClueTape;component/Theme.xaml", UriKind.Relative) };
         await ScrollCheck();
+        CasePhotoChecks(root);
+        EditorResumeChecks(root);
+        await CaseStudioChecks(root);
         StartupChecks(root);
         var info = new Session { Source = "import", DurationMs = 5000, VideoWidth = 640, VideoHeight = 360 };
         info.Add(1234, Category.Interface, "Move the button to the right", new(Ink.Arrow, new(.27, .32), new(.73, .55)));

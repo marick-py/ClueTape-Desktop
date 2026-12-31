@@ -9,7 +9,7 @@
     <ApplicationManifest>../../src/ClueTape.Desktop/app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="ScreenRecorderLib" HintPath="$(NuGetPackageRoot)screenrecorderlib/6.6.0/build/x64/ScreenRecorderLib.dll"/>
+    <Reference Include="ScreenRecorderLib" HintPath="$(NuGetPackageRoot)/screenrecorderlib/6.6.0/build/x64/ScreenRecorderLib.dll"/>
     <ProjectReference Include="../../src/ClueTape.Desktop/ClueTape.Desktop.csproj"/>
   </ItemGroup>
 </Project>

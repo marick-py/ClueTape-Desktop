@@ -2,6 +2,10 @@
 
 [Home](../README.md) · [Demo scenarios](DEMO.md) · [Release notes](../CHANGELOG.md) · [Troubleshooting](TESTING.md)
 
+## Start a case review in RC7
+
+Select one window or screen and choose **Start review**. [Follow the case walkthrough](CASES.md) to create a silent report, add optional voice and export a selected package. Choose **Record timeline** for the separate workflow below.
+
 ## From voice to a review in RC6
 
 The following workflow is in the validation build. The published RC5 walkthroughs use manual captions.

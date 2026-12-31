@@ -1,5 +1,9 @@
 # ClueTape Desktop maintainer handoff
 
+## RC7 case review candidate
+
+Read [case review](docs/CASES.md), [case storage](docs/FORMAT.md) and [the candidate results](docs/VERIFICATION.md). Keep the established timeline download available while qualifying the new manual and history workflows. Current screen, keyboard, voice and long-duration behavior need live checks with consent. Use a separate installation and leave all legacy sessions untouched. Keep the release marked as a candidate while verification is incomplete.
+
 [Quick start](README.md) · [Test plan](docs/TESTING.md) · [Verification record](docs/VERIFICATION.md) · [Release process](docs/RELEASE.md) · [Open work](https://github.com/marick-py/ClueTape-Desktop/issues/6)
 
 ## RC6 validation branch

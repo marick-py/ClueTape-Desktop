@@ -16,7 +16,7 @@ public partial class Editor : Window
     private long diagnosticsLost;
     private IReadOnlyList<Cue>? captions;
     private CancellationTokenSource? export;
-    private bool syncing, playing, ready;
+    private bool syncing, playing, ready, restored, manifestChanged;
     private long position;
     private (long From, long Until)? loop;
     private ReviewState resume;
@@ -31,16 +31,17 @@ public partial class Editor : Window
             captions = speech;
             Sub.Content = "Remove SRT";
         }
-        resume = ReviewState.Load(folder,data) ?? new(data.Id,0,null,"");
+        var savedReview = ReviewState.Load(folder,data);
+        resume = savedReview ?? new(data.Id,0,null,"");
         ContextBox.Text = resume.Draft;
-        ContextBox.TextChanged += (_,_) => { autosave.Stop(); autosave.Start(); };
+        ContextBox.TextChanged += (_, _) => ScheduleSave();
         LibraryName.Text = data.LocalName ?? "";
         LibraryName.TextChanged += (_, _) =>
         {
             data.LocalName = string.IsNullOrWhiteSpace(LibraryName.Text) ? null : LibraryName.Text.Trim();
             Status.Text = "Editing local library name…";
-            autosave.Stop();
-            autosave.Start();
+            manifestChanged = true;
+            ScheduleSave();
         };
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
@@ -65,8 +66,10 @@ public partial class Editor : Window
             long time = (long)Player.Position.TotalMilliseconds;
             if (loop is { } range && time >= range.Until) RestartLoop();
             else Position(time);
+            if (!data.NotesOnly && loop == null && !autosave.IsEnabled && Math.Abs(position - resume.Playhead) >= 5000)
+                ScheduleSave();
         };
-        autosave.Tick += (_, _) => Save();
+        autosave.Tick += (_, _) => Save(forceManifest: false);
         Loaded += (_, _) =>
         {
             Player.Source = new Uri(Path.Combine(folder, Disk.Video));
@@ -75,7 +78,8 @@ public partial class Editor : Window
             timer.Start();
             Fit();
             Reload(data.Markers.FirstOrDefault(m => m.Id == resume.Selected) ?? data.Markers.MinBy(m => m.AtMs));
-            if (resume.Selected != null || resume.Playhead > 0) Go(resume.Playhead);
+            if (savedReview != null) Go(resume.Playhead);
+            restored = true;
             Seek.Focus();
         };
         Closing += (_, e) =>
@@ -142,7 +146,7 @@ public partial class Editor : Window
     {
         ready = true;
         Fit();
-        Go(position);
+        Go(position, checkpoint: false);
     }
     private void MediaFailed(object sender, ExceptionRoutedEventArgs e)
     {
@@ -176,7 +180,7 @@ public partial class Editor : Window
         Play.Tag = playing ? "\uE769" : "\uE768";
         Play.Content = playing ? "Pause" : "Play";
     }
-    private void Go(long t)
+    private void Go(long t, bool checkpoint = true)
     {
         loop = null;
         Loop.Content = "Loop ±2 s";
@@ -186,6 +190,8 @@ public partial class Editor : Window
         Position(t);
         if (ready)
             Player.Position = TimeSpan.FromMilliseconds(position);
+        if (checkpoint)
+            ScheduleSave();
     }
     private void PlayClick(object sender, RoutedEventArgs e)
     {
@@ -206,10 +212,21 @@ public partial class Editor : Window
     {
         if (active == null || !ready || export != null) return;
         if (loop != null) { Go(active.AtMs); return; }
-        loop = (Math.Max(0,active.AtMs-2000),Math.Min(data.DurationMs,active.AtMs+2000));
+        long playableMs = data.DurationMs;
+        if (Player.NaturalDuration.HasTimeSpan)
+            playableMs = Math.Min(playableMs, (long)Player.NaturalDuration.TimeSpan.TotalMilliseconds);
+        if (active.AtMs >= playableMs)
+        {
+            Status.Text = "The selected marker is outside playable video.";
+            return;
+        }
+        loop = LoopRange(active.AtMs, playableMs);
         Loop.Content = "Stop loop";
         RestartLoop();
     }
+    internal static (long From, long Until) LoopRange(long marker, long playableMs) =>
+        (Math.Max(0, marker - 2000), marker + Math.Min(2000, playableMs - marker));
+
     private void RestartLoop()
     {
         if (loop is not { } range) return;
@@ -299,24 +316,38 @@ public partial class Editor : Window
         List.Items.Refresh();
         syncing = false;
         Count();
-        autosave.Stop();
-        autosave.Start();
+        manifestChanged = true;
+        ScheduleSave();
         Status.Text = "Editing…";
     }
-    private bool Save()
+    private void ScheduleSave()
+    {
+        if (!restored || (data.NotesOnly && !manifestChanged)) return;
+        autosave.Stop();
+        autosave.Start();
+    }
+
+    private bool Save(bool forceManifest = true)
     {
         autosave.Stop();
         try
         {
-            Disk.Save(folder, data);
-            resume = resume with { Playhead = position, Selected = active?.Id, Draft = ContextBox.Text };
-            try { resume.Save(folder,data); }
+            bool saveManifest = forceManifest || manifestChanged;
+            if (saveManifest)
+            {
+                Disk.Save(folder, data);
+                manifestChanged = false;
+            }
+            var checkpoint = resume with { Playhead = position, Selected = active?.Id, Draft = ContextBox.Text };
+            try { checkpoint.Save(folder,data); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Status.Text = "Markers saved. Local draft and position could not be saved.";
+                Status.Text = "Could not save local review settings.";
                 return false;
             }
-            Status.Text = "Session saved.";
+            resume = checkpoint;
+            if (saveManifest)
+                Status.Text = "Session saved.";
             return true;
         }
         catch (Exception ex) { Status.Text = "Could not save. " + App.Describe(ex); return false; }
@@ -404,18 +435,30 @@ public partial class Editor : Window
     private void FolderClick(object sender, RoutedEventArgs e) => App.OpenFolder(folder);
     private void FindEvent(object sender, RoutedEventArgs e)
     {
-        if (web == null || sources == null || data.Protected || export != null) return;
+        if (web is not { } events || sources is not { } tracks || data.Protected || export != null) return;
         Go(position);
-        var picker = new EventPicker(web,sources,position) { Owner=this };
+        var picker = new EventPicker(events,tracks,position) { Owner=this };
         picker.Search.Text = resume.Search;
         if ((uint)resume.EventKind < picker.Kind.Items.Count) picker.Kind.SelectedIndex = resume.EventKind;
         picker.Near.IsChecked = resume.Nearby;
-        var source = sources.ToList().FindIndex(s => s.Code == resume.Track);
+        var source = tracks.ToList().FindIndex(s => s.Code == resume.Track);
         if (source >= 0) picker.Track.SelectedIndex = source + 1;
+        void KeepFilters(object sender, RoutedEventArgs e)
+        {
+            resume = resume with
+            {
+                Search = picker.Search.Text, EventKind = picker.Kind.SelectedIndex,
+                Track = picker.Track.SelectedIndex > 0 ? tracks[picker.Track.SelectedIndex - 1].Code : null,
+                Nearby = picker.Near.IsChecked == true
+            };
+            ScheduleSave();
+        }
+        picker.Search.TextChanged += KeepFilters;
+        picker.Kind.SelectionChanged += KeepFilters;
+        picker.Track.SelectionChanged += KeepFilters;
+        picker.Near.Checked += KeepFilters;
+        picker.Near.Unchecked += KeepFilters;
         bool accepted = picker.ShowDialog() == true;
-        resume = resume with { Search = picker.Search.Text, EventKind = picker.Kind.SelectedIndex,
-            Track = picker.Track.SelectedIndex > 0 ? sources[picker.Track.SelectedIndex-1].Code : null,
-            Nearby = picker.Near.IsChecked == true };
         if (!accepted || picker.Result is not { } signal) return;
         Go(signal.Ms);
         if (picker.AddMarker) Shortcut(Key.M, ModifierKeys.Control);

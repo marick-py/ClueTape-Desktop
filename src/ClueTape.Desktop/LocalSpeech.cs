@@ -38,7 +38,7 @@ internal sealed record LocalSpeech(string Executable, string Model)
         if (new FileInfo(output).Length < 100) throw new InvalidDataException("The audio track is empty.");
     }
 
-    internal static async Task<IReadOnlyList<Cue>> ReadInstalled(string folder, string kit, CancellationToken token)
+    internal static async Task<IReadOnlyList<Cue>> ReadInstalled(string folder, string kit, CancellationToken token, string? voiceFile = null)
     {
         var stage = Directory.CreateTempSubdirectory("ClueTape-speech-");
         try
@@ -47,7 +47,7 @@ internal sealed record LocalSpeech(string Executable, string Model)
             var engine = await SpeechKit.Open(kit,stage.FullName,token);
             string audio = Path.Combine(stage.FullName, "audio.wav");
             string output = Path.Combine(stage.FullName, "speech");
-            await Decode(Path.Combine(folder, Disk.Video), audio, token);
+            await Decode(voiceFile ?? Path.Combine(folder, Disk.Video), audio, token);
             token.ThrowIfCancellationRequested();
             var start = new ProcessStartInfo(engine.Executable)
             {
@@ -81,7 +81,7 @@ internal sealed record LocalSpeech(string Executable, string Model)
             var cues = await Task.Run(()=>SpeechTiming.Read(json),token);
             token.ThrowIfCancellationRequested();
             var prefix = Path.Combine(folder,"speech-" + Guid.NewGuid().ToString("N")[..8] + ".local");
-            File.Copy(srt.FullName, prefix + ".srt");
+            if (voiceFile == null) File.Copy(srt.FullName, prefix + ".srt");
             return cues;
         }
         finally { stage.Delete(true); }

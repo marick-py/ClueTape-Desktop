@@ -1,5 +1,12 @@
 # Windows test plan
 
+## RC7 cases
+
+- The portable suite covers leases, moved libraries, pending operations, late completions, edits, conservative privacy bounds, digest mismatch, unsupported evidence, archive parity, UTF-8 limits, synthetic trace priority and byte/time eviction.
+- Run `dotnet run --project tests/ClueTape.WindowsTests -c Release -- --offline` to exercise the WPF case card, photo rendering, mentions, delivery preview, preview invalidation and a real two-PNG ZIP without opening any window.
+- Run the same command with `--case-source` on a Windows machine with a supported local encoder. It uses a generated 320 × 192 image, a 180 × 120 crop, a software video stream, overlapping saves, an imported clip and a generated silent WAV. No screen, speaker or microphone input is requested.
+- For interactive qualification, use an authorized test window. Check a covered window, a screen with the card excluded, redraw after changing display scale, source closure, conflicts, shortcuts after End, low space, interrupted saves, native microphone selection and PC audio separately. Verify a 30-minute session against decoded timestamps and matched RC6 measurements. Record required consent and skipped checks without claiming a pass.
+
 [Recorded results](VERIFICATION.md) · [Test summary](results.txt) · [Data format](FORMAT.md)
 
 Use a synthetic test window and the included pattern video. Keep private recordings outside the repository. Record the build, Windows version, display scale, source size, driver, profile and audio choices for each run. Report skipped checks separately.

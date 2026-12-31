@@ -4,43 +4,38 @@
 
 # ClueTape Desktop
 
-**Talk through an app. Point to what needs changing.**
+**Capture the evidence. Explain what needs to change.**
 
-Review a Windows app as you use it. Record your voice, draw arrows and flag bugs without leaving the app. Share selected moments with a teammate, Codex or Claude.
+Review a Windows app while you use it. Capture a screenshot, a short clip or an independent voice note, then keep the evidence and comments together in a case. Preview a focused handoff for a teammate, Codex or Claude.
 
 [![Windows build](https://github.com/marick-py/ClueTape-Desktop/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/marick-py/ClueTape-Desktop/actions/workflows/windows.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-7CE8CC?labelColor=242238)](LICENSE)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-B6A1FF?labelColor=242238)](https://github.com/marick-py/ClueTape-Desktop/releases)
 
-**[Download for Windows x64 · RC5](https://github.com/marick-py/ClueTape-Desktop/releases/download/v1.0.0-rc.5/ClueTape-Desktop-1.0.0-rc.5-win-x64.zip)** &nbsp; · &nbsp; **[Live review shortcuts](docs/GUIDE.md#record-and-annotate)** &nbsp; · &nbsp; [12 short demos](https://marick-py.github.io/ClueTape-Desktop/) &nbsp; · &nbsp; [User guide](docs/GUIDE.md)
+**[Download for Windows x64 · RC5](https://github.com/marick-py/ClueTape-Desktop/releases/download/v1.0.0-rc.5/ClueTape-Desktop-1.0.0-rc.5-win-x64.zip)** &nbsp; · &nbsp; **[Roadmap](docs/ROADMAP.md)** &nbsp; · &nbsp; [RC5 demos](https://marick-py.github.io/ClueTape-Desktop/) &nbsp; · &nbsp; [User guide](docs/GUIDE.md)
 
 [Release notes](https://github.com/marick-py/ClueTape-Desktop/releases/tag/v1.0.0-rc.5) · [SHA-256](https://github.com/marick-py/ClueTape-Desktop/releases/download/v1.0.0-rc.5/ClueTape-Desktop-1.0.0-rc.5-win-x64.zip.sha256) · [Discussions](https://github.com/marick-py/ClueTape-Desktop/discussions)
 
 </div>
 
+> **Release status** · RC5 is the published Windows build. RC6 was a timeline and local speech validation build. The [RC7 source](https://github.com/marick-py/ClueTape-Desktop/tree/v1/case-review) and [case review guide](https://github.com/marick-py/ClueTape-Desktop/blob/v1/case-review/docs/CASES.md) are available for testing. Physical capture and device checks are pending.
+
 ## Quick start
 
-> “This button is hard to spot.” Draw an arrow. “And when I click Save, the name disappears.” Mark the bug and keep going.
+### Case review in RC7
 
-1. **Start talking.** Choose a window or screen, enable your microphone and start recording. Wait for the timer. Before an important review, record and play back 30 seconds to check your voice.
-2. **Point as you go.** Use the floating panel or the shortcuts below while you work. Each mark keeps its time in the recording.
-3. **Stop and share.** Jump straight to a marker. Choose a note, an annotated screenshot or a short clip. Check what it contains before sharing. You can edit later if you want.
-
-| During recording | Shortcut |
+| Step | What you do |
 | --- | --- |
-| Draw an arrow or a box | `Ctrl+Alt+A` or `Ctrl+Alt+R`, then drag |
-| Flag a bug, a UI idea or a slowdown | `Ctrl+Alt+1`, `2` or `3` with the same modifiers |
-| Bookmark what you’re saying | `Ctrl+Alt+4` |
-| Type a note | `Ctrl+Alt+N`, then `Ctrl+Enter` |
-| Stop recording | `Ctrl+Alt+S` |
+| **Start review** | Open or create a case session, and choose a window or screen when you need capture. The floating card opens with recording off. Notes and imports also work without a capture source. |
+| **Capture** | Take a photo and crop it or add arrows, pen strokes, boxes and masks. Start and stop short clips and independent voice notes on their own controls. Transcribe a voice note locally on request. |
+| **Explain** | Post a comment and type `@` to cite one or more numbered attachments, such as `@1` and `@2`. Use **Trace** to attach a selected diagnostic summary. |
+| **Share** | Select cases and evidence, check the package preview and copy the request if needed. Save a local review folder and ZIP to share yourself. |
 
-**What gets saved in RC5?** Your voice stays in the recording when the mic is on. A voice bookmark marks the time. For written excerpts, [attach an external SRT transcript](docs/GUIDE.md#review-a-recording). Drawings appear on exported PNGs. The original video and clips stay clean.
+**History** is optional. Experimental **Replay** retains recent silent video in a buffer of up to 96 MiB and saves a selected moment on request. **Continuous** captures a private silent MP4 for choosing moments later. Review the [scope and remaining checks](docs/ROADMAP.md#review-as-you-work).
 
-**[The V1 goal](docs/ROADMAP.md#review-as-you-work)** is to prepare a compact report locally after Stop, matching speech to the moments you marked. RC5 still requires manual selection and has no built-in transcription.
+### Timeline review in RC5
 
-[![ClueTape showing live window thumbnails and a preview of the selected Harbor app](https://marick-py.github.io/ClueTape-Desktop/media/02-source.png)](https://marick-py.github.io/ClueTape-Desktop/#source)
-
-<p align="center"><a href="https://marick-py.github.io/ClueTape-Desktop/#source">▶ Watch the window picker · 19 seconds</a></p>
+Choose a source, record and add markers as you work. After stopping, jump straight to a marker and select a note, annotated PNG or clip. If you have a transcript, attach it as an SRT. The timeline workflow and existing recordings remain available in the candidate. [Recording shortcuts](docs/GUIDE.md#record-and-annotate) · [Review a recording](docs/GUIDE.md#review-a-recording) · [Watch the window picker](https://marick-py.github.io/ClueTape-Desktop/#source)
 
 ### Optional editing and practice
 
@@ -48,27 +43,25 @@ Import an existing MP4 or [try the built-in sample](https://marick-py.github.io/
 
 ## From a failed save to a useful ticket
 
-You click **Save**. Nothing seems to happen. Press **Ctrl+Alt+1** to mark the bug. Missed it? ClueTape can look back 15 seconds for the click or a nearby error. Move the marker, point to the result and explain what you expected.
+You click **Save** and the name disappears. Take a screenshot, point to the failed save, and write what you expected. Cite the screenshot so the recipient can go straight to the evidence.
 
-> **R002 · Save failed** &nbsp; · &nbsp; Example from the Harbor demo<br>
+> **Save failed** &nbsp; · &nbsp; Example based on the fictional Harbor demo<br>
 > **Action** · Renamed the project and clicked Save.<br>
 > **Expected** · The new name should survive a reload.<br>
-> **Observed** · “Could not save your changes. Try again.”<br>
+> **Observed** · “Could not save your changes. Try again.” See `@1`.<br>
 > **Optional web trace** · A nearby request returned HTTP 500 after 342 ms.
 
-That request is a lead to investigate. [Watch the trace](https://marick-py.github.io/ClueTape-Desktop/#web) or [turn R002 into a ticket](https://marick-py.github.io/ClueTape-Desktop/#ticket).
+That request is a lead to investigate. [Watch trace review in RC5](https://marick-py.github.io/ClueTape-Desktop/#web) or [see how RC5 turns a marker into a ticket](https://marick-py.github.io/ClueTape-Desktop/#ticket).
 
 ## Demo gallery
 
-[All 12 videos in your browser](https://marick-py.github.io/ClueTape-Desktop/) · [Screenshots, MP4s and transcripts](docs/DEMO.md)
+[12 RC5 timeline demos](https://marick-py.github.io/ClueTape-Desktop/) · [Media and transcripts](docs/DEMO.md) · [Point to a problem](https://marick-py.github.io/ClueTape-Desktop/#annotation) · [Find a missed click](https://marick-py.github.io/ClueTape-Desktop/#look-back) · [Fit a report to a limit](https://marick-py.github.io/ClueTape-Desktop/#limits)
 
-| [Point to a problem](https://marick-py.github.io/ClueTape-Desktop/#annotation) | [Find a missed click](https://marick-py.github.io/ClueTape-Desktop/#look-back) | [Fit the report to a limit](https://marick-py.github.io/ClueTape-Desktop/#limits) |
-| :---: | :---: | :---: |
-| [![Arrow on the failed save message](https://marick-py.github.io/ClueTape-Desktop/media/04-annotation.cover.png)](https://marick-py.github.io/ClueTape-Desktop/#annotation) | [![Four frames around a click](https://marick-py.github.io/ClueTape-Desktop/media/05-look-back.cover.png)](https://marick-py.github.io/ClueTape-Desktop/#look-back) | [![An image selected for a limited report](https://marick-py.github.io/ClueTape-Desktop/media/10-limits.cover.png)](https://marick-py.github.io/ClueTape-Desktop/#limits) |
-
-All clips use the Windows RC5 interface with scripted interactions, fictional content, English captions and a clickable transcript. Total viewing time is about four minutes.
+The existing gallery uses RC5 and fictional data. Case-review walkthroughs are planned for capture, comments and mentions, and previewing a handoff.
 
 ## Pick a workflow
+
+The links below demonstrate the published RC5 timeline workflow.
 
 | I want to… | Start here |
 | --- | --- |
@@ -82,11 +75,15 @@ All clips use the Windows RC5 interface with scripted interactions, fictional co
 ## Before you record
 
 > [!IMPORTANT]
-> RC5 is a release candidate. Long recordings and busy systems still need [additional testing](docs/VERIFICATION.md#native-encoder-regression). Microphone and system audio start off. Test and replay 30 seconds before an important recording. Files are stored unencrypted. Private intervals leave originals, the clipboard and previous exports untouched. Check every note and attachment before sharing.
+> Windows capture and device behavior vary. Microphone and system audio start off. Test the selected source and play it back before an important recording. Files are stored unencrypted. Check the preview and attachments before sharing. [Verification record](docs/VERIFICATION.md)
 
 This is an unsigned Windows x64 release candidate. Windows 11 is recommended. [Install and verify](docs/GUIDE.md#install-and-start) · [Release history](CHANGELOG.md) · [Known limits](docs/VERIFICATION.md)
 
 ## Choose what to share
+
+In case review, the opening index links to individual case reports and selected evidence. Preview text, images and media before handing over the folder or ZIP. ClueTape builds the package locally without model calls. The files the recipient reads determine their usage.
+
+The published RC5 timeline offers these handoffs.
 
 | Your goal | Start with | Add only if needed |
 | --- | --- | --- |
@@ -95,7 +92,7 @@ This is an unsigned Windows x64 release candidate. Windows 11 is recommended. [I
 | Point out a visual detail | **Summary + PNG** | The annotated frame for the relevant marker |
 | Explain a gesture, delay or sound | **Clips and details** with a structured index | The relevant clip and selected events |
 
-ClueTape prepares the handoff locally without calling a model. Quick, Review and Technical limit the opening page or chat draft to 1, 2 or 4 KiB. Separate folder limits cover text, images, pixels, video duration and diagnostic events. Usage depends on the model and the files you send.
+Quick, Review and Technical limit the opening page or chat draft to 1, 2 or 4 KiB. Separate folder limits cover text, images, pixels, video duration and diagnostic events.
 
 In a [synthetic RC5 test](docs/VERIFICATION.md) with 160 markers and 20,000 events, the HTTP 500 error appeared after **375 bytes** of text. This measures how soon the relevant evidence appeared in that sample. [Review prompt](docs/REVIEW-PROMPT.md) · [Data format](docs/FORMAT.md)
 

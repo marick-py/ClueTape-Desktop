@@ -175,8 +175,8 @@ internal sealed class InputSession : IDisposable
     }
     [DllImport("user32", SetLastError = true)] private static extern bool RegisterRawInputDevices(RawDevice[] devices, uint count, uint size);
     [DllImport("user32")] private static extern uint GetRawInputData(nint raw, uint command, out Packet result, ref uint size, uint header);
-    [DllImport("user32")] private static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint key);
-    [DllImport("user32")] private static extern bool UnregisterHotKey(nint hwnd, int id);
+    [DllImport("user32")] internal static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint key);
+    [DllImport("user32")] internal static extern bool UnregisterHotKey(nint hwnd, int id);
     private readonly HwndSource source;
     private readonly Action<Command> action;
     private readonly CaptureJob job;

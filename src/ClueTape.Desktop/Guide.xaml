@@ -33,6 +33,13 @@
    <ScrollViewer Name="Welcome" Visibility="{Binding IsChecked,ElementName=StartHere,Converter={StaticResource Visible}}" VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="22,2,22,16">
      <Border Style="{StaticResource Card}" Padding="15,12" Margin="0,0,0,10">
+      <StackPanel>
+       <TextBlock Text="Start review   ·   One case at a time" Foreground="{StaticResource Lime}" FontWeight="SemiBold"/>
+       <TextBlock Style="{StaticResource Hint}" Text="Pick a source, choose Start review and create a Manual session. Ctrl+Alt+P freezes a photo. Drag to crop or press Enter. Use Ctrl+Alt+V for video, M for a voice note with a selected microphone, and S to stop. Type @ in a note, choose with the arrow keys and press Tab. Finish case keeps your session open. Review &amp; share builds a preview before saving." Margin="0,5,0,0"/>
+       <TextBlock Style="{StaticResource Hint}" Text="History starts only when you choose it. Ctrl+Alt+B saves recent silent video. You can change these shortcuts before starting. The steps below describe Record timeline." Margin="0,5,0,0"/>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource Card}" Padding="15,12" Margin="0,0,0,10">
       <DockPanel>
        <Border Background="#373050" CornerRadius="8" Width="32" Height="32" Margin="0,1,14,0" VerticalAlignment="Top">
         <TextBlock Text="1" Foreground="#CBBDFB" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>

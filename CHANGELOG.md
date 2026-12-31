@@ -2,6 +2,14 @@
 
 Versions ending in `-rc.N` are release candidates. [Windows downloads](https://github.com/marick-py/ClueTape-Desktop/releases) · [Release process](docs/RELEASE.md)
 
+## 1.0.0-rc.7 · Case review candidate
+
+- Add manual sessions, a floating case card, numbered attachments, inline mentions and editable comments.
+- Keep original photos private and export flattened crops, masks and drawings. Record a clip or independent voice note on demand.
+- Add experimental silent Replay and Continuous history, opt-in local speech and selected trace summaries.
+- Preview a verified case package and copy a request for a local agent or chat. Keep existing timeline sessions and startup defaults.
+- Physical device qualification is pending. See [the case review guide](docs/CASES.md).
+
 ## In progress · 1.0 validation
 
 - Prepare an optional local handoff on Stop. Use guided CPU speech setup, timed voice notes, targeted images and restore local speech without rerunning recognition.

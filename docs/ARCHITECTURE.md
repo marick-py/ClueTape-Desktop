@@ -1,5 +1,13 @@
 # Architecture
 
+## Case review in RC7
+
+`MainWindow` preserves the timeline recorder. `CaseHome` selects a project, library root and explicit session. `CaseStudio` owns the floating card, session-only hotkeys, draft commits and independent recording lifetimes. `CaseStore` owns immutable media IDs, pending work and the session lease. Reopening restores drafts without restarting capture. `CasePhoto` edits normalized marks and an original-pixel crop. Windows Graphics Capture targets the selected source. A source change never switches to desktop capture.
+
+`CaseVideo` crops before encoding. `CaseVoice` pins a microphone and writes PCM independently. `CaseHistory` supplies only silent encoded fragments to `ReplayBuffer`. The latter accepts a narrowly validated H.264 layout and keeps a bounded set of complete runs. Saving starts at an in-range IDR and pins immutable fragment references while writing outside the encoder lock. Continuous additionally writes a private original. A hardware encoder using another layout can fail closed. Only one save runs at a time.
+
+`CasePackage` projects one immutable selection into an isolated folder. The preview and ZIP share those bytes. The renderer flattens approved crops and masks. Explicit imported media is transcoded. Pending writes, replaced originals, unlisted files and changed previews block delivery. No assistant API is required.
+
 [Home](../README.md) · [Session format](FORMAT.md) · [Verification](VERIFICATION.md)
 
 ## Boundaries

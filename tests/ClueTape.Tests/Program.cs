@@ -23,6 +23,8 @@ async Task Reject<T>(Func<Task> run, string name) where T : Exception
 }
 try
 {
+    await CaseChecks.Run(root, Check);
+    ReplayChecks.Run(root, Check);
     var s = new Session { DurationMs = 20000, VideoWidth = 800, VideoHeight = 450, LocalName = "SENSITIVE library label" };
     var late = s.Add(19500, Category.Performance, "Stutter");
     var early = s.Add(300, Category.Interface, "Move café to the right", new(Ink.Arrow, new(.1, .2), new(.4, .8)));

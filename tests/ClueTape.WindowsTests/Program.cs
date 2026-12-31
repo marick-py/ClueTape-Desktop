@@ -36,6 +36,9 @@ internal static partial class Program
                 Console.WriteLine(root);
                 switch (args)
                 {
+                    case ["--case-source"]:
+                        await CaseSource(root);
+                        break;
                     case ["--frame-table", var moviePath]:
                         var stamps = FragmentRecovery.FrameTimes(moviePath,default);
                         Check(stamps.Length>0,"Source presentation timestamps available");

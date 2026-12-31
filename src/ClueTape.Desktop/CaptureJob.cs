@@ -90,16 +90,7 @@ internal sealed class CaptureJob : IAsyncDisposable
         var o = RecorderOptions.Default;
         o.SourceOptions.RecordingSources = [src];
         o.OutputOptions.RecorderMode = RecorderMode.Video;
-        o.VideoEncoderOptions = new VideoEncoderOptions
-        {
-            Framerate = Info.TargetFps,
-            Bitrate = (Info.VideoMbps == 0 ? (Info.TargetFps == 60 ? 18 : 10) : Info.VideoMbps) * 1_000_000,
-            IsFixedFramerate = true,
-            IsHardwareEncodingEnabled = Info.HardwareRequested,
-            IsFragmentedMp4Enabled = Info.Fragmented,
-            IsMp4FastStartEnabled = false,
-            Encoder = new H264VideoEncoder { BitrateMode = H264BitrateControlMode.CBR, EncoderProfile = H264Profile.Main }
-        };
+        o.VideoEncoderOptions = VideoSettings(Info, Info.Fragmented);
         if (Info.Microphone)
         {
             ValidateMicrophone(mic);
@@ -117,6 +108,16 @@ internal sealed class CaptureJob : IAsyncDisposable
         requested = Stopwatch.GetTimestamp();
         recorder.Record(Path.Combine(Folder, Disk.Video));
     }
+    internal static VideoEncoderOptions VideoSettings(Session info, bool fragmented) => new()
+    {
+        Framerate = info.TargetFps,
+        Bitrate = (info.VideoMbps == 0 ? (info.TargetFps == 60 ? 18 : 10) : info.VideoMbps) * 1_000_000,
+        IsFixedFramerate = true,
+        IsHardwareEncodingEnabled = info.HardwareRequested,
+        IsFragmentedMp4Enabled = fragmented,
+        IsMp4FastStartEnabled = false,
+        Encoder = new H264VideoEncoder { BitrateMode = H264BitrateControlMode.CBR, EncoderProfile = H264Profile.Main }
+    };
     internal static void ValidateMicrophone(Microphone? selected)
     {
         if (selected == null || selected.Id != null && !Devices().Any(d => d.Id == selected.Id))
